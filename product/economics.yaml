@@ -1,0 +1,136 @@
+# AeroMet V1 — Unit Economics & Landed COGS Ledger
+# All figures in EUR ex-VAT unless stated otherwise.
+# Cost basis (est.): hardware/releases/v1/panel/panel_assembly_check.csv (227 JLC placements:
+# 82 unique LCSC parts = 25 Basic + 57 Extended), panel_hand_fit.csv (6 active v1 parts),
+# hardware/releases/v1/assembly_parts.csv, order_elsewhere.csv, and REVIEW_CHECKLIST.md B5 (Oct 2026 est.).
+# Replace (est.) lines with live vendor quotes before committing to EVT or pilot spend.
+
+currency: EUR
+as_of_date: "2026-12-03"
+sku: aeromet-v1-complete
+pricing_status: ESTIMATE_UNQUOTED
+target_retail_ex_vat_eur: 499.00
+target_retail_incl_21pct_lt_vat_eur: 603.79
+payment_platform_fee_pct: 3.2
+commercial_verdict: MARGIN_RISK_AT_LOW_VOLUME
+
+bom_summary:
+  panel_size_mm: "120.1 x 76.1 (4-layer FR-4, 1.6 mm, ENIG, double-sided PCBA)"
+  jlc_total_placements: 227
+  jlc_top_placements: 108
+  jlc_bottom_placements: 119
+  jlc_unique_parts: 82
+  jlc_basic_parts: 25
+  jlc_extended_parts: 57
+  jlc_extended_parts_without_dome_legacy: 56
+  hand_fit_pcb_parts_active_v1: 6
+  off_board_sensor_and_harness_groups: 5
+  enclosure_print_plates: 8
+  custom_optics_parts: 1
+
+tiers:
+  qty_5:
+    bare_pcb_eur: 12.00
+    smt_parts_eur: 64.00
+    pcba_setup_and_extended_feeders_eur: 51.35
+    hand_fit_and_offboard_electronics_eur: 111.80
+    enclosure_mjf_and_ptfe_optics_eur: 64.00
+    fasteners_seals_gland_coatings_packaging_eur: 24.00
+    assembly_and_test_labor_eur: 75.00
+    inbound_freight_and_duties_eur: 22.00
+    yield_and_rma_reserve_pct: 8.0
+    yield_and_rma_reserve_eur: 33.93
+    landed_cogs_eur: 458.08
+    gross_margin_eur: 40.92
+    gross_margin_pct: 8.2
+    contribution_margin_after_payment_fee_eur: 24.95
+    margin_flag: FAIL
+    notes: "EVT prototype batch (est.): 57 Extended feeders (~EUR 156.75/batch) + EUR 85 double-sided setup + 150 min/unit manual labor dominate COGS"
+  qty_25:
+    bare_pcb_eur: 5.50
+    smt_parts_eur: 50.00
+    pcba_setup_and_extended_feeders_eur: 12.27
+    hand_fit_and_offboard_electronics_eur: 91.90
+    enclosure_mjf_and_ptfe_optics_eur: 50.00
+    fasteners_seals_gland_coatings_packaging_eur: 17.50
+    assembly_and_test_labor_eur: 55.00
+    inbound_freight_and_duties_eur: 11.00
+    yield_and_rma_reserve_pct: 8.0
+    yield_and_rma_reserve_eur: 23.45
+    landed_cogs_eur: 316.62
+    gross_margin_eur: 182.38
+    gross_margin_pct: 36.5
+    contribution_margin_after_payment_fee_eur: 166.41
+    margin_flag: RISK
+    notes: "Small pilot batch (est.): below 45% floor; viable for early-adopter validation only"
+  qty_50:
+    bare_pcb_eur: 4.20
+    smt_parts_eur: 45.60
+    pcba_setup_and_extended_feeders_eur: 7.24
+    hand_fit_and_offboard_electronics_eur: 80.70
+    enclosure_mjf_and_ptfe_optics_eur: 42.50
+    fasteners_seals_gland_coatings_packaging_eur: 14.00
+    assembly_and_test_labor_eur: 42.50
+    inbound_freight_and_duties_eur: 8.00
+    yield_and_rma_reserve_pct: 6.0
+    yield_and_rma_reserve_eur: 14.68
+    landed_cogs_eur: 259.42
+    gross_margin_eur: 239.58
+    gross_margin_pct: 48.0
+    contribution_margin_after_payment_fee_eur: 223.61
+    margin_flag: BELOW_55_D2C_TARGET
+    notes: "Initial D2C batch (est.): clears 45% floor, 7.0 pts below 55% D2C target until BOM/labor cost-down"
+  qty_100:
+    bare_pcb_eur: 3.20
+    smt_parts_eur: 41.00
+    pcba_setup_and_extended_feeders_eur: 4.52
+    hand_fit_and_offboard_electronics_eur: 71.40
+    enclosure_mjf_and_ptfe_optics_eur: 35.50
+    fasteners_seals_gland_coatings_packaging_eur: 11.50
+    assembly_and_test_labor_eur: 32.50
+    inbound_freight_and_duties_eur: 6.00
+    yield_and_rma_reserve_pct: 6.0
+    yield_and_rma_reserve_eur: 12.34
+    landed_cogs_eur: 217.96
+    gross_margin_eur: 281.04
+    gross_margin_pct: 56.3
+    contribution_margin_after_payment_fee_eur: 265.07
+    margin_flag: PASS_D2C
+    notes: "Commercial D2C run (est.): clears 55% direct-to-consumer target; assumes pre-crimped harnesses and JLC consignment/Global Sourcing"
+  qty_500:
+    bare_pcb_eur: 1.90
+    smt_parts_eur: 31.80
+    pcba_setup_and_extended_feeders_eur: 2.08
+    hand_fit_and_offboard_electronics_eur: 55.50
+    enclosure_mjf_and_ptfe_optics_eur: 22.20
+    fasteners_seals_gland_coatings_packaging_eur: 8.50
+    assembly_and_test_labor_eur: 20.00
+    inbound_freight_and_duties_eur: 3.50
+    yield_and_rma_reserve_pct: 5.0
+    yield_and_rma_reserve_eur: 7.27
+    landed_cogs_eur: 152.75
+    gross_margin_eur: 346.25
+    gross_margin_pct: 69.4
+    contribution_margin_after_payment_fee_eur: 330.28
+    margin_flag: PASS_CHANNEL
+    notes: "Scale production (est.): clears 65% reseller/distributor target; assumes batch MJF nesting or tooling amortization"
+
+fixed_nre_and_cert_est:
+  evt_and_dvt_prototypes_eur: 4600.00
+  bench_and_calibration_gear_eur: 800.00
+  eu_ce_red_emc_lab_testing_eur: 8500.00
+  total_fixed_nre_eur: 13900.00
+  breakeven_units_at_qty_100_contrib: 53
+  notes: "All NRE and accredited EU EMC/RED lab numbers are (est.); obtain real lab quotes before DVT freeze"
+
+cost_down_levers:
+  - "Consolidate 57 Extended JLC parts to Basic equivalents and exclude dome_legacy from production panels (saves ~EUR 60-90/batch in feeder fees)"
+  - "Move AS3935, GUVB-C21SD, GUVA-C22SD, MA5532-AE to JLC Global Sourcing/consignment and outsource pre-crimped JST-SH/ZH harnesses (cuts assembly labor ~40-50%)"
+  - "Obtain live JLC3DP MJF PA12 nesting quotes for the 8 enclosure plates and compare local lathe vs PCBWay CNC for the PTFE dome"
+  - "Evaluate SKU split: Base Weather (no CO2/PM2.5, ~EUR 65 lower BOM) vs Pro Air-Quality (full SCD41 + SGP41 + PMSA003I)"
+
+competitive_benchmarks:
+  weatherflow_tempest: "EUR 350-420 incl. VAT (est.) - ultrasonic wind + haptic rain + lightning, cloud-dependent, no PM/CO2/VOC/RS-485"
+  ecowitt_ws90_plus_aq: "EUR 400-450 incl. VAT (est.) - piezo rain + ultrasonic + separate PM/CO2 pods, proprietary RF, no RS-485 or open firmware"
+  davis_vantage_pro2: "EUR 750-1200+ incl. VAT (est.) - mechanical cups/tipping bucket, no integrated multi-gas AQ"
+  gill_maximet_gmx600: "EUR 1800-3500+ ex-VAT (est.) - industrial solid-state ultrasonic + RS-485/Modbus, no AQ sensors"

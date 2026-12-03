@@ -1,0 +1,93 @@
+# AeroMet V1 — Hardware Product OS Stage-Gate Ledger
+# Source of truth for stage progression, physical evidence, and open blockers.
+# Updated via /hardware-product-os:product-pulse and /hardware-product-os:gate-review.
+
+product_name: AeroMet V1 Roof Weather Station
+repo: weather-station
+active_variant: v1
+portfolio_priority: 1
+stage: P2_EVT_PRE_ORDER
+physical_units_built: 0
+units_sold: 0
+last_pulse_date: "2026-12-03"
+next_action: "Upload panel to JLCPCB with DNP list (dome_legacy U601/U602/C601-C603/J601 + crown U106 MMC5983MA moved to Digi-Key 1267-MMC5983MACT-ND), pull JLC3DP 8-plate PA12 quote, collect owner's PTFE turning quotes, and place EVT order (product/orders/order-5u-2026-12-03-draft.md)"
+
+open_blockers:
+  - "B5 final vendor checkout quotes open: JLCPCB upload quote (DNP list finalized in order-5u-2026-12-03-draft.md: dome_legacy OOS C492374 + MMC5983MA C404329 stock=5 moved to Digi-Key 39k+ in stock @ $2.96), JLC3DP 8-plate PA12 quote, and owner's external PTFE dome turning quotes pending"
+  - "0 physical units built or bench-validated (bench/results/ absent; Q1-Q4, Q6, N9-N10, S1-S5 unmeasured)"
+  - "Small-batch COGS pressure: 57 Extended JLC parts ($171 feeder fees) + 6 hand-fit PCB parts (B2 resolved as owner hand-solder for first EVT) + ~150 min/unit manual assembly labor (qty_5 GM 8.2%, qty_50 GM 48.0%)"
+  - "EU CE/RED/EMC/RoHS/WEEE/GPSR compliance dossier drafted (product/compliance/dossier-2026-12-03.md); accredited lab quote pending before commercial sales"
+
+digital_polish_check:
+  status: DRIFTING
+  last_10_commits_physical_progress: false
+  note: "Recent commits (83871b4..db6dea1) focused on CP-SAT passive placement, octilinear track smoothing, probe thermostat tuning, and release packaging while physical_units_built remains 0. Freeze digital-twin refactoring until EVT boards and enclosure are ordered and measured."
+
+current_gate:
+  id: P2_EVT_ORDER_RELEASE
+  readiness: BLOCKED
+  criteria:
+    pcb_drc_and_release_current:
+      status: PASS
+      evidence: "Docker baseline 2026-12-03: build.py --test EDA 184/184 PASS (33.74s) + lint check . PASS; hardware/releases/v1/panel/drc.json (0 DRC, 0 unrouted)"
+    cad_fit_and_print_rules:
+      status: PASS
+      evidence: "Docker baseline 2026-12-03: build.py --test CAD 31/31 PASS (432.83s: test_enclosure_probe.py, test_print_rules.py, test_print_meshes.py)"
+    firmware_builds_and_host_tests:
+      status: PASS
+      evidence: "Docker baseline 2026-12-03 (cpp-lint): station native 35/35 PASS, crown native 8/8 PASS, dev_c6 build SUCCESS (RAM 36.2%, Flash 79.5%), crown STM32G431 build SUCCESS (RAM 68.5%, Flash 25.0%)"
+    independent_gate_review:
+      status: PASS
+      evidence: "product/reviews/gate-P2_EVT-2026-12-03.md (CONDITIONAL-FIX for EVT; fresh Docker baseline + live JLC stock check + LICENSE.md crown/STM32CubeG4 fix verified 2026-12-03)"
+    live_vendor_quotes_and_b2_sourcing:
+      status: FAIL
+      evidence: "B2 resolved 2026-12-03 (owner hand-solder for EVT) and live JLC API check done (82/82 parts: 25 Basic, 57 Extended, $333.16 exact / $335.18 MOQ for 5 panels + $171 feeder fees; C492374 dome_legacy OOS=0 -> DNP; C404329 MMC5983MA stock=5 critical; C160398 stock=82); B5 still open for final JLCPCB upload quote, JLC3DP PA12 quote, and owner's PTFE turning quotes"
+
+next_gate:
+  id: P2_EVT_BENCH_PROOF
+  readiness: BLOCKED
+  criteria:
+    evt_hardware_built:
+      status: PENDING
+      evidence: "bench/results/ (not yet created; requires ordering and assembling first EVT units)"
+    power_and_heater_bringup:
+      status: PENDING
+      evidence: "CALIBRATION.md step 1, REVIEW_CHECKLIST.md Q6 (+12V_HEAT pass-through, 3V3 rails, idle current)"
+    crown_stm32_ultrasonic_bringup:
+      status: PENDING
+      evidence: "CALIBRATION.md step 2 & 4, REVIEW_CHECKLIST.md Q1-Q3, N1, N5-N6 (TIM8 burst, echo SNR, ROM I2C bootloader)"
+    lightning_emi_and_rs485_bringup:
+      status: PENDING
+      evidence: "CALIBRATION.md step 3 & 9, REVIEW_CHECKLIST.md Q4, N10 (AS3935 disturbers vs bursts & heater PWM, RS-485 polling)"
+    enclosure_print_and_hose_seal_test:
+      status: PENDING
+      evidence: "CALIBRATION.md step 10a, REVIEW_CHECKLIST.md N9 (PA12 thread/clip fit, bayonet gland height, 2-min hose spray test)"
+    field_sensor_calibration:
+      status: PENDING
+      evidence: "CALIBRATION.md steps 5-8 & 10, REVIEW_CHECKLIST.md S1-S5 (wind tunnel/car run, rain gauge, aspirated T/RH, PTFE UV)"
+
+licensing_and_compliance:
+  firmware_license: MIT
+  hardware_license: CERN-OHL-P-2.0
+  docs_license: CC-BY-4.0
+  license_source: LICENSE.md
+  ce_status: NOT_CERTIFIED
+  applicable_eu_directives: "RED 2014/53/EU (ESP32-C6 2.4 GHz Wi-Fi/BLE/Thread), EMC 2014/30/EU, RoHS 2011/65/EU, WEEE 2012/19/EU, GPSR (EU) 2023/988; LVD excluded (12-32 V DC SELV)"
+  deferred_to_v2_1: "N4 transducer face de-icing heaters (4x 1 W polyimide strips on crown J11)"
+
+reviews:
+  - date: "2026-12-03"
+    stage: P2_EVT_PRE_ORDER
+    variant: v1
+    verdict: "CONDITIONAL-FIX (EVT) / NO-GO (Commercial Volume)"
+    file: "product/reviews/gate-P2_EVT-2026-12-03.md"
+orders:
+  - date: "2026-12-03"
+    qty: 5
+    status: GATED_DRAFT
+    file: "product/orders/order-5u-2026-12-03-draft.md"
+compliance_dossiers:
+  - "product/compliance/dossier-2026-12-03.md"
+bench_plans:
+  - "bench/bringup-v1.md"
+bench_results: []
