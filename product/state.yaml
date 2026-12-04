@@ -81,6 +81,11 @@ reviews:
     variant: v1
     verdict: "CONDITIONAL-FIX (EVT) / NO-GO (Commercial Volume)"
     file: "product/reviews/gate-P2_EVT-2026-12-03.md"
+  - date: "2026-12-03"
+    stage: DESIGN_CHALLENGE
+    variant: v1
+    verdict: "BENCH_TEST_FIRST (EUR 30-50 direct-vs-reflective test before EVT spend)"
+    file: "product/reviews/design-challenge-2026-12-03.md"
 orders:
   - date: "2026-12-03"
     qty: 5
