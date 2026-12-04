@@ -1,0 +1,136 @@
+frame:
+  size: { x: 87.2, y: 87.2 }
+  # Annular 0.8 mm white-soldermask FR-4 acoustic rain roof (OD 87.2 mm, ID 27.2 mm; centre 43.6, 43.6 = enclosure axis).
+  # Ordered separately from the 1.6 mm 4-layer panel (JLCPCB: 2-layer, 0.8 mm, white soldermask, ENIG/HASL).
+  outline:
+    - [87.20, 43.60]
+    - [86.83, 49.29]
+    - [85.71, 54.88]
+    - [83.88, 60.28]
+    - [81.36, 65.40]
+    - [78.19, 70.14]
+    - [74.43, 74.43]
+    - [70.14, 78.19]
+    - [65.40, 81.36]
+    - [60.28, 83.88]
+    - [54.88, 85.71]
+    - [49.29, 86.83]
+    - [43.60, 87.20]
+    - [37.91, 86.83]
+    - [32.32, 85.71]
+    - [26.92, 83.88]
+    - [21.80, 81.36]
+    - [17.06, 78.19]
+    - [12.77, 74.43]
+    - [9.01, 70.14]
+    - [5.84, 65.40]
+    - [3.32, 60.28]
+    - [1.49, 54.88]
+    - [0.37, 49.29]
+    - [0.00, 43.60]
+    - [0.37, 37.91]
+    - [1.49, 32.32]
+    - [3.32, 26.92]
+    - [5.84, 21.80]
+    - [9.01, 17.06]
+    - [12.77, 12.77]
+    - [17.06, 9.01]
+    - [21.80, 5.84]
+    - [26.92, 3.32]
+    - [32.32, 1.49]
+    - [37.91, 0.37]
+    - [43.60, 0.00]
+    - [49.29, 0.37]
+    - [54.88, 1.49]
+    - [60.28, 3.32]
+    - [65.40, 5.84]
+    - [70.14, 9.01]
+    - [74.43, 12.77]
+    - [78.19, 17.06]
+    - [81.36, 21.80]
+    - [83.88, 26.92]
+    - [85.71, 32.32]
+    - [86.83, 37.91]
+  cutouts:
+    - - [57.20, 43.60]
+      - [56.94, 46.25]
+      - [56.16, 48.80]
+      - [54.91, 51.16]
+      - [53.22, 53.22]
+      - [51.16, 54.91]
+      - [48.80, 56.16]
+      - [46.25, 56.94]
+      - [43.60, 57.20]
+      - [40.95, 56.94]
+      - [38.40, 56.16]
+      - [36.04, 54.91]
+      - [33.98, 53.22]
+      - [32.29, 51.16]
+      - [31.04, 48.80]
+      - [30.26, 46.25]
+      - [30.00, 43.60]
+      - [30.26, 40.95]
+      - [31.04, 38.40]
+      - [32.29, 36.04]
+      - [33.98, 33.98]
+      - [36.04, 32.29]
+      - [38.40, 31.04]
+      - [40.95, 30.26]
+      - [43.60, 30.00]
+      - [46.25, 30.26]
+      - [48.80, 31.04]
+      - [51.16, 32.29]
+      - [53.22, 33.98]
+      - [54.91, 36.04]
+      - [56.16, 38.40]
+      - [56.94, 40.95]
+  copper_layers: 2
+  thickness: 0.8
+  min_drill: 0.2
+  min_track: 0.15
+  signal_track_width: 0.25
+  power_track_width: 0.25
+  via: { diameter: 0.5, drill: 0.25 }
+  edge_clearance: 0.4
+  silk_inside: true
+  fine_pitch_power_pads: [J1]
+  raised_modules: []
+  plane_layers: []
+  domains: [SELV-RAIN]
+  domain_regions:
+    SELV-RAIN:
+      - { x0: 0.0, y0: 0.0, x1: 87.2, y1: 87.2 }
+  isolators: []
+  power_nets: []
+  pours: []
+  # Zero copper on F.Cu (smooth white outdoor rain face) + zero copper in SW quadrant on B.Cu (over AS3935 L1 antenna)
+  # -> forces an open C-arc trace on B.Cu (S -> E -> N -> W) with zero closed magnetic loop!
+  copper_keepout:
+    - { x0: 0.0, y0: 0.0, x1: 87.2, y1: 87.2, layers: [F.Cu] }
+    - { x0: 0.0, y0: 0.0, x1: 42.5, y1: 42.5, layers: [B.Cu] }
+  connector_labels: { J1: "CROWN J6" }
+  silk_labels:
+    - { text: "N", x: 43.6, y: 83.0, size: 1.6, layer: B.SilkS }
+    - { text: "E (PZ1)", x: 72.3, y: 43.6, size: 1.0, layer: B.SilkS }
+    - { text: "N (PZ2)", x: 43.6, y: 72.3, size: 1.0, layer: B.SilkS }
+    - { text: "W (PZ3)", x: 14.9, y: 43.6, size: 1.0, layer: B.SilkS }
+    - { text: "S (PZ4)", x: 43.6, y: 14.9, size: 1.0, layer: B.SilkS }
+    - { text: "SW: NO COPPER (AS3935)", x: 22.0, y: 22.0, size: 0.85, layer: B.SilkS }
+
+heights:
+  default: 0.2
+  J1: 4.25
+  TP1: 0.4
+  TP2: 0.4
+  TP3: 0.4
+  TP4: 0.4
+
+parts:
+  # All parts sit on B.Cu (dry interior underside, facing down into the crown cavity).
+  # Solder pads sit at r = 21.0 mm at -30/+60/+150/-60 deg: >= 1.3 mm clear of every Ø 27 mm brass disc edge
+  # and >= 3.8 mm clear of all four 45/135/225/315 deg PA12 spider ribs, keeping SW (180..270 deg) 100% empty.
+  J1:  { x: 61.35, y: 53.85, rot: -60, side: back, block: int_crown, locked: true }   # ENE (+30 deg, r 20.5) -> crown J6
+  TP1: { x: 61.79, y: 33.10, rot: -30, side: back, block: rain_piezos, locked: true } # ESE (-30 deg, r 21.0) -> E piezo
+  TP2: { x: 54.10, y: 61.79, rot: 60,  side: back, block: rain_piezos, locked: true } # NNE (+60 deg, r 21.0) -> N piezo
+  TP3: { x: 25.41, y: 54.10, rot: 150, side: back, block: rain_piezos, locked: true } # WNW (+150 deg, r 21.0) -> W piezo
+  TP4: { x: 54.10, y: 25.41, rot: -60, side: back, block: rain_piezos, locked: true } # SSE (-60 deg, r 21.0) -> S piezo

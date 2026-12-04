@@ -22,6 +22,9 @@ def _board_solids():
             cz = (b["z0"] + b["z1"]) / 2.0
             r = (b["x1"] - b["x0"]) / 2.0
             out[name] = be.cone_y(b["y0"], b["y1"], r, r).translate((cx, 0, cz))
+        elif name == "rain_ring":
+            rr = be.RAIN_RING
+            out[name] = be.ring_cone_y(b["y0"], b["y1"], rr["r_in"], rr["r_out"], rr["r_in"], rr["r_out"])
         elif ef.board_outline_xz(name):
             import cadquery as cq
             out[name] = (cq.Workplane("XZ", origin=(0, b["y0"], 0)).polyline(ef.board_outline_xz(name)).close()
@@ -56,7 +59,8 @@ def test_boards_clear_enclosure_and_threads_truly_mesh():
     assert wind_tunnel.intersect(plates["reflector"]).val().Volume() < 1e-3
     assert crown_base.intersect(plates["crown"]).val().Volume() < 1e-3
     assert crown.intersect(plates["dome"]).val().Volume() < 1e-3
-    assert be.build_crown_window().intersect(plates["dome"]).val().Volume() < 1e-3
+    assert crown.intersect(plates["rain_ring"]).val().Volume() < 1e-3
+    assert be.build_crown_ptfe().intersect(plates["dome"]).val().Volume() < 1e-3
 
     # 2. 8-Lug Push-Turn-Click Bayonet Interlock Verification (on `base<->pagoda`, `pagoda<->wind_tunnel`, `crown_base<->crown`):
     #    (a) Zero boolean collision in the final locked detent position (0 deg, dy = 0.0 mm)
@@ -477,41 +481,65 @@ def test_printed_walls_are_at_least_the_process_minimum():
     assert not thin, f"{len(thin)} faces back walls < {MIN_WALL_MM} mm, e.g. {thin[:6]}"
 
 
-def test_uv_window_stack_fits_the_crown_lid():
-    """Backup `crown_window` top: the stock Ø 20 x 2 mm JGS1 window and the thin 17 x 1.0 mm O-ring above it fit the bore, the
-    O-ring seals between the lid lip and the glass (its full face lies on the lip), the window clears the dome
-    sensors, the nut pushes the window from below, and the 1.2 mm lip's drains stay above the O-ring plane."""
-    w, b, u = be.UV_WIN, be.UV_BOSS, ef.UPPER
+def test_uv_sapphire_crown_top_fits():
+    """Default 4-spoke PA12 spider `crown` top: stock uncoated Ø 20.0 mm double-domed sapphire watch crystal
+    (19.8-20.1 mm) and 0.4 mm watch L-gasket fit the top-seated Ø 20.9 x 0.8 mm bezel pocket with solid shelf backing
+    below; the 0.8 mm FR-4 `rain_ring` PCB sits on the inner/outer PU shelves with >= 0.7 mm acoustic air gap over the
+    4 PA12 spider ribs and zero clashes with the 4x Ø 27 mm CEB-27D44 piezos; zero overhead lip so everything of the
+    lid and `rain_ring` stays >= 3 deg below the dome sensors' horizon; the inner sapphire dome clears all dome parts."""
+    s, g, sp, rr, rb = be.UV_SAPPHIRE_SEAT, be.UV_SAPPHIRE_GASKET, be.UV_SAPPHIRE, be.RAIN_RING, be.SPIDER_RIB
+    lid = be.build_crown()
     win = ef.uv_window()
-    at = (win["x"], 0, win["z"])
-    w_top = w["y0"] + w["t"]
-    crown = be.build_crown_window()
+    at, u = (win["x"], 0, win["z"]), ef.UPPER
+    assert len(lid.val().Solids()) == 1
+    assert s["pocket_r"] - (sp["d"] / 2.0 + g["wall"]) >= 0.04, "pocket needs radial clearance for crystal + L-gasket"
+    assert s["top_y"] - s["seat_y"] >= 0.8, "bezel pocket too shallow for watch crystal gasket / PU bond"
+    assert s["bore_r"] - 7.8 >= 0.5, "through-bore must clear the Ø 15.6 mm dome PCB"
+    assert rr["seat_y"] - rb["y1"] >= 0.7, "spider ribs need acoustic air gap below FR-4 rain_ring"
+    gasket = be.uv_sapphire_gasket()
+    assert lid.intersect(gasket).val().Volume() < 1e-3, "sapphire L-gasket hits the lid"
+    shelf = be.ring_cone_y(s["seat_y"] + u - 1.5, s["seat_y"] + u - 0.05, s["bore_r"] + 0.1, s["pocket_r"] - 0.1,
+                           s["bore_r"] + 0.1, s["pocket_r"] - 0.1).translate(at)
+    assert abs(lid.intersect(shelf).val().Volume() - shelf.val().Volume()) < 1e-3, "crystal shelf backing < 1.5 mm"
+    # Verify 4x Ø 27 mm CEB-27D44 piezos on the FR-4 underside clear the PA12 spider ribs & landing shelves
+    pz = be.PIEZO_27
+    for deg in pz["angles"]:
+        rad = math.radians(deg)
+        disc = be.cyl_y(pz["r"] * math.cos(rad), pz["r"] * math.sin(rad),
+                        rr["seat_y"] - pz["t"] + u, rr["seat_y"] + u, pz["d"])
+        assert lid.intersect(disc).val().Volume() < 1e-3, f"Ø 27 mm piezo at {deg} deg hits spider crown"
+    # Zero-lip horizon check: from the dome optical sensors everything of the lid + rain_ring stays >= 3 deg below horizon
+    sensors = [p for p in ef.part_boxes() if p["board"] == "dome" and p["side"] == "front" and p["ref"] in DOME_OPTICS]
+    y_s = min(p["y1"] for p in sensors)
+    r_s = max(math.hypot(x - win["x"], z - win["z"]) for p in sensors for x in (p["x0"], p["x1"]) for z in (p["z0"], p["z1"]))
+    rain_ring_solid = _board_solids()["rain_ring"]
+    for r in (10.5, 11.0, 11.5, 12.0, 12.5, 14.0, 16.0, 20.0, 26.0, 34.0, 43.0, 47.0):
+        y_lim = y_s - math.tan(math.radians(3.0)) * (r - r_s)
+        band = be.ring_cone_y(y_lim, y_lim + 30.0, r - 0.05, r + 0.05, r - 0.05, r + 0.05).translate(at)
+        assert lid.intersect(band).val().Volume() < 1e-4, f"crown rises above -3 deg from sensors at r {r} mm"
+        assert rain_ring_solid.intersect(band).val().Volume() < 1e-4, f"rain_ring rises above -3 deg at r {r} mm"
+    dome_board = _board_solids()["dome"]
     for d in (19.8, 20.0, 20.1):
-        glass = be.cone_y(w["y0"] + u, w_top + u, d / 2, d / 2).translate(at)
-        assert crown.intersect(glass).val().Volume() < 1e-3, f"Ø {d} window hits the lid"
-    ring = be.ring_cone_y(w_top + u, be.UV_LIP_Y + u, 8.5, 9.5, 8.5, 9.5).translate(at)
-    assert crown.intersect(ring).val().Volume() < 1e-3
-    assert 8.5 > b["ap_r"], "O-ring face (17 x 1.0: r 8.5..9.5) must sit fully on the lip, inside the Ø 20.8 bore"
-    assert 0.15 <= 1.0 - be.UV_ORING["squeezed"] / be.UV_ORING["cs"] <= 0.40
-    above = be.ring_cone_y(be.UV_LIP_Y + u, be.UV_LIP_Y + u + 0.05, 8.6, 9.4, 8.6, 9.4).translate(at)
-    assert crown.intersect(above).val().Volume() > 0.01, "lip material must back the O-ring"
-    assert b["top"] - be.UV_LIP_Y >= 0.8
-    sensor_top = max(p["y1"] for p in ef.part_boxes() if p["board"] == "dome" and p["side"] == "front")
-    assert w["y0"] + u - sensor_top >= 0.3, f"dome sensors {sensor_top:.2f} vs window {w['y0'] + u:.2f}"
-    nut = be.uv_window_nut()
-    glass = be.cone_y(w["y0"] + u, w_top + u, w["d"] / 2, w["d"] / 2).translate(at)
-    assert nut.intersect(glass).val().Volume() < 1e-3
-    assert nut.intersect(glass.translate((0, -0.05, 0))).val().Volume() > 0.0, "nut must reach the window"
+        crystal = be.uv_sapphire_dome(d)
+        assert len(crystal.val().Solids()) == 1
+        assert lid.intersect(crystal).val().Volume() < 1e-3, f"Ø {d} sapphire crystal hits crown"
+        assert dome_board.intersect(crystal).val().Volume() < 1e-3, f"Ø {d} sapphire crystal hits dome PCB"
+        for p in ef.part_boxes():
+            if p["board"] == "dome":
+                part = be.box(p["x0"], p["x1"], p["y0"], p["y1"], p["z0"], p["z1"])
+                assert crystal.intersect(part).val().Volume() < 1e-3, f"dome:{p['ref']} hits Ø {d} sapphire crystal"
+                assert lid.intersect(part).val().Volume() < 1e-3, f"dome:{p['ref']} hits crown"
+    assert gasket.intersect(be.uv_sapphire_dome(20.0)).val().Volume() < 1e-3, "L-gasket overlaps Ø 20.0 crystal"
 
 
 def test_uv_dome_crown_top_fits():
-    """Default `crown` top with both flanged PTFE domes (lathe = default, CNC hemisphere): the flange is flat on both
+    """Alternative `crown_ptfe` top with both flanged PTFE domes (lathe, CNC hemisphere): the flange is flat on both
     faces and fits the M22 bore; the 18 x 1.0 mm O-ring is squeezed flat 15-40 % between the flange top and the lip,
     fully backed by the lip and clear of the dome; the dome passes the lip hole; no lid material rises around the dome:
     from the dome sensor tops everything of the lid stays >= 3 deg below the horizon (sunrise / sunset visible); the
     dome nut pushes the flat flange bottom; board and sensors clear the domes and the nut."""
     d, o, f = be.UV_DOME, be.UV_DOME_ORING, be.UV_PTFE
-    lid = be.build_crown()
+    lid = be.build_crown_ptfe()
     win = ef.uv_window()
     at, u = (win["x"], 0, win["z"]), ef.UPPER
     assert 0.15 <= 1.0 - o["squeezed"] / o["cs"] <= 0.40

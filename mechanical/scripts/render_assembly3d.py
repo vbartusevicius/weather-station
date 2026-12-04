@@ -43,16 +43,23 @@ GREEN_TERM = (0.12, 0.58, 0.28)
 ORANGE_BTN = (0.95, 0.45, 0.10)
 GLASS_UV = (0.35, 0.65, 0.92)
 PTFE_WHITE = (0.93, 0.93, 0.90)
+PCB_RAIN_RING = (0.95, 0.96, 0.97)
+PU_SEAL = (0.14, 0.72, 0.44)
 
 
 def board_plates():
-    colours = {"main": PCB_MAIN, "crown": PCB_CROWN, "reflector": PCB_REFLECTOR, "dome": PCB_DOME, "probe": PCB_PROBE, "power": PCB_POWER}
+    colours = {"main": PCB_MAIN, "crown": PCB_CROWN, "reflector": PCB_REFLECTOR, "dome": PCB_DOME,
+               "probe": PCB_PROBE, "power": PCB_POWER, "rain_ring": PCB_RAIN_RING}
     plates = []
     for board in ef.SPEC["variants"][ef.VARIANT]["boards"]:
         s = ef.board_slab(board)
         if board == "dome":
             cx, cz = (s["x0"] + s["x1"]) / 2.0, (s["z0"] + s["z1"]) / 2.0
             plates.append((cyl_y(cx, cz, s["y0"], s["y1"], s["x1"] - s["x0"]), colours[board], board))
+        elif board == "rain_ring":
+            rr = be.RAIN_RING
+            plates.append((be.ring_cone_y(s["y0"], s["y1"], rr["r_in"], rr["r_out"], rr["r_in"], rr["r_out"]),
+                           colours[board], board))
         elif ef.board_outline_xz(board):
             # custom outline from the layout plan (crown: 60 x 60 mm with transducer notches and chamfers)
             slab = (cq.Workplane("XZ", origin=(0, s["y0"], 0)).polyline(ef.board_outline_xz(board)).close()
@@ -317,10 +324,11 @@ def main():
     struts = be.build_struts()
     crown_base = be.build_crown_base()
     crown = be.build_crown()
-    win = ef.uv_window()
-    # Default UV cover: flanged PTFE dome, lathe version, in the flush `crown` collar + 18 x 1.0 mm O-ring + dome nut
-    uv_lens = be.uv_ptfe_dome("lathe")
-    uv_retainer_nut = be.uv_dome_nut()
+    # Default UV / rain cover: 4-spoke PA12 spider `crown` + 0.8 mm FR-4 `rain_ring` + PU seals + Ø 20.0 mm sapphire dome + L-gasket
+    uv_lens = be.uv_sapphire_dome()
+    sap_gasket = be.uv_sapphire_gasket()
+    pu_seals = be.rain_ring_pu_seals()
+    uv_retainer_nut = be.uv_dome_nut()   # for alternative `crown_ptfe` renders below
     # Vertical 4-pin 2.54 mm board-to-board riser posts connecting `crown J10` (y=181.5) to round `dome J1` (y=196.0)
     b2b_riser = box(-5.1, 5.1, 181.5 + ef.UPPER, 196.0 + ef.UPPER, -1.25, 1.25)
     # 4x M6x55 mm Stainless Steel Through-Bolts + Bottom M6 Hex Nuts clamping the Pagoda stack through the Ø 6.2 mm bores (at r = 23.0 mm)
@@ -369,7 +377,8 @@ def main():
     full_parts = part_solids()
     parts = [(s, c, 1.0) for s, c, _, _ in full_parts]
     boards = [(s, c, 1.0) for s, c, _ in plates]
-    inside = boards + parts + [(b2b_riser, GOLD, 1.0), (uv_retainer_nut, BRASS, 1.0), (uv_lens, PTFE_WHITE, 0.28)]
+    inside = boards + parts + [(b2b_riser, GOLD, 1.0), (sap_gasket, STL_COLOURS["orings"], 1.0),
+                               (pu_seals, PU_SEAL, 1.0), (uv_lens, GLASS_UV, 0.45)]
 
     MARKER_INK = (0.14, 0.18, 0.24)
     tri_markers = [
@@ -432,6 +441,7 @@ def main():
     refl_grp = [(s, c, 1.0) for s, c, b in plates if b == "reflector"] + [(s, c, 1.0) for s, c, b, _ in full_parts if b == "reflector"]
     crown_pcb_grp = [(s, c, 1.0) for s, c, b in plates if b == "crown"] + [(s, c, 1.0) for s, c, b, _ in full_parts if b == "crown"]
     dome_pcb_grp = [(s, c, 1.0) for s, c, b in plates if b == "dome"] + [(s, c, 1.0) for s, c, b, _ in full_parts if b == "dome"]
+    rain_ring_grp = [(s, c, 1.0) for s, c, b in plates if b == "rain_ring"] + [(s, c, 1.0) for s, c, b, _ in full_parts if b == "rain_ring"]
 
     exploded = (
         shifted([(base, STL_COLOURS["base"], 1.0), (mast_clamp.translate((0, 0, -24)), STL_COLOURS["mast_clamp"], 1.0)], -72)
@@ -446,59 +456,47 @@ def main():
         + shifted([(struts, STL_COLOURS["struts"], 1.0)], 48)
         + shifted([(crown_base, STL_COLOURS["crown_base"], 0.92)], 66)
         + shifted(crown_pcb_grp + [(b2b_riser, GOLD, 1.0)], 84)
-        + shifted(dome_pcb_grp + [(uv_retainer_nut, BRASS, 1.0)], 98)
-        + shifted([(crown, STL_COLOURS["crown"], 0.95), (uv_lens, PTFE_WHITE, 0.35)], 118)
+        + shifted(dome_pcb_grp, 96)
+        + shifted([(crown, STL_COLOURS["crown"], 0.95)], 112)
+        + shifted(rain_ring_grp + [(pu_seals, PU_SEAL, 1.0)], 126)
+        + shifted([(sap_gasket, STL_COLOURS["orings"], 1.0), (uv_lens, GLASS_UV, 0.50)], 138)
     )
-    render("exploded", exploded, (360, 210, 360), focal=(0, 115, 0), zoom=0.98)
+    render("exploded", exploded, (360, 210, 360), focal=(0, 118, 0), zoom=0.95)
 
-    # Crown close-up from above showing the flanged PTFE dome (lathe version) + elevated `dome` Micro-PCB + B2B riser + O-ring + nut + 4 Murata piezos + `crown` PCB + `crown_base` + `crown` meshing threads
+    # Default `crown` close-up: 4-spoke PA12 spider + 0.8 mm white FR-4 `rain_ring` + 4x Ø 27 mm piezos + Ø 20 mm sapphire + L-gasket
     crown_inside_items = (
         [(crown_base.intersect(keep), STL_COLOURS["crown_base"], 0.55),
          (crown_base.cut(keep), STL_COLOURS["crown_base"], 0.14),
-         (crown.intersect(keep), STL_COLOURS["crown"], 0.35),
-         (crown.cut(keep), STL_COLOURS["crown"], 0.12),
-         (uv_lens.intersect(keep), PTFE_WHITE, 0.38),
-         (uv_lens.cut(keep), PTFE_WHITE, 0.16),
-         (uv_retainer_nut.intersect(keep), BRASS, 1.0),
-         (uv_retainer_nut.cut(keep), BRASS, 0.35),
+         (crown.intersect(keep), STL_COLOURS["crown"], 0.45),
+         (crown.cut(keep), STL_COLOURS["crown"], 0.14),
+         (uv_lens.intersect(keep), GLASS_UV, 0.45),
+         (uv_lens.cut(keep), GLASS_UV, 0.18),
+         (sap_gasket, STL_COLOURS["orings"], 0.92),
+         (pu_seals.intersect(keep), PU_SEAL, 0.95),
          (b2b_riser, GOLD, 1.0),
-         (orings.intersect(box(-50, 50, 184 + ef.UPPER, 205 + ef.UPPER, -50, 50)), STL_COLOURS["orings"], 0.92)]
+         (orings.intersect(box(-50, 50, 184 + ef.UPPER, 192 + ef.UPPER, -50, 50)), STL_COLOURS["orings"], 0.92)]
+        + [(s.intersect(keep), c, 0.85) for s, c, _ in rain_ring_grp]
+        + [(s.cut(keep), c, 0.25) for s, c, _ in rain_ring_grp]
         + crown_pcb_grp
         + dome_pcb_grp
     )
-    # Default top with the CNC (hemisphere) version of the flanged PTFE dome: same flange, O-ring and nut
-    render("crown_dome_cnc",
-           [(crown_base.intersect(keep), STL_COLOURS["crown_base"], 0.55),
-            (crown_base.cut(keep), STL_COLOURS["crown_base"], 0.14),
-            (crown.intersect(keep), STL_COLOURS["crown"], 0.35),
-            (crown.cut(keep), STL_COLOURS["crown"], 0.12),
-            (be.uv_ptfe_dome("cnc"), PTFE_WHITE, 0.38),
-            (uv_retainer_nut.intersect(keep), BRASS, 1.0),
-            (uv_retainer_nut.cut(keep), BRASS, 0.35),
-            (b2b_riser, GOLD, 1.0),
-            (orings.intersect(box(-50, 50, 184 + ef.UPPER, 205 + ef.UPPER, -50, 50)), STL_COLOURS["orings"], 0.92)]
-           + crown_pcb_grp + dome_pcb_grp,
-           (68, 228 + ef.UPPER, 82), focal=(0, 190.5 + ef.UPPER, 0), zoom=2.15)
-    # Backup `crown_window` top: stock Ø 20 x 2 mm JGS1 disc under the raised boss + 17 x 1.0 mm O-ring + window nut
-    win_glass = be.cone_y(be.UV_WIN["y0"] + ef.UPPER, be.UV_WIN["y0"] + be.UV_WIN["t"] + ef.UPPER,
-                          be.UV_WIN["d"] / 2, be.UV_WIN["d"] / 2).translate((win["x"], 0, win["z"]))
-    win_ring = be.ring_cone_y(be.UV_WIN["y0"] + be.UV_WIN["t"] + ef.UPPER, be.UV_LIP_Y + ef.UPPER, 8.5, 9.5, 8.5,
-                              9.5).translate((win["x"], 0, win["z"]))
-    crown_window, nut_win = be.build_crown_window(), be.uv_window_nut()
-    render("crown_window",
-           [(crown_base.intersect(keep), STL_COLOURS["crown_base"], 0.55),
-            (crown_base.cut(keep), STL_COLOURS["crown_base"], 0.14),
-            (crown_window.intersect(keep), STL_COLOURS["crown"], 0.35),
-            (crown_window.cut(keep), STL_COLOURS["crown"], 0.12),
-            (win_glass.intersect(keep), GLASS_UV, 0.38),
-            (win_glass.cut(keep), GLASS_UV, 0.16),
-            (nut_win.intersect(keep), BRASS, 1.0),
-            (nut_win.cut(keep), BRASS, 0.35),
-            (win_ring, STL_COLOURS["orings"], 0.92),
-            (b2b_riser, GOLD, 1.0),
-            (orings.intersect(box(-50, 50, 184 + ef.UPPER, 196 + ef.UPPER, -50, 50)), STL_COLOURS["orings"], 0.92)]
-           + crown_pcb_grp + dome_pcb_grp,
-           (68, 228 + ef.UPPER, 82), focal=(0, 190.5 + ef.UPPER, 0), zoom=2.15)
+    # Alternative `crown_ptfe` top: flanged PTFE lathe & CNC hemisphere domes + M22 nut + 18 x 1.0 mm O-ring
+    crown_ptfe = be.build_crown_ptfe()
+    (RENDERS / "crown_window.png").unlink(missing_ok=True)
+    (RENDERS / "crown_sapphire.png").unlink(missing_ok=True)
+    for rname, kind in (("crown_ptfe", "lathe"), ("crown_dome_cnc", "cnc")):
+        render(rname,
+               [(crown_base.intersect(keep), STL_COLOURS["crown_base"], 0.55),
+                (crown_base.cut(keep), STL_COLOURS["crown_base"], 0.14),
+                (crown_ptfe.intersect(keep), STL_COLOURS["crown"], 0.35),
+                (crown_ptfe.cut(keep), STL_COLOURS["crown"], 0.12),
+                (be.uv_ptfe_dome(kind), PTFE_WHITE, 0.38),
+                (uv_retainer_nut.intersect(keep), BRASS, 1.0),
+                (uv_retainer_nut.cut(keep), BRASS, 0.35),
+                (b2b_riser, GOLD, 1.0),
+                (orings.intersect(box(-50, 50, 184 + ef.UPPER, 205 + ef.UPPER, -50, 50)), STL_COLOURS["orings"], 0.92)]
+               + crown_pcb_grp + dome_pcb_grp,
+               (68, 228 + ef.UPPER, 82), focal=(0, 190.5 + ef.UPPER, 0), zoom=2.15)
     # Pagoda clean 100% opaque cross-sectional slice (`x <= 0` only — zero translucent ghosting!)
     # Slice ALL items (including `probe_grp` and `refl_grp`!) on `x <= 0` so the `x > 0` half of `probe J1`
     # does not stick out in front of the cut plane and obscure the `x = 0` cross-section of `probe_sleeve_front/back`!

@@ -89,7 +89,7 @@ def test_package_release_single_variant_layout_and_checksums(tmp_path):
     }
 
     # Every variant board + panel is grouped under boards/
-    for board in ("main", "crown", "reflector", "dome", "dome_legacy", "probe", "power", "panel"):
+    for board in ("main", "crown", "reflector", "dome", "dome_legacy", "probe", "power", "rain_ring", "panel"):
         assert f"aeromet-hardware/boards/{board}/{board}_gerbers.zip" in names
         assert f"aeromet-hardware/boards/{board}/{board}_odb.zip" in names
         assert f"aeromet-hardware/boards/{board}/{board}.kicad_pcb" in names
@@ -106,12 +106,12 @@ def test_package_release_single_variant_layout_and_checksums(tmp_path):
         "ptfe_dome_cnc.step",
         "ptfe_dome_cnc.stl",
         "ptfe_dome_cnc.svg",
-        "jgs1_window.svg",
+        "sapphire_dome.svg",
     ):
         assert f"aeromet-hardware/optics/{optics_file}" in names
     assert not any(
         n.startswith("aeromet-hardware/enclosure/")
-        and ("ptfe_dome_" in n or "jgs1_window" in n)
+        and ("ptfe_dome_" in n or "sapphire_dome" in n)
         for n in names
     )
 

@@ -54,7 +54,7 @@ TOP_LEVEL_BOMS: tuple[str, ...] = (
     "order_elsewhere.csv",
 )
 
-OPTICS_PREFIXES: tuple[str, ...] = ("ptfe_dome_", "jgs1_window")
+OPTICS_PREFIXES: tuple[str, ...] = ("ptfe_dome_", "sapphire_dome")
 
 EXCLUDED_NAMES: frozenset[str] = frozenset({".DS_Store", "Thumbs.db"})
 EXCLUDED_DIRS: frozenset[str] = frozenset({"__pycache__", ".git", ".pytest_cache"})

@@ -1,0 +1,232 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-04T17:11:17",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "10.0.8",
+    "schematic_parity": [],
+    "source": "rain_ring.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'CROWN J6' on B.Silkscreen",
+                    "pos": {
+                        "x": 61.404126,
+                        "y": -58.190067
+                    },
+                    "uuid": "86b55eb8-3d39-43a8-ac28-9c13ea0d2ed0"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)",
+            "items": [
+                {
+                    "description": "Value field of TP4 (CEB-27D44_S)",
+                    "pos": {
+                        "x": 56.351666,
+                        "y": -26.71
+                    },
+                    "uuid": "f4870fe7-a785-496b-b1cc-c53a46a2758b"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)",
+            "items": [
+                {
+                    "description": "Reference field of J1",
+                    "pos": {
+                        "x": 61.404126,
+                        "y": -49.572433
+                    },
+                    "uuid": "332decb5-e9c6-4056-864b-32a49e9fcaf9"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)",
+            "items": [
+                {
+                    "description": "Reference field of TP1",
+                    "pos": {
+                        "x": 61.79,
+                        "y": -37.003946
+                    },
+                    "uuid": "f604fd62-8d1e-4295-9ab1-193c8a5fd959"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)",
+            "items": [
+                {
+                    "description": "Value field of TP1 (CEB-27D44_E)",
+                    "pos": {
+                        "x": 63.09,
+                        "y": -35.351666
+                    },
+                    "uuid": "dde324df-3c29-41be-ae85-738c880dd40f"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)",
+            "items": [
+                {
+                    "description": "Value field of TP2 (CEB-27D44_N)",
+                    "pos": {
+                        "x": 51.848334,
+                        "y": -63.09
+                    },
+                    "uuid": "aa4d4acf-0af7-400d-907f-a20496f5e430"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)",
+            "items": [
+                {
+                    "description": "Reference field of TP3",
+                    "pos": {
+                        "x": 25.41,
+                        "y": -58.003946
+                    },
+                    "uuid": "2074641f-ae5d-4c3a-9d65-a1a12871f8d8"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)",
+            "items": [
+                {
+                    "description": "Value field of TP3 (CEB-27D44_W)",
+                    "pos": {
+                        "x": 24.11,
+                        "y": -51.848334
+                    },
+                    "uuid": "8281d91a-d51d-4684-a2cc-44f1b9b93f0f"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'gateway_fp'",
+            "items": [
+                {
+                    "description": "Footprint TP4",
+                    "pos": {
+                        "x": 54.1,
+                        "y": -25.41
+                    },
+                    "uuid": "034ee4e6-bd99-4075-95f4-449d1d9db534"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'gateway_fp'",
+            "items": [
+                {
+                    "description": "Footprint J1",
+                    "pos": {
+                        "x": 61.35,
+                        "y": -53.85
+                    },
+                    "uuid": "11f641d1-3f66-4a80-9452-52a50c0d7f2b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'gateway_fp'",
+            "items": [
+                {
+                    "description": "Footprint TP1",
+                    "pos": {
+                        "x": 61.79,
+                        "y": -33.1
+                    },
+                    "uuid": "6ec55c80-1d56-437d-86b9-0664b3bf8790"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'gateway_fp'",
+            "items": [
+                {
+                    "description": "Footprint TP2",
+                    "pos": {
+                        "x": 54.1,
+                        "y": -61.79
+                    },
+                    "uuid": "b3068704-322c-48a7-bc27-f46012226252"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'gateway_fp'",
+            "items": [
+                {
+                    "description": "Footprint TP3",
+                    "pos": {
+                        "x": 25.41,
+                        "y": -54.1
+                    },
+                    "uuid": "cc4dc07c-6c4f-46d9-8dad-0631c0410ab6"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        }
+    ]
+}

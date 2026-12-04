@@ -62,22 +62,14 @@ LOUVER_RIM = (24.2, 25.8, 7.0)      # r_in, r_out, top above plate y
 LOUVER_TIP_R = 20.4                 # blade underside thinner than 0.8 mm inside this radius (12.3 deg wedge): trimmed
 # Probe-sleeve rear conduit for the crown cable (OD <= 3.2 mm): 4.1 mm deep, >= 0.8 mm walls to the PCB seat and back
 REAR_CABLE_Z = (-5.8, -1.7)
-# UV covers over the `dome` board (two interchangeable crown tops, same M22x1.5 nut thread):
-#  - `crown` (default): low flush collar around a flanged PTFE diffuser dome, in two shapes with the same flange:
-#    UV_PTFE_LATHE (default: cylinder + flat top, turned from round rod) and UV_PTFE_CNC (hemisphere). The flange is
-#    flat on both faces: an 18 x 1.0 mm O-ring is squeezed flat (25 %) between the flange top and the collar lip
-#    (lid <-> dome face seal), and the dome nut pushes the flat flange bottom. The collar lip and the trimmed lid apex
-#    stay below the dome sensor tops, so the sensors see the sky down to (and slightly below) the horizon.
-#  - `crown_window` (backup): stock Ø 20 x 2 mm JGS1 disc under a raised boss; a thin 17 x 1.0 mm O-ring between the
-#    window top face and the 1.2 mm lip (lid <-> glass seal), window nut from below. The lip hides the sky below
-#    ~19-34 deg elevation.
-UV_WIN = {"d": 20.0, "t": 2.0, "y0": 199.3}    # window bottom face y (design frame, before UPPER); sensors top 198.8
-UV_ORING = {"cs": 1.0, "squeezed": 0.75}       # 1.0 mm cross-section, 25 % squeeze
-UV_NUT_TOP = UV_WIN["y0"]                       # window nut pushes on the window underside
-UV_LIP_Y = UV_WIN["y0"] + UV_WIN["t"] + UV_ORING["squeezed"]   # lip underside 202.05
-UV_BOSS = {"r": 12.6, "top": UV_LIP_Y + 1.2, "ap_r": 8.0, "ap_top_r": 9.6, "drain_h": 0.4}   # 1.2 mm lip
-# Dome seat in the `crown` collar: Ø 20.8 bore (M22 nut thread) up to the lip underside `gland_y`, 0.9 mm lip with a
-# Ø 18.2 hole, lid apex trimmed to `top_y` (1.0 mm under the dome sensor tops at 198.8).
+# UV / rain crown tops over the `dome` and `crown` boards (two interchangeable tops on the `crown` print plate):
+#  - `crown` (default): 1-piece 4-spoke PA12 spider frame holding the centered zero-lip sapphire crystal bezel
+#    (stock uncoated Ø 20.0 mm double-domed sapphire watch crystal in a 0.4 mm watch L-gasket, horizon view <= -3 deg,
+#    no M22 retainer nut) and recessed inner/outer shelves bonding the 0.8 mm white FR-4 `rain_ring` acoustic PCB
+#    (OD 87.2 / ID 27.2 mm, 4x Ø 27 mm CEB-27D44 piezos bonded dry on the underside at E/N/W/S, 0.8 mm acoustic air
+#    gap over the 4 radial PA12 spider ribs at 45/135/225/315 deg, sealed flush with flexible silicone-free PU).
+#  - `crown_ptfe` (alternative): solid PA12 dome lid with a low flush collar around a flanged PTFE diffuser dome
+#    (M22x1.5 nut + 18 x 1.0 O-ring), in UV_PTFE_LATHE (cylinder + flat top) or UV_PTFE_CNC (hemisphere) shapes.
 UV_DOME = {"gland_y": 196.9, "lip_r": 9.1, "bore_r": 10.40, "top_y": 197.8}
 UV_DOME_ORING = {"id": 18.0, "cs": 1.0, "squeezed": 0.75}       # 18 x 1.0 mm face seal, 25 % squeeze
 # PTFE diffuser domes (virgin white PTFE, 0.8 mm wall: ~10-12 % diffuse transmission, spectrally flat 250-2500 nm).
@@ -88,6 +80,17 @@ UV_PTFE["flange_bot"] = UV_PTFE["flange_top"] - UV_PTFE["flange_t"]      # on th
 UV_PTFE_LATHE = {"height": 6.0, "edge_r": 2.0}   # cylinder + flat top (2 mm edge radius), height above the flange top
 UV_PTFE_CNC = {}                                 # hemisphere centred on the flange top plane
 UV_DOME_NUT_TOP = UV_PTFE["flange_bot"]
+# Default `crown` (4-spoke PA12 spider + 0.8 mm FR-4 `rain_ring` + top-seated Ø 20.0 mm double-domed sapphire crystal):
+# Ø 20.9 mm recessed pocket (r 10.45) 0.8 mm deep (seat_y 197.0..top_y 197.8) over an Ø 17.2 mm through-bore (r 8.60,
+# clears the Ø 15.6 mm dome PCB by 0.8 mm radial); 0.4 mm watch L-gasket seats the crystal bottom edge at y = 197.4.
+UV_SAPPHIRE_SEAT = {"seat_y": 197.0, "top_y": 197.8, "pocket_r": 10.45, "bore_r": 8.60, "outer_r": 13.0, "chamfer_r": 11.8}
+UV_SAPPHIRE_GASKET = {"wall": 0.40, "foot": 0.40, "h": 0.80, "r_in_foot": 9.00}
+UV_SAPPHIRE = {"d": 20.0, "edge_t": 1.5, "rise": 2.5, "seat_rim": 0.6,
+               "y0": UV_SAPPHIRE_SEAT["seat_y"] + UV_SAPPHIRE_GASKET["foot"]}
+RAIN_RING = {"seat_y": 195.2, "t": 0.8, "top_y": 196.0, "r_in": 13.6, "r_out": 43.6,
+             "shelf_in_r": 15.0, "shelf_out_r": 42.4, "rim_r": 44.2}
+SPIDER_RIB = {"y0": 193.1, "y1": 194.4, "w": 3.4, "angles": (45.0, 135.0, 225.0, 315.0)}
+PIEZO_27 = {"d": 27.0, "r": 28.7, "angles": (0.0, 90.0, 180.0, 270.0), "t": 0.52}
 
 # Ultrasonic barrels (axis frame: s along the tilted barrel axis from the seat origin, face plane at s = XD_FACE_S).
 # The bore takes Ø 14 mm closed transducers directly; the printed `transducer_adapters` sleeve puts a Ø 10 mm
@@ -766,8 +769,8 @@ def _build_wind_tunnel():
 
 
 def uv_retainer_nut(top_y):
-    """M22x1.5 UV-cover retainer nut (design frame): 22 mm AF hex y 189.8..191.0, external thread at y 191.2..192.7
-    (meshes with the crown lid), smooth barrel up to `top_y` (window: UV_NUT_TOP, hemisphere: UV_DOME_NUT_TOP)."""
+    """M22x1.5 UV-dome retainer nut (design frame): 22 mm AF hex y 189.8..191.0, external thread at y 191.2..192.7
+    (meshes with the `crown` PTFE lid), smooth barrel up to `top_y` (UV_DOME_NUT_TOP)."""
     win = ef.uv_window()
     hexa = hex_prism_y(189.8, 191.0, across_flats=22.0, cx=win["x"], cz=win["z"]).cut(
         cone_y(189.5, 193.5, 8.2, 8.2).translate((win["x"], 0, win["z"])))
@@ -837,8 +840,8 @@ def _build_struts():
         all_struts = assy if all_struts is None else all_struts.union(assy)
 
     # Printable M22x1.5 UV-dome retainer nut (hex y 189.8..191.0, thread at the bottom, smooth barrel up to the dome rim
-    # around the dome board; the window nut for the backup `crown_window` top lies beside it) inside `struts.stl` so the strut halves, strut locknuts and this nut print together.
-    uv_nut = uv_retainer_nut(UV_DOME_NUT_TOP).union(uv_retainer_nut(UV_NUT_TOP).translate((70.0, 0, 0)))   # + window nut, aside
+    # around the dome board) inside `struts.stl` so the strut halves, strut locknuts and this nut print together.
+    uv_nut = uv_retainer_nut(UV_DOME_NUT_TOP)
     # Also include 4x Printable Slotted Press-Fit Rear Retaining Rings (`for locking the 4 ultrasonic transducers
     # into their angled barrel seats from the back!`) arranged around the central M22 dome nut at r = 18.0 mm:
     for deg in (0, 90, 180, 270):
@@ -938,28 +941,59 @@ def _build_crown_base():
 
 
 def build_crown():
-    """Part 10 (default crown top): flush collar for the flanged PTFE dome (lathe or CNC shape)."""
-    return _build_crown("dome").translate((0, UPPER, 0))
+    """Part 10 (default crown top): 1-piece 4-spoke PA12 spider crown for `rain_ring` FR-4 + Ø 20.0 mm sapphire crystal."""
+    return _build_crown("sapphire_spider").translate((0, UPPER, 0))
 
 
-def build_crown_window():
-    """Part 10b (backup crown top): raised boss for the stock Ø 20 x 2 mm JGS1 window."""
-    return _build_crown("window").translate((0, UPPER, 0))
+def build_crown_ptfe():
+    """Part 10b (alternative crown top): solid PA12 lid with M22x1.5 collar for the flanged PTFE diffuser dome."""
+    return _build_crown("ptfe").translate((0, UPPER, 0))
 
 
-def _build_crown(cover="dome"):
-    """Part 10: Removable Top Piezo Rain & UV Cover (`crown.stl/.step` dome collar, `crown_window.stl/.step` window):
-      - Open on the bottom with an Internal M90x1.8 Female Thread (y = 186.0..190.2) that screws onto `crown_base.stl`
-        and compresses the full-perimeter O-Ring #3!
-      - Center, `dome`: Ø 20.8 bore for the PTFE dome flange + 18 x 1.0 mm face-seal O-ring under a 0.9 mm lip (Ø 18.2 hole), lid apex trimmed to the
-        lip top (y 197.8, 1.0 mm under the dome sensor tops) so nothing around the hemisphere rises into the sensors'
-        horizon; `window`: raised boss (r 12.6, top y 203.25) with a 1.2 mm lip (Ø 16 mm aperture chamfered to
-        Ø 19.2 mm) over the Ø 20 x 2 mm JGS1 window and its 17 x 1.0 mm O-ring; M22x1.5 nut thread y 191.2..192.7
-      - Smooth Taper into a 1.0 mm-Thin Acoustic Rain-Drum Diaphragm (r = 15..36.5 mm) above the 4x 20 mm Murata Piezos!
+def _build_crown(cover="sapphire_spider"):
+    """Part 10: Removable Top Piezo Rain & UV Cover (`crown.stl/.step` default 4-spoke spider + sapphire bezel,
+    `crown_ptfe.stl/.step` alternative solid PA12 PTFE dome lid):
+      - Open on the bottom with an 8-lug internal Push-Turn-Click bayonet locking onto `crown_base.stl` over O-Ring #3.
+      - `sapphire_spider` (default): outer bayonet skirt + recessed outer PU shelf (r 42.4..44.2) + flush beveled rim
+        (y 196.0) connected by 4 radial structural spider ribs (45/135/225/315 deg, y 193.1..194.4, 0.8 mm acoustic air
+        gap below `rain_ring`) to the centered zero-lip sapphire bezel hub (Ø 20.9 x 0.8 mm pocket over Ø 17.2 bore,
+        horizon view <= -3 deg, no M22 retainer nut). Bonds the 0.8 mm white FR-4 `rain_ring` PCB (4x Ø 27 mm CEB-27D44
+        piezos dry underneath at E/N/W/S) with flexible silicone-free PU sealant in 0.6 mm radial shear channels.
+      - `ptfe` (alternative): solid 1.0 mm PA12 rain diaphragm (4x 20 mm piezo pockets) + Ø 20.8 M22 bore + 18 x 1.0 mm
+        face-seal O-ring under a 0.9 mm lip for the turned flanged PTFE dome.
     """
     skirt = ring_cone_y(186.5, 190.6, 44.18, OUTER_R, 44.18, OUTER_R)
     skirt = cut_internal_bayonet_y(skirt, 186.0, r_minor=44.18, r_slot=45.40, n_lugs=8)
+    win = ef.uv_window()
+    at = (win["x"], 0, win["z"])
 
+    if cover == "sapphire_spider":
+        rr, s, rb = RAIN_RING, UV_SAPPHIRE_SEAT, SPIDER_RIB
+        outer_wall = ring_cone_y(190.5, rr["seat_y"], rr["shelf_out_r"], OUTER_R, rr["shelf_out_r"], OUTER_R)
+        outer_bevel = ring_cone_y(rr["seat_y"], rr["top_y"], rr["rim_r"], OUTER_R, rr["rim_r"], 46.2)
+        outer_ring = skirt.union(outer_wall).union(outer_bevel)
+        outer_ring = cut_lock_triangles_y(outer_ring, y_base=189.4, y_tip=187.0)
+        outer_ring = outer_ring.union(ring_cone_y(191.2, rr["seat_y"], 42.8, 44.0, rr["shelf_out_r"], 44.0))
+
+        hub = (cone_y(190.4, s["top_y"] - 0.5, s["outer_r"], s["outer_r"])
+               .union(cone_y(s["top_y"] - 0.5, s["top_y"], s["outer_r"], s["chamfer_r"]))
+               .translate(at))
+        inner_shelf = ring_cone_y(192.4, rr["seat_y"], s["outer_r"] - 0.5, s["outer_r"] + 0.5,
+                                  s["outer_r"] - 0.5, rr["shelf_in_r"]).translate(at)
+        hub = hub.union(inner_shelf)
+
+        body = outer_ring.union(hub)
+        for deg in rb["angles"]:
+            rib = box(12.2, 43.2, rb["y0"], rb["y1"], -rb["w"] / 2.0, rb["w"] / 2.0)
+            gus_in = box(12.2, 14.8, rb["y0"] - 1.0, rb["y1"] + 0.8, -rb["w"] / 2.0, rb["w"] / 2.0)
+            gus_out = box(40.5, 43.2, rb["y0"] - 1.0, rb["y1"] + 0.8, -rb["w"] / 2.0, rb["w"] / 2.0)
+            body = body.union(rib.union(gus_in).union(gus_out).rotate((0, 0, 0), (0, 1, 0), deg))
+
+        bore = cone_y(190.0, s["seat_y"] + 0.01, s["bore_r"], s["bore_r"]).translate(at)
+        pocket = cone_y(s["seat_y"], s["top_y"] + 0.5, s["pocket_r"], s["pocket_r"]).translate(at)
+        return body.cut(bore).cut(pocket)
+
+    # Alternative solid PA12 PTFE dome lid (`crown_ptfe`)
     dome_rim = cone_y(190.5, 194.8, OUTER_R, 37.0)
     dome_diaphragm = cone_y(194.8, 196.4, 37.0, 14.0)
     dome_apex = cone_y(196.4, 198.0, 14.0, 9.0)
@@ -974,43 +1008,36 @@ def _build_crown(cover="dome"):
     )
     body = body.cut(cavity)
 
-    # 4x 1.0 mm-Thin Coplanar Piezo Bonding Seats (r = 25.0 mm at 45/135/225/315 deg, bottom face at y = 193.8 mm)
     for deg in (45, 135, 225, 315):
         rad = math.radians(deg)
         px, pz = 25.0 * math.cos(rad), 25.0 * math.sin(rad)
         pad_boss = cone_y(193.8, 195.2, 10.3, 10.3).translate((px, 0, pz)).intersect(dome)
-        pad_rim = ring_cone_y(193.0, 193.8, 10.0, 10.8, 10.0, 10.8).translate((px, 0, pz))   # 0.8 x 0.8 mm locating rim
+        pad_rim = ring_cone_y(193.0, 193.8, 10.0, 10.8, 10.0, 10.8).translate((px, 0, pz))
         body = body.union(pad_boss).union(pad_rim)
 
-    win = ef.uv_window()
-    at = (win["x"], 0, win["z"])
-    if cover == "dome":
-        # Flush collar (top y 197.8, 1.0 mm under the dome sensor tops): Ø 20.8 bore up to the lip underside, 0.9 mm lip
-        # whose Ø 18.2 hole clears the Ø 17.8 dome; the O-ring is squeezed flat between the dome flange and the lip.
-        # The lid apex (198.0 at r 9) is trimmed to the lip top inside r 14 so the dome stands free of any rim.
-        d = UV_DOME
-        collar = (cone_y(190.4, d["top_y"] - 0.5, 13.0, 13.0).union(cone_y(d["top_y"] - 0.5, d["top_y"], 13.0, 11.5))
-                  .translate(at))
-        cut = cone_y(190.0, d["gland_y"], d["bore_r"], d["bore_r"]).union(
-            cone_y(d["gland_y"] - 0.01, d["top_y"] + 0.5, d["lip_r"], d["lip_r"]))
-        body = body.union(collar).cut(cone_y(d["top_y"], d["top_y"] + 3.0, 14.5, 14.5).translate(at))
-        body = body.cut(cut.translate(at))
-    else:
-        # Window boss: Ø 20.8 bore (nut + window + thin O-ring) up to the lip underside, 1.2 mm lip with a chamfered
-        # aperture, 4 drains through the lip just above the O-ring plane (they never cross the seal).
-        b, lip = UV_BOSS, UV_LIP_Y
-        boss = (cone_y(190.4, b["top"] - 0.6, b["r"], b["r"]).union(cone_y(b["top"] - 0.6, b["top"], b["r"], b["r"] - 0.6))
-                .cut(cone_y(190.0, b["top"] + 0.5, b["ap_r"], b["ap_r"])).translate(at))
-        bore = cone_y(190.0, lip, 10.40, 10.40).translate(at)
-        aperture = cone_y(lip - 0.01, b["top"] + 0.01, b["ap_r"], b["ap_top_r"]).translate(at)
-        body = body.union(boss).cut(bore).cut(aperture)
-        for deg in (45, 135, 225, 315):
-            slot = box(b["ap_r"] - 0.5, b["r"] + 0.5, lip, lip + b["drain_h"], -0.6, 0.6).rotate((0, 0, 0), (0, 1, 0), deg)
-            body = body.cut(slot.translate(at))
+    d = UV_DOME
+    collar = (cone_y(190.4, d["top_y"] - 0.5, 13.0, 13.0).union(cone_y(d["top_y"] - 0.5, d["top_y"], 13.0, 11.5))
+              .translate(at))
+    cut = cone_y(190.0, d["gland_y"], d["bore_r"], d["bore_r"]).union(
+        cone_y(d["gland_y"] - 0.01, d["top_y"] + 0.5, d["lip_r"], d["lip_r"]))
+    body = body.union(collar).cut(cone_y(d["top_y"], d["top_y"] + 3.0, 14.5, 14.5).translate(at))
+    body = body.cut(cut.translate(at))
     body = cut_internal_thread_y(body, (191.2, 192.7),
                                  r_minor=10.40, depth=0.70, half_base=0.45, half_crest=0.14,
                                  cx=win["x"], cz=win["z"])
     return body
+
+
+def rain_ring_pu_seals():
+    """Flush silicone-free flexible PU sealant fillets in the 0.6 mm radial shear channels around `rain_ring`."""
+    rr = RAIN_RING
+    inner = ring_cone_y(rr["seat_y"] - 0.05 + UPPER, rr["top_y"] + 0.02 + UPPER,
+                        UV_SAPPHIRE_SEAT["outer_r"] - 0.02, rr["r_in"] + 0.02,
+                        UV_SAPPHIRE_SEAT["outer_r"] - 0.02, rr["r_in"] + 0.02)
+    outer = ring_cone_y(rr["seat_y"] - 0.05 + UPPER, rr["top_y"] + 0.02 + UPPER,
+                        rr["r_out"] - 0.02, rr["rim_r"] + 0.02,
+                        rr["r_out"] - 0.02, rr["rim_r"] + 0.02)
+    return inner.union(outer)
 
 
 def uv_dome_nut():
@@ -1018,9 +1045,47 @@ def uv_dome_nut():
     return uv_retainer_nut(UV_DOME_NUT_TOP).translate((0, UPPER, 0))
 
 
-def uv_window_nut():
-    """Window retainer nut (backup `crown_window` top) in its assembled position (laid out beside it for printing)."""
-    return uv_retainer_nut(UV_NUT_TOP).translate((0, UPPER, 0))
+def uv_sapphire_gasket():
+    """Standard 0.4 mm-wall Hytrel/nylon watch crystal L-gasket seating the Ø 20.0 mm sapphire crystal in `crown_sapphire`."""
+    s, g, win = UV_SAPPHIRE_SEAT, UV_SAPPHIRE_GASKET, ef.uv_window()
+    r_out = UV_SAPPHIRE["d"] / 2.0 + g["wall"]
+    r_in_wall = UV_SAPPHIRE["d"] / 2.0
+    foot = ring_cone_y(s["seat_y"] + UPPER, s["seat_y"] + g["foot"] + UPPER, g["r_in_foot"], r_out, g["r_in_foot"], r_out)
+    wall = ring_cone_y(s["seat_y"] + g["foot"] + UPPER, s["seat_y"] + g["h"] + UPPER, r_in_wall, r_out, r_in_wall, r_out)
+    return foot.union(wall).translate((win["x"], 0, win["z"]))
+
+
+def sapphire_dome_profile(d=None):
+    """Half section (x = radius, y up from the crystal bottom edge) of an off-the-shelf uncoated double-domed sapphire
+    watch crystal: list of ("line", (x, y)) / ("arc", (mid), (end)) steps starting at (r_in, 0)."""
+    sp = UV_SAPPHIRE
+    r = (sp["d"] if d is None else d) / 2.0
+    et, h = sp["edge_t"], sp["rise"]
+    r_in = r - sp["seat_rim"]
+    R_out = (r * r + h * h) / (2.0 * h)
+    yc_out = et + h - R_out
+    mid_out = (r * 0.5, yc_out + math.sqrt(R_out * R_out - (r * 0.5) ** 2))
+    R_in = (r_in * r_in + h * h) / (2.0 * h)
+    yc_in = h - R_in
+    mid_in = (r_in * 0.5, yc_in + math.sqrt(R_in * R_in - (r_in * 0.5) ** 2))
+    steps = [
+        ("line", (r, 0.0)),
+        ("line", (r, et)),
+        ("arc", mid_out, (0.0, et + h)),
+        ("line", (0.0, h)),
+        ("arc", mid_in, (r_in, 0.0)),
+    ]
+    return (r_in, 0.0), steps
+
+
+def uv_sapphire_dome(d=None):
+    """Uncoated double-domed sapphire watch crystal in its assembled position inside `crown_sapphire`."""
+    win = ef.uv_window()
+    start, steps = sapphire_dome_profile(d)
+    wp = cq.Workplane("XY").moveTo(*start)
+    for step in steps:
+        wp = wp.lineTo(*step[1]) if step[0] == "line" else wp.threePointArc(step[1], step[2])
+    return wp.close().revolve(360.0, (0, 0, 0), (0, 1, 0)).translate((win["x"], UV_SAPPHIRE["y0"] + UPPER, win["z"]))
 
 
 def uv_dome_oring():
@@ -1073,7 +1138,6 @@ def build_orings():
             uncompressed on their gland floors (they overlap the mating skirt by the 0.5 mm design squeeze)
       4. Bottom Center `probe_sleeve <-> pagoda` waterproof bulkhead O-ring (y = 73.5..74.35, r = 10.6..13.1 mm)
       5. UV dome O-ring 18 x 1.0 mm squeezed flat between the dome flange and the `crown` lip (assembled position)
-      6. UV window O-ring 17 x 1.0 mm for the backup `crown_window` top (shown beside the station)
     """
     def bayonet_ring(seat_y):   # uncompressed 88 x 2.0 mm O-ring resting on its gland floor
         y = seat_y + ORING_FLOOR_BELOW_SEAT + ORING_CS / 2.0
@@ -1084,10 +1148,8 @@ def build_orings():
     ring_probe_bot = ring_cone_y(73.5, 74.35, 10.6, 13.1, 10.6, 13.1)
     ring_refl = bayonet_ring(120.6)
     ring_crown = bayonet_ring(186.5).translate((0, TOP_RAISE, 0))
-    w_top = UV_WIN["y0"] + UV_WIN["t"]
-    ring_uv = ring_cone_y(w_top, UV_LIP_Y, 8.5, 9.5, 8.5, 9.5).translate((70.0, TOP_RAISE - 13.0, 0.0))   # aside
     ring_dome = uv_dome_oring().translate((0, -RAISE, 0))
-    return (ring_base.union(ring_probe_bot).union(ring_refl).union(ring_crown).union(ring_uv).union(ring_dome)
+    return (ring_base.union(ring_probe_bot).union(ring_refl).union(ring_crown).union(ring_dome)
             .translate((0, RAISE, 0)))
 
 
@@ -1145,7 +1207,7 @@ ALL_PARTS = (
     ("crown", build_crown),
     ("mast_shims", build_mast_shims),
     ("transducer_adapters", build_transducer_adapters),
-    ("crown_window", build_crown_window),
+    ("crown_ptfe", build_crown_ptfe),
 )
 
 
@@ -1175,7 +1237,7 @@ def print_plate(solid):
 
 # Print plates combine parts that are printed / ordered together (one upload each); every other part has its own.
 PRINT_GROUPS = {
-    "crown": ("crown", "crown_window", "crown_base"),
+    "crown": ("crown", "crown_ptfe", "crown_base"),
     "mast_clamp": ("mast_clamp", "mast_shims"),
     "probe_sleeve": ("probe_sleeve_front", "probe_sleeve_back"),
     "struts": ("struts", "transducer_adapters"),
@@ -1213,7 +1275,7 @@ def export_parts(out_dir):
         cq.exporters.export(print_plate(solid), str(print_dir / f"{plate}.stl"))
         print(f"Exported print/{plate}.stl ({len(print_bodies(solid))} bodies)")
     # Turned (not printed) part: STEP in the lathe frame for the CNC quote, STL in the assembled position
-    for stale in ("ptfe_diffuser", "crown_dome", "ptfe_dome", "ptfe_dome_flanged"):
+    for stale in ("ptfe_diffuser", "crown_dome", "crown_window", "crown_sapphire", "ptfe_dome", "ptfe_dome_flanged"):
         for ext in (".step", ".stl"):
             (out_dir / f"{stale}{ext}").unlink(missing_ok=True)
     for kind in ("lathe", "cnc"):

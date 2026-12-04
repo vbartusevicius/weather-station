@@ -105,6 +105,7 @@ POWER_CLASS = {
     "SELV-DOME": "DOME-Power",
     "SELV-PROBE": "PROBE-Power",
     "SELV-POWER": "POWER-Power",
+    "SELV-RAIN": "RAIN-Power",
 }
 
 
@@ -297,6 +298,10 @@ def apply_frame(board, plan):
     for slot in frame.get("slots", []):
         corners = rect_points(slot)
         for a, b in zip(corners, corners[1:] + corners[:1]):
+            edge_seg(board, *a, *b)
+    for cutout in frame.get("cutouts", []):
+        pts = [tuple(p) for p in cutout]
+        for a, b in zip(pts, pts[1:] + pts[:1]):
             edge_seg(board, *a, *b)
     for kc in frame.get("no_coat_keepouts", []):
         lyr = pcbnew.B_SilkS if kc.get("layer") == "B.SilkS" else pcbnew.F_SilkS
@@ -530,9 +535,13 @@ def save(board, plan, board_name, hidden_refs=()):
 
 def outline_polygon(frame):
     if "outline" in frame:
-        return Polygon([(x, -y) for x, y in frame["outline"]])
-    w, h = frame["size"]["x"], frame["size"]["y"]
-    return Polygon([(0, 0), (w, 0), (w, -h), (0, -h)])
+        poly = Polygon([(x, -y) for x, y in frame["outline"]])
+    else:
+        w, h = frame["size"]["x"], frame["size"]["y"]
+        poly = Polygon([(0, 0), (w, 0), (w, -h), (0, -h)])
+    for cutout in frame.get("cutouts", []):
+        poly = poly.difference(Polygon([(x, -y) for x, y in cutout]))
+    return poly
 
 
 def mm_box(box, grow=0.0):
@@ -743,11 +752,11 @@ def with_via_size(dsn_text, frame):
     if not via:
         return dsn_text
     dia, drill = round(via["diameter"] * 1000), round(via["drill"] * 1000)
-    m = re.search(r'\(padstack "(Via\[0-3\]_(\d+):(\d+)_um)"', dsn_text)
+    m = re.search(r'\(padstack "(Via\[(0-\d+)\]_(\d+):(\d+)_um)"', dsn_text)
     if not m:
         sys.exit("no via padstack in DSN")
-    name, old_dia = m.group(1), m.group(2)
-    new = f"Via[0-3]_{dia}:{drill}_um"
+    name, span, old_dia = m.group(1), m.group(2), m.group(3)
+    new = f"Via[{span}]_{dia}:{drill}_um"
     dsn_text = dsn_text.replace(f'"{name}"', f'"{new}"')
     start = dsn_text.index(f'(padstack "{new}"')
     end = dsn_text.index("(attach", start)
@@ -776,6 +785,9 @@ def with_inset_boundary(dsn_text, frame):
     parts = [p.buffer(inset, join_style="mitre").intersection(board.envelope)
              for p in getattr(pockets, "geoms", [pockets])]
     layers = re.findall(r"\(layer (\S+)\n\s+\(type signal\)", dsn_text)
+    for cutout in frame.get("cutouts", []):
+        cpoly = Polygon([(x * 1000.0, y * 1000.0) for x, y in cutout]).buffer(inset, join_style="mitre")
+        parts.append(cpoly)
     keepouts = "".join(
         f'    (keepout "" (polygon {layer} 0  ' + "  ".join(f"{x:.0f} {y:.0f}" for x, y in part.exterior.coords) + "))\n"
         for part in parts if part.area > 0 for layer in layers)
@@ -1175,6 +1187,8 @@ def _board_polygon_kicad_mm(frame):
     for s in frame.get("slots", []):
         slot = Polygon([(s["x0"], -s["y0"]), (s["x1"], -s["y0"]), (s["x1"], -s["y1"]), (s["x0"], -s["y1"])])
         poly = poly.difference(slot)
+    for cutout in frame.get("cutouts", []):
+        poly = poly.difference(Polygon([(p[0], -p[1]) for p in cutout]))
     return poly
 
 

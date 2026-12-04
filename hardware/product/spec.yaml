@@ -75,7 +75,7 @@ enclosure:
 variants:
   v1:
     description: "Monolithic solid-state ultrasonic, haptic-rain & multi-gas air-quality roof weather station (12-32V wired)"
-    boards: [main, crown, reflector, dome, probe, power]
+    boards: [main, crown, reflector, dome, probe, power, rain_ring]
     # Built, routed, released and tested like the others, but not in the enclosure model, the panel or the order files:
     # alternatives that fit the same place (dome_legacy = the LTR-390UV + GUVB-C31SM dome, same riser and outline).
     legacy_boards: [dome_legacy]
@@ -116,7 +116,7 @@ boards:
     plane: horizontal-xz     # round Ø 15.6 mm UV-A / UV-B / light micro-PCB (PTFE dome bore Ø 16.2) raised on 4-pin vertical B2B riser right under the Ø 20 x 2 mm JGS1 window in the crown lid boss
     shape: circle
     thickness: 1.6
-    y: 197.4                 # sensor tops at y <= 198.8, 0.5 mm below the UV window (build_enclosure.UV_WIN)
+    y: 197.4                 # sensor tops at y <= 198.4, clear inside PTFE dome / sapphire crystal (build_enclosure)
     x_offset: 0.0
     z_offset: 0.0
     max_outline: { width: 15.6, height: 15.6 }
@@ -126,7 +126,7 @@ boards:
     plane: horizontal-xz     # round Ø 13.6 mm UV/Light micro-PCB raised on 4-pin vertical B2B riser right under the Ø 20 x 2 mm JGS1 window in the crown lid boss
     shape: circle
     thickness: 1.6
-    y: 197.4                 # sensor tops at y <= 198.8, 0.5 mm below the UV window (build_enclosure.UV_WIN)
+    y: 197.4                 # sensor tops at y <= 198.4, clear inside PTFE dome / sapphire crystal (build_enclosure)
     x_offset: 0.0
     z_offset: 0.0
     max_outline: { width: 13.6, height: 13.6 }
@@ -140,6 +140,16 @@ boards:
     max_outline: { width: 14.0, height: 56.0 }   # 6 mm longer (above_pagoda_raise) so J2 reaches the raised reflector
     domains:
       SELV-PROBE: all
+  rain_ring:
+    plane: horizontal-xz     # 0.8 mm white-soldermask FR-4 annular rain roof (OD 87.2 / ID 27.2 mm) bonded into the 4-spoke PA12 spider crown
+    shape: ring
+    thickness: 0.8
+    y: 196.0                 # top face flush at y = 196.0 (bottom face 195.2 on spider crown landing shelves; clears -3 deg sapphire horizon)
+    x_offset: 0.0
+    z_offset: 0.0
+    max_outline: { width: 87.2, height: 87.2 }
+    domains:
+      SELV-RAIN: all
   interconnects:
     - from: main
       to: crown
@@ -186,6 +196,15 @@ boards:
       pins: 4
       connector_pitch: 2.54
       cable_length_mm: 20.0
+    - from: crown
+      to: rain_ring
+      signals: [PIEZO_IN, GND]
+      refs: { crown: J6, rain_ring: J1 }
+      domain: SELV-CROWN
+      type: cable
+      pins: 2
+      connector_pitch: 1.0
+      cable_length_mm: 45.0
 
 terminals:
   power_in:
@@ -385,6 +404,12 @@ derived:
       - +3V3_PROBE
       - LOGIC_SW
       - HEAT_SW
+    rain_ring:
+      SELV-RAIN:
+      - GND
+      - PIEZO_IN
+      - Net-*
+      RAIN-Power: []
     dome_legacy:
       SELV-DOME:
       - GND

@@ -26,9 +26,9 @@ printing and weatherproofing: [building.md](building.md); bring-up and calibrati
 <details>
 <summary><b>Rain & Hail</b> · 4 piezo discs under the lid · 0–200 mm/h, hail size</summary>
 
-- **Sensor / circuit:** 4× `20 mm` `Murata 7BB-20-6L0` piezo discs in parallel + `TLV9062` charge/envelope amp
+- **Sensor / circuit:** 4× `Ø 27 mm` `Same Sky CEB-27D44` piezo discs (`4.6 kHz`, `16 nF`) bonded dry to the underside of the `0.8 mm` white FR-4 `rain_ring` acoustic roof PCB (E/N/W/S, wired in parallel via an open C-arc `B.Cu` pair to `rain_ring J1` → single `45 mm` JST-SH cable → `crown J6`, leaving the SW `AS3935` antenna quadrant copper- and brass-free) + `TLV9062` charge amp
 - **Range & resolution:** `0–200 mm/h`, `0.01 mm` step, hail hit counter
-- **Location & protection:** Bonded to four `1.0 mm`-thin ceiling pockets in `crown.stl` (`45°, 135°, 225°, 315°`).
+- **Location & protection:** Sealed flush into the default 4-spoke PA12 spider `crown.stl` with silicone-free flexible polyurethane sealant (`Sikaflex-291i/221` in `0.6 mm` CTE shear channels); `0.8 mm` acoustic air gap over the 4 radial spider ribs (`45°, 135°, 225°, 315°`); `crown` PCB stays completely dry and unpotted.
 
 </details>
 
@@ -37,7 +37,7 @@ printing and weatherproofing: [building.md](building.md); bring-up and calibrati
 
 - **Sensor / circuit:** Genicom `GUVB-C21SD` UV-B (`D1`) + `GUVA-C22SD` UV-A (`D2`) photodiodes → `TLV9062` transimpedance → `ADS1115` (I²C 0x49), + `ams OSRAM TSL25911FN` (`U2`). Backup board `dome_legacy`: `LTR-390UV-01` + `TSL25911FN` + `GUVB-C31SM`
 - **Range & resolution:** `UVI 0–16+`, `0.00018–157,000 lx`, `NIR 700–1100 nm`
-- **Location & protection:** Mounted on the elevated round `dome` PCB under a turned PTFE dome diffuser with a flat-faced `Ø 20.4 × 1.5 mm` flange (the `18 × 1.0 mm` O-ring is squeezed flat between the flange top and the collar lip; the nut pushes the flat flange bottom) in two shapes: **lathe** version (default: `Ø 17.8 mm` cylinder with a flat top, turned from round rod) and **CNC** version (`Ø 17.8 mm` hemisphere), both `0.8 mm` wall (~10–12 % flat 250–2500 nm transmission, calibrated per CALIBRATION.md step 8), in a low flush collar: nothing of the lid rises within 3° of the sensors' horizon, so they see sunrise / sunset. The stock `Ø 20 × 2 mm` `JGS1` window in the `crown_window` top is the backup (sky above ~19–34° only). The UV-B photodiode is the UV-index source.
+- **Location & protection:** Mounted on the elevated round `dome` PCB under the default stock uncoated `Ø 20.0 × 1.5 mm` double-domed synthetic sapphire watch crystal (`Al₂O₃`, Mohs 9, `~78–82%` UV-B, `~81–84%` UV-A, `~84–86%` visible; `optics_transmission ~0.82`) top-seated in the zero-lip central hub of the 4-spoke PA12 spider `crown` top (`0.4 mm` watch L-gasket + silicone-free PU micro-bead, no M22 nut, horizon view `<= -3°`). The alternative solid PA12 `crown_ptfe` top holds a turned flanged PTFE diffuser dome (lathe or CNC hemisphere, `~11%` diffuse transmission, `18 × 1.0 mm` O-ring + M22 nut). The UV-B photodiode is the UV-index source.
 
 </details>
 
@@ -118,7 +118,7 @@ printing and weatherproofing: [building.md](building.md); bring-up and calibrati
 
 ## Modular 3D-Printed Enclosure (`hardware/releases/v1/enclosure/`)
 
-The enclosure is split into **13 modular parts** printed from 8 print plates: `base`, `orings`, `pagoda`, `wind_tunnel`, `probe_sleeve` (front + back), `mast_clamp` (+ `mast_shims`), `struts` (+ `transducer_adapters`), `crown` (+ `crown_window` + `crown_base`) in [`enclosure/print/`](../hardware/releases/v1/enclosure/print/) — every body laid out `≥ 6 mm` apart; never print the assembled multi-body STLs) using **8-lug Push-Turn-Click Bayonet Interlocks (`20.5°` / `~19 mm` turn travel with O-ring pre-load and a `0.47 mm` anti-unscrew detent step)** on the three main outer housing rings so internal wires never twist during assembly, while using **true right-hand helical screw threads** on the `probe_sleeve` bottom watertight bulkhead, the 4 split-C struts, and the UV-dome retainer nut.
+The enclosure is split into **13 modular parts** printed from 8 print plates: `base`, `orings`, `pagoda`, `wind_tunnel`, `probe_sleeve` (front + back), `mast_clamp` (+ `mast_shims`), `struts` (+ `transducer_adapters`), `crown` (+ `crown_ptfe` + `crown_base`) in [`enclosure/print/`](../hardware/releases/v1/enclosure/print/) — every body laid out `≥ 6 mm` apart; never print the assembled multi-body STLs) using **8-lug Push-Turn-Click Bayonet Interlocks (`20.5°` / `~19 mm` turn travel with O-ring pre-load and a `0.47 mm` anti-unscrew detent step)** on the three main outer housing rings so internal wires never twist during assembly, while using **true right-hand helical screw threads** on the `probe_sleeve` bottom watertight bulkhead, the 4 split-C struts, and the optional PTFE UV-dome retainer nut.
 
 <details>
 <summary><b>1. base</b> · Sealed lower electronics bay</summary>
@@ -151,7 +151,7 @@ Detachable front pole saddle (`40 mm` tall, `6× Ø 6.4 mm` M6 bolt holes in 3 r
 
 **Files:** [`orings.stl`](../hardware/releases/v1/enclosure/orings.stl) · [`orings.step`](../hardware/releases/v1/enclosure/orings.step)
 
-Five elastomeric rings (buy standard EPDM/NBR 70A O-rings; TPU prints are a fallback): three `88 × 2.0 mm` bayonet face seals (`base ↔ pagoda`, `pagoda ↔ wind_tunnel`, `crown_base ↔ crown`; glands give `15 %` squeeze at rest and `38 %` while pushing through the detent — a `1.5 mm` ring does not seal), one `21 × 1.5 mm` `probe_sleeve` bottom seal, one `18 × 1.0 mm` UV-dome flange seal (`17 × 1.0 mm` for the backup `crown_window` top).
+Five elastomeric rings (buy standard EPDM/NBR 70A O-rings; TPU prints are a fallback): three `88 × 2.0 mm` bayonet face seals (`base ↔ pagoda`, `pagoda ↔ wind_tunnel`, `crown_base ↔ crown`; glands give `15 %` squeeze at rest and `38 %` while pushing through the detent — a `1.5 mm` ring does not seal), one `21 × 1.5 mm` `probe_sleeve` bottom seal, and one `18 × 1.0 mm` UV-dome flange seal (`crown_sapphire` uses a `0.4 mm` watch L-gasket or perimeter PU adhesive instead).
 <br clear="right">
 
 </details>
@@ -235,7 +235,7 @@ Lower ultrasonic transducer & `crown` PCB tray (`y = 172.5..189.8 mm`). Open on 
 
 **Files:** [`crown.stl`](../hardware/releases/v1/enclosure/crown.stl) · [`crown.step`](../hardware/releases/v1/enclosure/crown.step)
 
-Removable top piezo rain & UV dome lid (`y = 186.5..198.0 mm`). Locks onto `crown_base.stl` via an 8-lug internal Push-Turn-Click bayonet, holds the 4× `20 mm` Murata piezo discs under `1.0 mm`-thin ceiling pockets, and takes the UV cover in the centre. **Two crown tops** (both on the `crown` print plate): `crown` (default) holds a turned PTFE dome diffuser with a flat-faced `Ø 20.4 × 1.5 mm` flange (the `18 × 1.0 mm` O-ring is squeezed flat between the flange top and the collar lip; the nut pushes the flat flange bottom) in two shapes: **lathe** version (default: `Ø 17.8 mm` cylinder with a flat top, turned from round rod) and **CNC** version (`Ø 17.8 mm` hemisphere), both `0.8 mm` wall ([lathe drawing](../hardware/releases/v1/enclosure/drawings/ptfe_dome_lathe.svg) / [STEP](../hardware/releases/v1/enclosure/ptfe_dome_lathe.step), [CNC drawing](../hardware/releases/v1/enclosure/drawings/ptfe_dome_cnc.svg) / [STEP](../hardware/releases/v1/enclosure/ptfe_dome_cnc.step); [CNC render](../hardware/releases/v1/enclosure/renders/crown_dome_cnc.png)) in a low flush collar (`0.9 mm` lip, lid apex trimmed `1.0 mm` under the sensor tops, so the sensors see down to below the horizon). [`crown_window`](../hardware/releases/v1/enclosure/crown_window.stl) (backup) holds the stock `Ø 20 × 2 mm` `JGS1` window in a raised boss (`1.2 mm` chamfered lip, 4 drains; [render](../hardware/releases/v1/enclosure/renders/crown_window.png)). In both, a thin `1.0 mm` O-ring seals the lid against the cover, and a printed `M22 × 1.5` nut (both nuts are on the `struts` plate) pushes the cover up from below.
+Removable top piezo rain & UV dome lid (`y = 186.5..198.0 mm`). Locks onto `crown_base.stl` via an 8-lug internal Push-Turn-Click bayonet. **Two crown tops** (both on the `crown` print plate): `crown` (**default**) is a 1-piece **4-spoke PA12 spider frame** whose 4 radial structural ribs (`45°/135°/225°/315°`, `0.8 mm` acoustic air gap underneath) hold the centered zero-lip sapphire bezel (`Ø 20.9 × 0.8 mm` pocket for a stock uncoated `Ø 20.0 × 1.5 mm` double-domed sapphire watch crystal in a `0.4 mm` watch L-gasket, horizon view ≤ −3°, no M22 nut, [drawing](../hardware/releases/v1/enclosure/drawings/sapphire_dome.svg)) and recessed inner/outer shelves bonding the `0.8 mm` white FR-4 `rain_ring` PCB (`OD 87.2 / ID 27.2 mm`, 4× `Ø 27 mm` `CEB-27D44` piezos dry underneath at E/N/W/S) with flush silicone-free flexible PU sealant (`Sikaflex-291i/221` in `0.6 mm` CTE shear channels). [`crown_ptfe`](../hardware/releases/v1/enclosure/crown_ptfe.stl) (alternative) is the solid PA12 dome lid for a turned flanged PTFE diffuser dome (lathe or CNC hemisphere, `18 × 1.0 mm` O-ring + M22 nut; [lathe drawing](../hardware/releases/v1/enclosure/drawings/ptfe_dome_lathe.svg) / [STEP](../hardware/releases/v1/enclosure/ptfe_dome_lathe.step), [CNC drawing](../hardware/releases/v1/enclosure/drawings/ptfe_dome_cnc.svg) / [STEP](../hardware/releases/v1/enclosure/ptfe_dome_cnc.step); [renders](../hardware/releases/v1/enclosure/renders/crown_ptfe.png), [CNC](../hardware/releases/v1/enclosure/renders/crown_dome_cnc.png)).
 <br clear="right">
 
 </details>
@@ -299,7 +299,7 @@ Horizontal de-icing heater board under the wind-tunnel cone: 4× `120 Ω` `2512`
 <details>
 <summary><b>4. dome</b> · Ø 15.6 mm round (backup: dome_legacy, Ø 13.6 mm)</summary>
 
-Elevated UV, visible & NIR micro-PCB under the flanged PTFE dome diffuser (lathe or CNC version; backup: the `Ø 20 × 2 mm` `JGS1` window) in the crown lid: `GUVB-C21SD` (`D1`, UV-B), `TSL25911FN` (`U2`) and `GUVA-C22SD` (`D2`, UV-A) in a row on `F.Cu`, with the `TLV9062` transimpedance stage, `ADS1115` (0x49) and resistors (all below the 1.0 mm sensor tops); every ceramic capacitor and the 4-pin B2B header `J1` on `B.Cu`. The backup `dome_legacy` (Ø 13.6 mm, `LTR-390UV-01` + `TSL25911FN` + `GUVB-C31SM`) uses the same riser.
+Elevated UV, visible & NIR micro-PCB under the flanged PTFE dome diffuser (lathe or CNC version; alternative: the `Ø 20.0 × 1.5 mm` uncoated double-domed sapphire crystal in `crown_sapphire`) in the crown lid: `GUVB-C21SD` (`D1`, UV-B), `TSL25911FN` (`U2`) and `GUVA-C22SD` (`D2`, UV-A) in a row on `F.Cu`, with the `TLV9062` transimpedance stage, `ADS1115` (0x49) and resistors (all below the 1.0 mm sensor tops); every ceramic capacitor and the 4-pin B2B header `J1` on `B.Cu`. The backup `dome_legacy` (Ø 13.6 mm, `LTR-390UV-01` + `TSL25911FN` + `GUVB-C31SM`) uses the same riser.
 
 [`hardware/releases/v1/dome/`](../hardware/releases/v1/dome/) · [Top SVG](../hardware/releases/v1/dome/renders/top.svg) · [Bottom SVG](../hardware/releases/v1/dome/renders/bottom.svg) · [circuit source (SKiDL)](../hardware/circuits/variants/v1/dome.py)
 

@@ -13,16 +13,16 @@ which fab house: [`docs/building.md`](../../../docs/building.md#3-ordering-the-p
 | **1. `main`** | `32.0 × 52.0 mm` | 4 | `1.6 mm` | Right half of the base bay: 4-pole terminal `J1` (`12–32 V` + `RS-485 A/B`), `1.1 A` / `60 V` PTC, `SMAJ36A` TVS, `SS16` reverse-polarity diode, socketed `XIAO ESP32-C6` behind an `LM66100`, `SP3485EN` RS-485 (separate TX / RX / DE, `390 Ω` fail-safe bias, `PSM712` TVS, optional `120 Ω` `R26`), `LSM6DS3TR-C` IMU, `ADS1115` heater monitor, `AO3400A` reflector heater switch, crown control lines. Power nets `0.4 mm`. | `main/` |
 | **2. `crown`** | `60 × 60 mm` (notched) | 4 | `1.6 mm` | `STM32G431RBT6` (I²C peripheral `0x2A`): 4× `UCC27524` H-bridge transducer drivers on `+12V_HEAT` with `BAV99` T/R isolation, `74HC4052` + `TLV9062` receive chain into the OPAMP1 PGA biased at VREF (PA3), piezo charge amplifier (22k / 1 nF anti-alias), `AS3935` + `MA5532-AE` on SPI1, `MMC5603NJ` compass, `XC6206` LDO, dome socket `J10`, spare `+12V_HEAT` `J11`, SWD footprint `J12`. | `crown/` |
 | **3. `reflector`** | `24.0 × 24.0 mm` | 4 | `1.6 mm` | De-icing heater under the reflector cone: 4× `120 Ω` `2512` `2 W` in parallel on `+12V_HEAT` (`30 Ω`, `4.5 W` regulated), `10k` NTC `TH1`, 4-pin SMD male header `J1` to probe `J2`. | `reflector/` |
-| **4. `dome`** | `Ø 15.6 mm` round | 4 | `1.6 mm` | UV / visible / NIR micro-PCB under the default flanged PTFE dome diffuser (lathe or CNC version; backup: the `Ø 20 × 2 mm` `JGS1` window in `crown_window`): `GUVB-C21SD` UV-B + `GUVA-C22SD` UV-A photodiodes, `TLV9062`, `ADS1115` (0x49), `TSL25911FN`, 4-pin B2B header `J1`. | `dome/` |
+| **4. `dome`** | `Ø 15.6 mm` round | 4 | `1.6 mm` | UV / visible / NIR micro-PCB under the default flanged PTFE dome diffuser (lathe or CNC version; alternative: the `Ø 20.0 × 1.5 mm` uncoated double-domed sapphire crystal in `crown_sapphire`): `GUVB-C21SD` UV-B + `GUVA-C22SD` UV-A photodiodes, `TLV9062`, `ADS1115` (0x49), `TSL25911FN`, 4-pin B2B header `J1`. | `dome/` |
 | `dome_legacy` | `Ø 13.6 mm` round | 4 | `1.6 mm` | Backup dome, same riser: `LTR-390UV-01` (discontinued), `TSL25911FN`, `GUVB-C31SM` (obsolete). Released separately (not on the panel, not in the order files). | `dome_legacy/` |
 | **5. `probe`** | `14.0 × 56.0 mm` | 4 | `1.6 mm` | Vertical pagoda stem, bottom to top: `J1`, slot, `SHT40-AD1F-R2`, slot (no ground plane in its bridges), `SGP41-D-R4` + `BMP585`, `SCD41-D-R2` with the backside `0.42 W` heater and `LM2903` `−7.6 °C` thermostat, right-angle socket `J2` to the reflector. | `probe/` |
 | **6. `power`** | `28.5 × 21.5 mm` | 4 | `1.6 mm` | Flat under `main`: 2× `TPS54360` (`743 kHz`) → `+5V` electronics and `+12V_HEAT` (heaters, transducer drive), `AP2112K-3.3` → `+3V3_PROBE`, 10-pin JST-SH `J1` to main `J5`. | `power/` |
+| **7. `rain_ring`** | `Ø 87.2 / ID 27.2 mm` | 2 | **`0.8 mm`** | **Ordered separately (white soldermask, 0% top copper):** acoustic rain roof bonded flush into the default 4-spoke PA12 spider `crown`; 4× `Ø 27 mm` `CEB-27D44` piezos on `B.Cu` (E/N/W/S, SW `AS3935` zone copper-free) wired via open C-arc traces to `J1` → `crown J6`. | `rain_ring/` |
 
 Enclosure (`enclosure/`): assembled-position STL / STEP per part, `print/<plate>.stl` (8 print plates, the only files to
-print), renders, and purchase drawings in `drawings/`: `ptfe_dome_lathe.svg` / `ptfe_dome_cnc.svg` (default UV / light cover:
-flanged PTFE dome, lathe version from round rod or CNC hemisphere version; matching `ptfe_dome_<kind>.step` in the lathe frame for
-the CNC quote) and `jgs1_window.svg` (backup window, `crown_window`
-top).
+print), renders, and purchase drawings in `drawings/`: `sapphire_dome.svg` (default UV / light cover: stock uncoated
+`Ø 20.0 × 1.5 mm` double-domed sapphire crystal for the 4-spoke spider `crown` top) and `ptfe_dome_lathe.svg` /
+`ptfe_dome_cnc.svg` (alternative flanged PTFE domes for `crown_ptfe`, matching `ptfe_dome_<kind>.step` in the lathe frame).
 
 Hand assembly: every board folder has `<board>_assembly.pdf`: one page per populated side (bottom mirrored, as seen
 from below), every part with reference + value, a red dot on pin 1 (ICs, connectors, diodes), `[H]` on hand-fitted

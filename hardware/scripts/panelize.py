@@ -20,8 +20,8 @@ TAB_H = 3.2
 HOLE_DIA = 0.5
 HOLE_Y_OFFS = (-0.9, -0.3, 0.3, 0.9)
 
-# Boards ordered on their own instead of in the panel (none: all six pack into one panel, see pack_columns).
-SEPARATE_BOARDS: tuple[str, ...] = ()
+# Boards ordered on their own instead of in the 1.6 mm 4-layer panel (`rain_ring` is a 0.8 mm 2-layer white FR-4 ring).
+SEPARATE_BOARDS: tuple[str, ...] = ("rain_ring",)
 
 BOARD_REF_OFFSET = {
     "main": 0,

@@ -29,7 +29,7 @@ Part details: [hardware.md](hardware.md). After assembly: first flash and bring-
 - **Option A — Standard Off-the-Shelf Rubber O-Rings (Best Long-Term Seal):**
   - `3×` **`ID 88 mm × CS 2.0 mm`** (`OD 92 mm`, EPDM or NBR 70A) for `base ↔ pagoda`, `pagoda ↔ wind_tunnel`, and `crown_base ↔ crown` bayonet joints (the glands are sized for `2.0 mm`).
   - `1×` **`ID 21 mm × CS 1.5 mm`** (`OD 24 mm`, EPDM/NBR 70A) for the `probe_sleeve ↔ pagoda` bottom M22 bulkhead.
-  - `1×` **`ID 18 mm × CS 1.0 mm`** (`OD 20 mm`, EPDM/NBR 70A), squeezed flat on the PTFE dome flange in the default `crown` top, or `1×` **`ID 17 mm × CS 1.0 mm`** between the `JGS1` window and the lip of the backup `crown_window` top.
+  - `1×` **`ID 18 mm × CS 1.0 mm`** (`OD 20 mm`, EPDM/NBR 70A), squeezed flat on the PTFE dome flange if using the alternative `crown_ptfe` top (the default 4-spoke spider `crown` uses a `0.4 mm` watch L-gasket + flexible silicone-free PU sealant `Sikaflex-291i/221` for the sapphire crystal and `rain_ring` PCB).
 - **Option B — 3D-Printing `orings.stl`:**
   - **Local FDM:** Print `orings.stl` in **TPU 90A or 95A** (`0.12 mm` layer height, `100%` concentric infill, `3` wall loops, `25 mm/s` speed).
   - **JLC3DP:** Upload `orings.stl` and select **DLP Flexible Resin / Elastomer (Shore 70A–80A Black)**.
@@ -87,15 +87,15 @@ Every board folder (and `panel/`) carries the same set; pick by fab house:
 | Power jumper | main `J5` ↔ power `J1`, JST SH 10-pin (`SHR-10V-S-B`) | `28 mm` | 1–2 `VIN_PROT`, 3–4 `GND`, 5–6 `+5V`, 7–8 `+12V_HEAT`, 9 `GND`, 10 `+3V3_PROBE` |
 | PM sensor | main `J4` JST ZH 6-pin (`ZHR-6`) → PMSA003I `2 × 5` `1.27 mm` IDC | `100 mm` | ZH 1 `+5V` → module 1+2, ZH 2 `GND` → 3+4, ZH 3 `SDA` → 9, ZH 4 `SCL` → 7; module 5, 6, 8, 10 open |
 | Transducers ×4 | crown `J2..J5` JST SH 2-pin (`SHR-02V-S-B`) | pigtail | 1 = A, 2 = B (driven differentially, neither is ground; keep all four the same way round) |
-| Piezo discs ×4 | crown `J6..J9` JST SH 2-pin | pigtail | 1 = disc (+, ceramic side), 2 = `GND` (brass) |
+| Rain ring cable | crown `J6` ↔ `rain_ring J1`, JST SH 2-pin (`SHR-02V-S-B` both ends) | `45 mm` twisted | 1 = `PIEZO_IN`, 2 = `GND`; combines all 4× `CEB-27D44` discs via the `rain_ring` `B.Cu` open C-arc pair |
 
-* **UV cover & hand-fit parts:** the default UV / light cover is a turned PTFE dome with a flat-faced `Ø 20.4 × 1.5 mm`
-  flange: lathe version (`ptfe_dome_lathe.step` / `drawings/ptfe_dome_lathe.svg`, default, plain turning from
-  `Ø 22–25 mm` rod) or CNC hemisphere version (`ptfe_dome_cnc.step` / `.svg`). No stock part: order it from PCBWay CNC
-  turning in white PTFE, from an AliExpress custom-PTFE turning shop, or turn it yourself. Keep it white and matte: PTFE
-  is a diffuser, not a window, and cannot be made clear by polishing. The backup is the `crown_window`
-  top with a stock uncoated `JGS1` disc `Ø 20 × 2 mm` (AliExpress, see `drawings/jgs1_window.svg`; avoid AR-coated
-  laser windows). `AS3935-BQFT`,
+* **UV cover, `rain_ring` PCB & hand-fit parts:** the default crown (`crown.stl`) is the 4-spoke PA12 spider lid with a
+  stock uncoated double-domed sapphire watch crystal `Ø 20.0 × 1.5 mm` (`drawings/sapphire_dome.svg`; order transparent
+  WITHOUT AR coating — watch AR coatings cut UV-B) seated in a `0.4 mm` watch L-gasket, plus the separate `0.8 mm`
+  2-layer white-soldermask FR-4 **`rain_ring`** PCB (`hardware/releases/v1/rain_ring/`, order separately from the
+  `1.6 mm` 4-layer panel) bonded flush with flexible silicone-free PU sealant (`Sikaflex-291i/221`) in the `0.6 mm`
+  radial shear channels. The alternative solid PA12 `crown_ptfe` top takes a custom-turned flanged PTFE dome
+  (`ptfe_dome_lathe.step` / `ptfe_dome_cnc.step`). `AS3935-BQFT`,
   `MA5532-AE`, `GUVB-C21SD` and `GUVA-C22SD` are not stocked by JLCPCB: buy them (Digi-Key / Mouser) and either
   consign them to JLCPCB or use its Global Sourcing so they are placed with the rest; see `REVIEW_CHECKLIST.md` B2 / B5
   for current stock, prices and the per-station budget.

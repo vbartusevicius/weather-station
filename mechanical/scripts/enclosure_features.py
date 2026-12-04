@@ -42,7 +42,7 @@ CROWN_Y1 = ENV["top_crown"]["y_end"]
 RAISE = ENV.get("above_base_raise", 0.0)   # parts above the base are placed this much higher
 TOP_RAISE = ENV.get("above_pagoda_raise", 0.0)   # wind_tunnel deck and everything above it: a further lift
 UPPER = RAISE + TOP_RAISE
-TOP_BOARDS = ("reflector", "crown", "dome")
+TOP_BOARDS = ("reflector", "crown", "dome", "rain_ring")
 BASE_BOARDS = ("main", "power")
 
 MAIN_W = SPEC["boards"]["main"]["max_outline"]["width"]
@@ -226,15 +226,15 @@ def part_boxes():
         "board": "pm", "ref": "PM_MODULE", "side": "front", "footprint": "PMSA003I_MODULE",
         "x0": PM["x0"], "x1": PM["x1"], "y0": PM["face_y"], "y1": PM["top_y"], "z0": -PM["z_half"], "z1": PM["z_half"],
     })
-    # Off-board 4x 20 mm Murata Piezoelectric Rain Discs (7BB-20-6L0) glued DIRECTLY to the 1.0 mm-thin
-    # acoustic rain-drum diaphragm pockets (r = 25.0 mm at 45/135/225/315 deg, y = 193.2..193.8 mm)
-    for deg, quad in ((45, "NE"), (135, "NW"), (225, "SW"), (315, "SE")):
+    # Off-board 4x Ø 27 mm Same Sky CEB-27D44 piezo rain discs bonded dry to the underside of the 0.8 mm FR-4
+    # `rain_ring` PCB at E/N/W/S (0/90/180/270 deg, r = 28.7 mm, y = 194.68..195.20), leaving the SW AS3935 zone open.
+    for deg, axis in ((0, "E"), (90, "N"), (180, "W"), (270, "S")):
         rad = math.radians(deg)
-        px, pz = 25.0 * math.cos(rad), 25.0 * math.sin(rad)
+        px, pz = 28.7 * math.cos(rad), 28.7 * math.sin(rad)
         boxes.append({
-            "board": "crown", "ref": f"PIEZO_{quad}", "side": "front", "footprint": "PIEZO_20MM",
-            "x0": px - 10.0, "x1": px + 10.0, "y0": 193.2 + UPPER, "y1": 193.8 + UPPER,
-            "z0": pz - 10.0, "z1": pz + 10.0,
+            "board": "rain_ring", "ref": f"PIEZO_{axis}", "side": "back", "footprint": "PIEZO_27MM",
+            "x0": px - 13.5, "x1": px + 13.5, "y0": 194.68 + UPPER, "y1": 195.20 + UPPER,
+            "z0": pz - 13.5, "z1": pz + 13.5,
         })
     return boxes
 

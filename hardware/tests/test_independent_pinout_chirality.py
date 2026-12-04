@@ -33,10 +33,16 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 RELEASE_ROOT = REPO / "hardware/releases/v1"
-BOARDS = ("main", "crown", "reflector", "dome", "dome_legacy", "probe", "power")
+BOARDS = ("main", "crown", "reflector", "dome", "dome_legacy", "probe", "power", "rain_ring")
 
-# Board-only footprints excluded from BOM (copper debug pads).
-BOARD_ONLY_REFS = {("crown", "J12")}
+# Board-only footprints excluded from BOM (copper debug pads and SMD piezo wire-solder pads).
+BOARD_ONLY_REFS = {
+    ("crown", "J12"),
+    ("rain_ring", "TP1"),
+    ("rain_ring", "TP2"),
+    ("rain_ring", "TP3"),
+    ("rain_ring", "TP4"),
+}
 
 
 def _is_nc(net: str) -> bool:

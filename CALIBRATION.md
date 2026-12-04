@@ -188,8 +188,9 @@ Two settings: `rain_impact_scale` maps the crown charge-amplifier deviation to t
 
 ## 8. UV / light
 
-The default cover is the flanged PTFE dome diffuser, lathe or CNC version (`optics_transmission` = 0.11, an estimate:
-PTFE batches differ); with the backup `crown_window` JGS1 disc set `optics_transmission` ≈ 0.92 first. TSL25911 lux, the photodiode
+The default cover is the uncoated `Ø 20.0 × 1.5 mm` double-domed sapphire watch crystal in the 4-spoke spider `crown` top
+(`optics_transmission` ≈ 0.82); with the alternative `crown_ptfe` flanged PTFE dome set `optics_transmission` = 0.11 first
+(PTFE batches differ). TSL25911 lux, the photodiode
 UV-B / UV-A (datasheet scale) and, on the legacy dome, LTR-390 UVI / lux and the factory-scaled GUVB UVI are divided by it.
 
 1. Clear-sky solar noon, UV meter next to the station: compare `solar.uv_index_ltr` with the reference and set

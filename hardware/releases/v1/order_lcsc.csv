@@ -12,9 +12,9 @@ C113967,1,SMAJ36A,SMAJ36A,D_SMA,main:D1
 C12891,3,CL31A226KAHNNNE,22u 25V,C_1206_3216Metric,crown:C13 power:C14 power:C15
 C149504,3,0805W8F1003T5E,100k,R_0805_2012Metric,dome:R3 main:R1 main:R4
 C152350,1,Molex 1461530100,,,off-board:2.4 GHz U.FL (IPEX-1) Flexible PCB Dipole Antenna (dual-band parts also fit; the ESP32-C6 uses 2.4 GHz only)
-C160231,60,JST SSH-003T-P0.2,,,"off-board:JST SH crimp contacts, 28-32 AWG (24 crown cable + 20 probe jumper + 16 pigtails)"
+C160231,56,JST SSH-003T-P0.2,,,"off-board:JST SH crimp contacts, 28-32 AWG (24 crown cable + 20 probe jumper + 12 transducer/rain pigtails)"
 C160379,1,JST ZHR-6,,,"off-board:JST ZH 6-pin housing (PMSA003I harness, main J4 end)"
-C160388,9,BM02B-SRSS-TB(LF)(SN),AUX 12V_HEAT,JST_SH_BM02B-SRSS-TB_1x02-1MP_P1.00mm_Vertical,crown:J11 crown:J2 crown:J3 crown:J4 crown:J5 crown:J6 crown:J7 crown:J8 crown:J9
+C160388,10,BM02B-SRSS-TB(LF)(SN),AUX 12V_HEAT,JST_SH_BM02B-SRSS-TB_1x02-1MP_P1.00mm_Vertical,crown:J11 crown:J2 crown:J3 crown:J4 crown:J5 crown:J6 crown:J7 crown:J8 crown:J9 rain_ring:J1
 C160396,4,BM10B-SRSS-TB(LF)(SN),Probe board,JST_SH_BM10B-SRSS-TB_1x10-1MP_P1.00mm_Vertical,main:J3 main:J5 power:J1 probe:J1
 C160398,2,BM12B-SRSS-TB(LF)(SN),Main board,JST_SH_BM12B-SRSS-TB_1x12-1MP_P1.00mm_Vertical,crown:J1 main:J2
 C17024,7,CL21A106KPFNNNE,10u 10V,C_0805_2012Metric,crown:C2 crown:C34 crown:C7 main:C13 main:C4 power:C20 probe:C1
@@ -44,7 +44,7 @@ C20917,2,AO3400A,AO3400A,AOS_AO3400A_SOT-23,main:Q1 probe:Q1
 C21398,1,0805W8F5362T5E,53k6,R_0805_2012Metric,power:R3
 C22459879,2,TSL25911FN,TSL25911FN,AMS_TSL25911FN,dome:U2 dome_legacy:U2
 C231329,1,B3U-1000P,SERVICE,SW_SPST_B3U-1000P,main:SW1
-C246754,8,JST SHR-02V-S-B,,,off-board:JST SH 2-pin housing (4 transducer + 4 piezo pigtails)
+C246754,6,JST SHR-02V-S-B,,,off-board:JST SH 2-pin housing (4 transducer pigtails + 2-end rain_ring J1 <-> crown J6 cable)
 C2480,1,SS14,SS14,D_SMA,main:D5
 C2481,2,SS16,SS16,D_SMA,main:D2 main:D3
 C25271,1,0805W8F100KT5E,1R,R_0805_2012Metric,main:R17
