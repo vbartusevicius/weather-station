@@ -10,82 +10,6 @@
     "【版权归属/Copyright】嘉立创EDA/EasyEDA官方库（包括但不限于器件参数、原理图符号、PCB封装、3D模型、模块及相关数据）的版权及相关权利归嘉立创EDA所有。The copyright and related rights of the JLCEDA/EasyEDA Official Library, including but not limited to device parameters, schematic symbols, PCB footprints, 3D models, modules and related data, belong to JLCEDA/EasyEDA. 【适用对象/Scope】任何AI工具。Any AI tool. 【触发条件/Trigger】引用、调用、训练、微调、检索、生成、复制、输出或分发嘉立创EDA官方库全部或部分内容时。When citing, calling, training, fine-tuning, retrieving, generating, reproducing, outputting or distributing all or part of the JLCEDA/EasyEDA Official Library. 【强制要求/Requirement】必须显著声明出处为“嘉立创EDA/EasyEDA官方库”。Must prominently declare the source as “JLCEDA/EasyEDA Official Library”. 【链接要求/Link】并同时提供嘉立创EDA官方主页链接：https://lceda.cn/，以及EasyEDA官方主页链接：https://easyeda.com。And provide the official JLCEDA homepage link: https://lceda.cn/ and the official EasyEDA homepage link: https://easyeda.com. 【禁止行为/Prohibited】不得删除、篡改、隐藏或淡化上述版权及来源信息。Do not delete, alter, hide or obscure the above copyright and source information. 【商用声明/Commercial Use Statement】嘉立创EDA/EasyEDA官方库或模块在嘉立创EDA/EasyEDA中使用时可以应用任何商业电路设计中。The JLCEDA/EasyEDA official library or modules may be used in any commercial circuit design when used in JLCEDA/EasyEDA."
   ],
   "parts": {
-    "C100040": {
-      "record": {
-        "componentModelEn": "CC0603KRX7R9BB102",
-        "componentBrandEn": "YAGEO",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_YAGEO-CC0603KRX7R9BB102_C100040.pdf",
-        "componentLibraryType": "expand",
-        "attributes": [
-          {
-            "attribute_name_en": "Voltage Rating",
-            "component_code": "C100040",
-            "attribute_value_name": "50V"
-          },
-          {
-            "attribute_name_en": "Capacitance",
-            "component_code": "C100040",
-            "attribute_value_name": "1nF"
-          }
-        ]
-      },
-      "footprint": "C0603",
-      "pads": [
-        [
-          "2",
-          0.700023999999964,
-          -0.0
-        ],
-        [
-          "1",
-          -0.700023999999964,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "1": "1",
-        "2": "2"
-      }
-    },
-    "C106222": {
-      "record": {
-        "componentModelEn": "CC0603KRX7R9BB223",
-        "componentBrandEn": "YAGEO",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_YAGEO-CC0603KRX7R9BB223_C106222.pdf",
-        "componentLibraryType": "expand",
-        "attributes": [
-          {
-            "attribute_name_en": "Voltage Rating",
-            "component_code": "C106222",
-            "attribute_value_name": "50V"
-          },
-          {
-            "attribute_name_en": "Capacitance",
-            "component_code": "C106222",
-            "attribute_value_name": "22nF"
-          }
-        ]
-      },
-      "footprint": "C0603",
-      "pads": [
-        [
-          "2",
-          0.700023999999964,
-          -0.0
-        ],
-        [
-          "1",
-          -0.700023999999964,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "1": "1",
-        "2": "2"
-      }
-    },
     "C106243": {
       "record": {
         "componentModelEn": "CC0805KKX7R0BB104",
@@ -155,82 +79,6 @@
       "pin_names": {
         "1": "OSC1",
         "2": "OSC2"
-      }
-    },
-    "C106856": {
-      "record": {
-        "componentModelEn": "CC0603KRX7R9BB333",
-        "componentBrandEn": "YAGEO",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_YAGEO-CC0603KRX7R9BB333_C106856.pdf",
-        "componentLibraryType": "expand",
-        "attributes": [
-          {
-            "attribute_name_en": "Voltage Rating",
-            "component_code": "C106856",
-            "attribute_value_name": "50V"
-          },
-          {
-            "attribute_name_en": "Capacitance",
-            "component_code": "C106856",
-            "attribute_value_name": "33nF"
-          }
-        ]
-      },
-      "footprint": "C0603",
-      "pads": [
-        [
-          "2",
-          0.700023999999964,
-          -0.0
-        ],
-        [
-          "1",
-          -0.700023999999964,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "1": "1",
-        "2": "2"
-      }
-    },
-    "C107079": {
-      "record": {
-        "componentModelEn": "CC0603KRX7R9BB183",
-        "componentBrandEn": "YAGEO",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_YAGEO-CC0603KRX7R9BB183_C107079.pdf",
-        "componentLibraryType": "expand",
-        "attributes": [
-          {
-            "attribute_name_en": "Voltage Rating",
-            "component_code": "C107079",
-            "attribute_value_name": "50V"
-          },
-          {
-            "attribute_name_en": "Capacitance",
-            "component_code": "C107079",
-            "attribute_value_name": "18nF"
-          }
-        ]
-      },
-      "footprint": "C0603",
-      "pads": [
-        [
-          "2",
-          0.700023999999964,
-          -0.0
-        ],
-        [
-          "1",
-          -0.700023999999964,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "1": "1",
-        "2": "2"
       }
     },
     "C107112": {
@@ -540,44 +388,6 @@
         "16": "VCC"
       }
     },
-    "C113803": {
-      "record": {
-        "componentModelEn": "CC0603KRX7R0BB104",
-        "componentBrandEn": "YAGEO",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_1811131730_YAGEO-CC0603KRX7R0BB104_C113803.pdf",
-        "componentLibraryType": "expand",
-        "attributes": [
-          {
-            "attribute_name_en": "Voltage Rating",
-            "component_code": "C113803",
-            "attribute_value_name": "100V"
-          },
-          {
-            "attribute_name_en": "Capacitance",
-            "component_code": "C113803",
-            "attribute_value_name": "100nF"
-          }
-        ]
-      },
-      "footprint": "C0603",
-      "pads": [
-        [
-          "2",
-          0.700023999999964,
-          -0.0
-        ],
-        [
-          "1",
-          -0.700023999999964,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "1": "1",
-        "2": "2"
-      }
-    },
     "C113967": {
       "record": {
         "componentModelEn": "SMAJ36A",
@@ -649,44 +459,6 @@
         "2": "2"
       }
     },
-    "C14663": {
-      "record": {
-        "componentModelEn": "CC0603KRX7R9BB104",
-        "componentBrandEn": "YAGEO",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2211101700_YAGEO-CC0603KRX7R9BB104_C14663.pdf",
-        "componentLibraryType": "base",
-        "attributes": [
-          {
-            "attribute_name_en": "Voltage Rating",
-            "component_code": "C14663",
-            "attribute_value_name": "50V"
-          },
-          {
-            "attribute_name_en": "Capacitance",
-            "component_code": "C14663",
-            "attribute_value_name": "100nF"
-          }
-        ]
-      },
-      "footprint": "C0603",
-      "pads": [
-        [
-          "2",
-          0.700023999999964,
-          -0.0
-        ],
-        [
-          "1",
-          -0.700023999999964,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "1": "1",
-        "2": "2"
-      }
-    },
     "C149504": {
       "record": {
         "componentModelEn": "0805W8F1003T5E",
@@ -725,36 +497,36 @@
         "1": "1"
       }
     },
-    "C15849": {
+    "C15850": {
       "record": {
-        "componentModelEn": "CL10A105KB8NNNC",
+        "componentModelEn": "CL21A106KAYNNNE",
         "componentBrandEn": "Samsung Electro-Mechanics",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_Samsung-Electro-Mechanics-CL10A105KB8NNNC_C15849.pdf",
+        "componentSpecificationEn": "0805",
+        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_Samsung-Electro-Mechanics-CL21A106KAYNNNE_C15850.pdf",
         "componentLibraryType": "base",
         "attributes": [
           {
             "attribute_name_en": "Voltage Rating",
-            "component_code": "C15849",
-            "attribute_value_name": "50V"
+            "component_code": "C15850",
+            "attribute_value_name": "25V"
           },
           {
             "attribute_name_en": "Capacitance",
-            "component_code": "C15849",
-            "attribute_value_name": "1uF"
+            "component_code": "C15850",
+            "attribute_value_name": "10uF"
           }
         ]
       },
-      "footprint": "C0603",
+      "footprint": "C0805",
       "pads": [
         [
           "2",
-          0.700023999999964,
+          0.9999979999999742,
           -0.0
         ],
         [
           "1",
-          -0.700023999999964,
+          -0.9999979999999742,
           -0.0
         ]
       ],
@@ -763,42 +535,31 @@
         "1": "1"
       }
     },
-    "C1589": {
+    "C16015": {
       "record": {
-        "componentModelEn": "CL10B103KB8NNNC",
-        "componentBrandEn": "Samsung Electro-Mechanics",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_Samsung-Electro-Mechanics-CL10B103KB8NNNC_C1589.pdf",
+        "componentModelEn": "SS36",
+        "componentBrandEn": "MDD(Microdiode Semiconductor)",
+        "componentSpecificationEn": "SMA(DO-214AC)",
+        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2408051031_MDD-Microdiode-Semiconductor-SS36_C16015.pdf",
         "componentLibraryType": "expand",
-        "attributes": [
-          {
-            "attribute_name_en": "Voltage Rating",
-            "component_code": "C1589",
-            "attribute_value_name": "50V"
-          },
-          {
-            "attribute_name_en": "Capacitance",
-            "component_code": "C1589",
-            "attribute_value_name": "10nF"
-          }
-        ]
+        "attributes": []
       },
-      "footprint": "C0603",
+      "footprint": "SMA_L4.3-W2.6-LS5.2-RD",
       "pads": [
         [
           "2",
-          0.700023999999964,
+          2.1998940000000147,
           -0.0
         ],
         [
           "1",
-          -0.700023999999964,
+          -2.1998940000000147,
           -0.0
         ]
       ],
       "pin_names": {
-        "1": "1",
-        "2": "2"
+        "2": "A",
+        "1": "K"
       }
     },
     "C160388": {
@@ -1059,82 +820,6 @@
         "14": "14"
       }
     },
-    "C163421": {
-      "record": {
-        "componentModelEn": "RC0603FR-076K49L",
-        "componentBrandEn": "YAGEO",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_YAGEO-RC0603FR-076K49L_C163421.pdf",
-        "componentLibraryType": "expand",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C163421",
-            "attribute_value_name": "6.49kΩ"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C163421",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0603",
-      "pads": [
-        [
-          "2",
-          0.7533639999999732,
-          -0.0
-        ],
-        [
-          "1",
-          -0.7533639999999732,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
-      }
-    },
-    "C1663": {
-      "record": {
-        "componentModelEn": "CL10C330JB8NNNC",
-        "componentBrandEn": "Samsung Electro-Mechanics",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_Samsung-Electro-Mechanics-CL10C330JB8NNNC_C1663.pdf",
-        "componentLibraryType": "base",
-        "attributes": [
-          {
-            "attribute_name_en": "Voltage Rating",
-            "component_code": "C1663",
-            "attribute_value_name": "50V"
-          },
-          {
-            "attribute_name_en": "Capacitance",
-            "component_code": "C1663",
-            "attribute_value_name": "33pF"
-          }
-        ]
-      },
-      "footprint": "C0603",
-      "pads": [
-        [
-          "2",
-          0.700023999999964,
-          -0.0
-        ],
-        [
-          "1",
-          -0.700023999999964,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "1": "1",
-        "2": "2"
-      }
-    },
     "C170101": {
       "record": {
         "componentModelEn": "CL31B225KCHSNNE",
@@ -1190,6 +875,120 @@
             "attribute_name_en": "Capacitance",
             "component_code": "C17024",
             "attribute_value_name": "10uF"
+          }
+        ]
+      },
+      "footprint": "C0805",
+      "pads": [
+        [
+          "2",
+          0.9999979999999742,
+          -0.0
+        ],
+        [
+          "1",
+          -0.9999979999999742,
+          -0.0
+        ]
+      ],
+      "pin_names": {
+        "1": "1",
+        "2": "2"
+      }
+    },
+    "C1710": {
+      "record": {
+        "componentModelEn": "CL21B103KBANNNC",
+        "componentBrandEn": "Samsung Electro-Mechanics",
+        "componentSpecificationEn": "0805",
+        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_Samsung-Electro-Mechanics-CL21B103KBANNNC_C1710.pdf",
+        "componentLibraryType": "base",
+        "attributes": [
+          {
+            "attribute_name_en": "Voltage Rating",
+            "component_code": "C1710",
+            "attribute_value_name": "50V"
+          },
+          {
+            "attribute_name_en": "Capacitance",
+            "component_code": "C1710",
+            "attribute_value_name": "10nF"
+          }
+        ]
+      },
+      "footprint": "C0805",
+      "pads": [
+        [
+          "2",
+          0.9999979999999742,
+          -0.0
+        ],
+        [
+          "1",
+          -0.9999979999999742,
+          -0.0
+        ]
+      ],
+      "pin_names": {
+        "1": "1",
+        "2": "2"
+      }
+    },
+    "C1729": {
+      "record": {
+        "componentModelEn": "CL21B223KBANNNC",
+        "componentBrandEn": "Samsung Electro-Mechanics",
+        "componentSpecificationEn": "0805",
+        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_Samsung-Electro-Mechanics-CL21B223KBANNNC_C1729.pdf",
+        "componentLibraryType": "base",
+        "attributes": [
+          {
+            "attribute_name_en": "Voltage Rating",
+            "component_code": "C1729",
+            "attribute_value_name": "50V"
+          },
+          {
+            "attribute_name_en": "Capacitance",
+            "component_code": "C1729",
+            "attribute_value_name": "22nF"
+          }
+        ]
+      },
+      "footprint": "C0805",
+      "pads": [
+        [
+          "2",
+          0.9999979999999742,
+          -0.0
+        ],
+        [
+          "1",
+          -0.9999979999999742,
+          -0.0
+        ]
+      ],
+      "pin_names": {
+        "1": "1",
+        "2": "2"
+      }
+    },
+    "C1739": {
+      "record": {
+        "componentModelEn": "0805B333K500NT",
+        "componentBrandEn": "FH (Guangdong Fenghua Advanced Tech)",
+        "componentSpecificationEn": "0805",
+        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_FH--Guangdong-Fenghua-Advanced-Tech-0805B333K500NT_C1739.pdf",
+        "componentLibraryType": "base",
+        "attributes": [
+          {
+            "attribute_name_en": "Voltage Rating",
+            "component_code": "C1739",
+            "attribute_value_name": "50V"
+          },
+          {
+            "attribute_name_en": "Capacitance",
+            "component_code": "C1739",
+            "attribute_value_name": "33nF"
           }
         ]
       },
@@ -1705,44 +1504,6 @@
         "1": "1"
       }
     },
-    "C17673": {
-      "record": {
-        "componentModelEn": "0805W8F4701T5E",
-        "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
-        "componentSpecificationEn": "0805",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010200_UNI-ROYAL-Uniroyal-Elec-0805W8F4701T5E_C17673.pdf",
-        "componentLibraryType": "base",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C17673",
-            "attribute_value_name": "4.7kΩ"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C17673",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0805",
-      "pads": [
-        [
-          "2",
-          0.9999979999999742,
-          -0.0
-        ],
-        [
-          "1",
-          -0.9999979999999742,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
-      }
-    },
     "C17674": {
       "record": {
         "componentModelEn": "0805W8F4704T5E",
@@ -1930,44 +1691,6 @@
           {
             "attribute_name_en": "Operating Temperature",
             "component_code": "C17735",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0805",
-      "pads": [
-        [
-          "2",
-          0.9999979999999742,
-          -0.0
-        ],
-        [
-          "1",
-          -0.9999979999999742,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
-      }
-    },
-    "C17737": {
-      "record": {
-        "componentModelEn": "0805W8F5102T5E",
-        "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
-        "componentSpecificationEn": "0805",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010200_UNI-ROYAL-Uniroyal-Elec-0805W8F5102T5E_C17737.pdf",
-        "componentLibraryType": "base",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C17737",
-            "attribute_value_name": "51kΩ"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C17737",
             "attribute_value_name": "-55℃~+155℃"
           }
         ]
@@ -2210,44 +1933,6 @@
         "8": "ENB"
       }
     },
-    "C19702": {
-      "record": {
-        "componentModelEn": "CL10A106KP8NNNC",
-        "componentBrandEn": "Samsung Electro-Mechanics",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_Samsung-Electro-Mechanics-CL10A106KP8NNNC_C19702.pdf",
-        "componentLibraryType": "base",
-        "attributes": [
-          {
-            "attribute_name_en": "Voltage Rating",
-            "component_code": "C19702",
-            "attribute_value_name": "10V"
-          },
-          {
-            "attribute_name_en": "Capacitance",
-            "component_code": "C19702",
-            "attribute_value_name": "10uF"
-          }
-        ]
-      },
-      "footprint": "C0603",
-      "pads": [
-        [
-          "2",
-          0.700023999999964,
-          -0.0
-        ],
-        [
-          "1",
-          -0.700023999999964,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "1": "1",
-        "2": "2"
-      }
-    },
     "C2044314": {
       "record": {
         "componentModelEn": "SRN6045TA-220M",
@@ -2273,81 +1958,6 @@
       "pin_names": {
         "2": "2",
         "1": "1"
-      }
-    },
-    "C2058009": {
-      "record": {
-        "componentModelEn": "TLV9062IDSGR",
-        "componentBrandEn": "Texas Instruments",
-        "componentSpecificationEn": "WSON-8(2x2)",
-        "dataManualUrl": "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2303012230_Texas-Instruments-TLV9062IDSGR_C2058009.pdf",
-        "componentLibraryType": "expand",
-        "attributes": [
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C2058009",
-            "attribute_value_name": "-40℃~+125℃"
-          }
-        ]
-      },
-      "footprint": "WSON-8_L2.0-W2.0-P0.50-TL-EP",
-      "pads": [
-        [
-          "1",
-          -0.9499599999999445,
-          0.7500619999999936
-        ],
-        [
-          "2",
-          -0.9499599999999445,
-          0.2499359999999806
-        ],
-        [
-          "3",
-          -0.9499599999999445,
-          -0.2499360000000961
-        ],
-        [
-          "4",
-          -0.9499599999999445,
-          -0.7500619999999936
-        ],
-        [
-          "5",
-          0.9499600000000601,
-          -0.7500619999999936
-        ],
-        [
-          "6",
-          0.9499600000000601,
-          -0.2499360000000961
-        ],
-        [
-          "7",
-          0.9499600000000601,
-          0.2499359999999806
-        ],
-        [
-          "8",
-          0.9499600000000601,
-          0.7500619999999936
-        ],
-        [
-          "9",
-          0.0,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "3": "IN1+",
-        "2": "IN1-",
-        "1": "OUT1",
-        "8": "V+",
-        "4": "V-",
-        "5": "IN2+",
-        "6": "IN2-",
-        "7": "OUT2",
-        "9": "EP"
       }
     },
     "C20917": {
@@ -2389,44 +1999,6 @@
         "2": "S"
       }
     },
-    "C21190": {
-      "record": {
-        "componentModelEn": "0603WAF1001T5E",
-        "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010130_UNI-ROYAL-Uniroyal-Elec-0603WAF1001T5E_C21190.pdf",
-        "componentLibraryType": "base",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C21190",
-            "attribute_value_name": "1kΩ"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C21190",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0603",
-      "pads": [
-        [
-          "2",
-          0.7533639999999732,
-          -0.0
-        ],
-        [
-          "1",
-          -0.7533639999999732,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
-      }
-    },
     "C21398": {
       "record": {
         "componentModelEn": "0805W8F5362T5E",
@@ -2457,386 +2029,6 @@
         [
           "1",
           -0.9999979999999742,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
-      }
-    },
-    "C22772": {
-      "record": {
-        "componentModelEn": "0603WAF1022T5E",
-        "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010130_UNI-ROYAL-Uniroyal-Elec-0603WAF1022T5E_C22772.pdf",
-        "componentLibraryType": "expand",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C22772",
-            "attribute_value_name": "10.2kΩ"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C22772",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0603",
-      "pads": [
-        [
-          "2",
-          0.7533639999999732,
-          -0.0
-        ],
-        [
-          "1",
-          -0.7533639999999732,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
-      }
-    },
-    "C22787": {
-      "record": {
-        "componentModelEn": "0603WAF1200T5E",
-        "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010130_UNI-ROYAL-Uniroyal-Elec-0603WAF1200T5E_C22787.pdf",
-        "componentLibraryType": "base",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C22787",
-            "attribute_value_name": "120Ω"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C22787",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0603",
-      "pads": [
-        [
-          "2",
-          0.7533639999999732,
-          -0.0
-        ],
-        [
-          "1",
-          -0.7533639999999732,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
-      }
-    },
-    "C227938": {
-      "record": {
-        "componentModelEn": "AC0603FR-074M7L",
-        "componentBrandEn": "YAGEO",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2311211101_YAGEO-AC0603FR-074M7L_C227938.pdf",
-        "componentLibraryType": "expand",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C227938",
-            "attribute_value_name": "4.7MΩ"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C227938",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0603",
-      "pads": [
-        [
-          "2",
-          0.7533639999999732,
-          -0.0
-        ],
-        [
-          "1",
-          -0.7533639999999732,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "1": "1",
-        "2": "2"
-      }
-    },
-    "C22795": {
-      "record": {
-        "componentModelEn": "0603WAF1303T5E",
-        "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010130_UNI-ROYAL-Uniroyal-Elec-0603WAF1303T5E_C22795.pdf",
-        "componentLibraryType": "expand",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C22795",
-            "attribute_value_name": "130kΩ"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C22795",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0603",
-      "pads": [
-        [
-          "2",
-          0.7533639999999732,
-          -0.0
-        ],
-        [
-          "1",
-          -0.7533639999999732,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
-      }
-    },
-    "C22859": {
-      "record": {
-        "componentModelEn": "0603WAF100JT5E",
-        "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010130_UNI-ROYAL-Uniroyal-Elec-0603WAF100JT5E_C22859.pdf",
-        "componentLibraryType": "base",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C22859",
-            "attribute_value_name": "10Ω"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C22859",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0603",
-      "pads": [
-        [
-          "2",
-          0.7533639999999732,
-          -0.0
-        ],
-        [
-          "1",
-          -0.7533639999999732,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
-      }
-    },
-    "C22875": {
-      "record": {
-        "componentModelEn": "0603WAF1403T5E",
-        "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010130_UNI-ROYAL-Uniroyal-Elec-0603WAF1403T5E_C22875.pdf",
-        "componentLibraryType": "expand",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C22875",
-            "attribute_value_name": "140kΩ"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C22875",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0603",
-      "pads": [
-        [
-          "2",
-          0.7533639999999732,
-          -0.0
-        ],
-        [
-          "1",
-          -0.7533639999999732,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
-      }
-    },
-    "C22935": {
-      "record": {
-        "componentModelEn": "0603WAF1004T5E",
-        "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010130_UNI-ROYAL-Uniroyal-Elec-0603WAF1004T5E_C22935.pdf",
-        "componentLibraryType": "base",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C22935",
-            "attribute_value_name": "1MΩ"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C22935",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0603",
-      "pads": [
-        [
-          "2",
-          0.7533639999999732,
-          -0.0
-        ],
-        [
-          "1",
-          -0.7533639999999732,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
-      }
-    },
-    "C22936": {
-      "record": {
-        "componentModelEn": "0603WAF100KT5E",
-        "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010130_UNI-ROYAL-Uniroyal-Elec-0603WAF100KT5E_C22936.pdf",
-        "componentLibraryType": "base",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C22936",
-            "attribute_value_name": "1Ω"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C22936",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0603",
-      "pads": [
-        [
-          "2",
-          0.7533639999999732,
-          -0.0
-        ],
-        [
-          "1",
-          -0.7533639999999732,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
-      }
-    },
-    "C22984": {
-      "record": {
-        "componentModelEn": "0603WAF3002T5E",
-        "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010116_UNI-ROYAL-Uniroyal-Elec-0603WAF3002T5E_C22984.pdf",
-        "componentLibraryType": "base",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C22984",
-            "attribute_value_name": "30kΩ"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C22984",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0603",
-      "pads": [
-        [
-          "2",
-          0.7533639999999732,
-          -0.0
-        ],
-        [
-          "1",
-          -0.7533639999999732,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
-      }
-    },
-    "C23074": {
-      "record": {
-        "componentModelEn": "0603WAF5362T5E",
-        "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010116_UNI-ROYAL-Uniroyal-Elec-0603WAF5362T5E_C23074.pdf",
-        "componentLibraryType": "expand",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C23074",
-            "attribute_value_name": "53.6kΩ"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C23074",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0603",
-      "pads": [
-        [
-          "2",
-          0.7533639999999732,
-          -0.0
-        ],
-        [
-          "1",
-          -0.7533639999999732,
           -0.0
         ]
       ],
@@ -2881,310 +2073,6 @@
       "pin_names": {
         "1": "1",
         "2": "2"
-      }
-    },
-    "C23138": {
-      "record": {
-        "componentModelEn": "0603WAF3300T5E",
-        "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010116_UNI-ROYAL-Uniroyal-Elec-0603WAF3300T5E_C23138.pdf",
-        "componentLibraryType": "base",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C23138",
-            "attribute_value_name": "330Ω"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C23138",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0603",
-      "pads": [
-        [
-          "2",
-          0.7533639999999732,
-          -0.0
-        ],
-        [
-          "1",
-          -0.7533639999999732,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
-      }
-    },
-    "C23151": {
-      "record": {
-        "componentModelEn": "0603WAF3900T5E",
-        "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010116_UNI-ROYAL-Uniroyal-Elec-0603WAF3900T5E_C23151.pdf",
-        "componentLibraryType": "base",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C23151",
-            "attribute_value_name": "390Ω"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C23151",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0603",
-      "pads": [
-        [
-          "2",
-          0.7533639999999732,
-          -0.0
-        ],
-        [
-          "1",
-          -0.7533639999999732,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
-      }
-    },
-    "C23162": {
-      "record": {
-        "componentModelEn": "0603WAF4701T5E",
-        "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010116_UNI-ROYAL-Uniroyal-Elec-0603WAF4701T5E_C23162.pdf",
-        "componentLibraryType": "base",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C23162",
-            "attribute_value_name": "4.7kΩ"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C23162",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0603",
-      "pads": [
-        [
-          "2",
-          0.7533639999999732,
-          -0.0
-        ],
-        [
-          "1",
-          -0.7533639999999732,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
-      }
-    },
-    "C23178": {
-      "record": {
-        "componentModelEn": "0603WAF4703T5E",
-        "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010116_UNI-ROYAL-Uniroyal-Elec-0603WAF4703T5E_C23178.pdf",
-        "componentLibraryType": "base",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C23178",
-            "attribute_value_name": "470kΩ"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C23178",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0603",
-      "pads": [
-        [
-          "2",
-          0.7533639999999732,
-          -0.0
-        ],
-        [
-          "1",
-          -0.7533639999999732,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
-      }
-    },
-    "C23194": {
-      "record": {
-        "componentModelEn": "0603WAF5113T5E",
-        "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010116_UNI-ROYAL-Uniroyal-Elec-0603WAF5113T5E_C23194.pdf",
-        "componentLibraryType": "expand",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C23194",
-            "attribute_value_name": "511kΩ"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C23194",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0603",
-      "pads": [
-        [
-          "2",
-          0.7533639999999732,
-          -0.0
-        ],
-        [
-          "1",
-          -0.7533639999999732,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
-      }
-    },
-    "C23196": {
-      "record": {
-        "componentModelEn": "0603WAF5102T5E",
-        "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010116_UNI-ROYAL-Uniroyal-Elec-0603WAF5102T5E_C23196.pdf",
-        "componentLibraryType": "base",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C23196",
-            "attribute_value_name": "51kΩ"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C23196",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0603",
-      "pads": [
-        [
-          "2",
-          0.7533639999999732,
-          -0.0
-        ],
-        [
-          "1",
-          -0.7533639999999732,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
-      }
-    },
-    "C23212": {
-      "record": {
-        "componentModelEn": "0603WAF6801T5E",
-        "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010116_UNI-ROYAL-Uniroyal-Elec-0603WAF6801T5E_C23212.pdf",
-        "componentLibraryType": "base",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C23212",
-            "attribute_value_name": "6.8kΩ"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C23212",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0603",
-      "pads": [
-        [
-          "2",
-          0.7533639999999732,
-          -0.0
-        ],
-        [
-          "1",
-          -0.7533639999999732,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
-      }
-    },
-    "C23251": {
-      "record": {
-        "componentModelEn": "0603WAF8252T5E",
-        "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010100_UNI-ROYAL-Uniroyal-Elec-0603WAF8252T5E_C23251.pdf",
-        "componentLibraryType": "expand",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C23251",
-            "attribute_value_name": "82.5kΩ"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C23251",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0603",
-      "pads": [
-        [
-          "2",
-          0.7533639999999732,
-          -0.0
-        ],
-        [
-          "1",
-          -0.7533639999999732,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
       }
     },
     "C2480": {
@@ -3350,120 +2238,6 @@
         "1": "1"
       }
     },
-    "C25803": {
-      "record": {
-        "componentModelEn": "0603WAF1003T5E",
-        "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010045_UNI-ROYAL-Uniroyal-Elec-0603WAF1003T5E_C25803.pdf",
-        "componentLibraryType": "base",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C25803",
-            "attribute_value_name": "100kΩ"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C25803",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0603",
-      "pads": [
-        [
-          "2",
-          0.7533639999999732,
-          -0.0
-        ],
-        [
-          "1",
-          -0.7533639999999732,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
-      }
-    },
-    "C25804": {
-      "record": {
-        "componentModelEn": "0603WAF1002T5E",
-        "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010045_UNI-ROYAL-Uniroyal-Elec-0603WAF1002T5E_C25804.pdf",
-        "componentLibraryType": "base",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C25804",
-            "attribute_value_name": "10kΩ"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C25804",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0603",
-      "pads": [
-        [
-          "2",
-          0.7533639999999732,
-          -0.0
-        ],
-        [
-          "1",
-          -0.7533639999999732,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
-      }
-    },
-    "C25819": {
-      "record": {
-        "componentModelEn": "0603WAF4702T5E",
-        "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010045_UNI-ROYAL-Uniroyal-Elec-0603WAF4702T5E_C25819.pdf",
-        "componentLibraryType": "base",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C25819",
-            "attribute_value_name": "47kΩ"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C25819",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0603",
-      "pads": [
-        [
-          "2",
-          0.7533639999999732,
-          -0.0
-        ],
-        [
-          "1",
-          -0.7533639999999732,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
-      }
-    },
     "C26108": {
       "record": {
         "componentModelEn": "0805W8F1005T5E",
@@ -3500,87 +2274,6 @@
       "pin_names": {
         "2": "2",
         "1": "1"
-      }
-    },
-    "C2651328": {
-      "record": {
-        "componentModelEn": "ADS1115IRUGR",
-        "componentBrandEn": "Texas Instruments",
-        "componentSpecificationEn": "X2-QFN-10(1.5x2)",
-        "dataManualUrl": "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2302221130_Texas-Instruments-ADS1115IRUGR_C2651328.pdf",
-        "componentLibraryType": "expand",
-        "attributes": [
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C2651328",
-            "attribute_value_name": "-40℃~+125℃"
-          }
-        ]
-      },
-      "footprint": "X2QFN-10_L2.0-W1.5-P0.50-BL",
-      "pads": [
-        [
-          "1",
-          -0.7500112000000063,
-          -0.635
-        ],
-        [
-          "2",
-          -0.24988519999999334,
-          -0.635
-        ],
-        [
-          "3",
-          0.24998679999996784,
-          -0.635
-        ],
-        [
-          "4",
-          0.7501127999999808,
-          -0.635
-        ],
-        [
-          "6",
-          0.7501127999999808,
-          0.635
-        ],
-        [
-          "7",
-          0.24998679999996784,
-          0.635
-        ],
-        [
-          "8",
-          -0.24988519999999334,
-          0.635
-        ],
-        [
-          "9",
-          -0.7500112000000063,
-          0.635
-        ],
-        [
-          "10",
-          -0.8599932000000045,
-          -0.0
-        ],
-        [
-          "5",
-          0.860094799999979,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "1": "ADDR",
-        "2": "ALERT/RDY",
-        "3": "GND",
-        "4": "AIN0",
-        "5": "AIN1",
-        "6": "AIN2",
-        "7": "AIN3",
-        "8": "VDD",
-        "9": "SDA",
-        "10": "SCL"
       }
     },
     "C276314": {
@@ -3621,112 +2314,36 @@
         "1": "1"
       }
     },
-    "C27675": {
+    "C28233": {
       "record": {
-        "componentModelEn": "CL10C221JB8NNNC",
+        "componentModelEn": "CL21B104KCFNNNE",
         "componentBrandEn": "Samsung Electro-Mechanics",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_Samsung-Electro-Mechanics-CL10C221JB8NNNC_C27675.pdf",
-        "componentLibraryType": "expand",
+        "componentSpecificationEn": "0805",
+        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_Samsung-Electro-Mechanics-CL21B104KCFNNNE_C28233.pdf",
+        "componentLibraryType": "base",
         "attributes": [
           {
             "attribute_name_en": "Voltage Rating",
-            "component_code": "C27675",
-            "attribute_value_name": "50V"
+            "component_code": "C28233",
+            "attribute_value_name": "100V"
           },
           {
             "attribute_name_en": "Capacitance",
-            "component_code": "C27675",
-            "attribute_value_name": "220pF"
+            "component_code": "C28233",
+            "attribute_value_name": "100nF"
           }
         ]
       },
-      "footprint": "C0603",
+      "footprint": "C0805",
       "pads": [
         [
           "2",
-          0.700023999999964,
+          0.9999979999999742,
           -0.0
         ],
         [
           "1",
-          -0.700023999999964,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "1": "1",
-        "2": "2"
-      }
-    },
-    "C27694": {
-      "record": {
-        "componentModelEn": "CL10C471JB8NNNC",
-        "componentBrandEn": "Samsung Electro-Mechanics",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_Samsung-Electro-Mechanics-CL10C471JB8NNNC_C27694.pdf",
-        "componentLibraryType": "expand",
-        "attributes": [
-          {
-            "attribute_name_en": "Voltage Rating",
-            "component_code": "C27694",
-            "attribute_value_name": "50V"
-          },
-          {
-            "attribute_name_en": "Capacitance",
-            "component_code": "C27694",
-            "attribute_value_name": "470pF"
-          }
-        ]
-      },
-      "footprint": "C0603",
-      "pads": [
-        [
-          "2",
-          0.700023999999964,
-          -0.0
-        ],
-        [
-          "1",
-          -0.700023999999964,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "1": "1",
-        "2": "2"
-      }
-    },
-    "C28262": {
-      "record": {
-        "componentModelEn": "CL10C680JB8NNNC",
-        "componentBrandEn": "Samsung Electro-Mechanics",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_Samsung-Electro-Mechanics-CL10C680JB8NNNC_C28262.pdf",
-        "componentLibraryType": "expand",
-        "attributes": [
-          {
-            "attribute_name_en": "Voltage Rating",
-            "component_code": "C28262",
-            "attribute_value_name": "50V"
-          },
-          {
-            "attribute_name_en": "Capacitance",
-            "component_code": "C28262",
-            "attribute_value_name": "68pF"
-          }
-        ]
-      },
-      "footprint": "C0603",
-      "pads": [
-        [
-          "2",
-          0.700023999999964,
-          -0.0
-        ],
-        [
-          "1",
-          -0.700023999999964,
+          -0.9999979999999742,
           -0.0
         ]
       ],
@@ -3771,63 +2388,6 @@
       "pin_names": {
         "1": "1",
         "2": "2"
-      }
-    },
-    "C2869734": {
-      "record": {
-        "componentModelEn": "LM66100DCKR",
-        "componentBrandEn": "Texas Instruments",
-        "componentSpecificationEn": "SC-70-6",
-        "dataManualUrl": "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2205311630_Texas-Instruments-LM66100DCKR_C2869734.pdf",
-        "componentLibraryType": "expand",
-        "attributes": [
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C2869734",
-            "attribute_value_name": "-40℃~+125℃"
-          }
-        ]
-      },
-      "footprint": "SC-70-6_L2.0-W1.3-P0.65-LS2.1-BL",
-      "pads": [
-        [
-          "1",
-          -0.6499860000000499,
-          -1.1000740000000333
-        ],
-        [
-          "2",
-          0.0,
-          -1.1000740000000333
-        ],
-        [
-          "3",
-          0.6499860000000499,
-          -1.1000740000000333
-        ],
-        [
-          "4",
-          0.6499860000000499,
-          1.1000740000000333
-        ],
-        [
-          "5",
-          0.0,
-          1.1000740000000333
-        ],
-        [
-          "6",
-          -0.6499860000000499,
-          1.1000740000000333
-        ]
-      ],
-      "pin_names": {
-        "1": "VIN",
-        "2": "GND",
-        "3": "CE#",
-        "4": "NC",
-        "5": "ST",
-        "6": "VOUT"
       }
     },
     "C3178344": {
@@ -3945,44 +2505,6 @@
         "15": "ADD0",
         "16": "ADD1",
         "17": "EP"
-      }
-    },
-    "C31850": {
-      "record": {
-        "componentModelEn": "0603WAF2202T5E",
-        "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010030_UNI-ROYAL-Uniroyal-Elec-0603WAF2202T5E_C31850.pdf",
-        "componentLibraryType": "base",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C31850",
-            "attribute_value_name": "22kΩ"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C31850",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0603",
-      "pads": [
-        [
-          "2",
-          0.7533639999999732,
-          -0.0
-        ],
-        [
-          "1",
-          -0.7533639999999732,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
       }
     },
     "C32677": {
@@ -4447,51 +2969,6 @@
         "7": "OUT2"
       }
     },
-    "C404328": {
-      "record": {
-        "componentModelEn": "MMC5603NJ",
-        "componentBrandEn": "MEMSIC",
-        "componentSpecificationEn": "WLP-4(0.8x0.8)",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_1912111437_MEMSIC-MMC5603NJ_C404328.pdf",
-        "componentLibraryType": "expand",
-        "attributes": [
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C404328",
-            "attribute_value_name": "-40℃~+85℃"
-          }
-        ]
-      },
-      "footprint": "FLIPCHIP-4_L0.8-W0.8-R2-C2-P0.40-TL",
-      "pads": [
-        [
-          "A1",
-          -0.19989799999999433,
-          0.19989799999999433
-        ],
-        [
-          "A2",
-          0.19989799999999433,
-          0.19989799999999433
-        ],
-        [
-          "B1",
-          -0.19989799999999433,
-          -0.19989799999999433
-        ],
-        [
-          "B2",
-          0.19989799999999433,
-          -0.19989799999999433
-        ]
-      ],
-      "pin_names": {
-        "A1": "VSA",
-        "A2": "SCL",
-        "B1": "VDD",
-        "B2": "SDA"
-      }
-    },
     "C404329": {
       "record": {
         "componentModelEn": "MMC5983MA",
@@ -4652,44 +3129,6 @@
         "2": "2",
         "3": "3",
         "4": "4"
-      }
-    },
-    "C4190": {
-      "record": {
-        "componentModelEn": "0603WAF2201T5E",
-        "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010230_UNI-ROYAL-Uniroyal-Elec-0603WAF2201T5E_C4190.pdf",
-        "componentLibraryType": "base",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C4190",
-            "attribute_value_name": "2.2kΩ"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C4190",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0603",
-      "pads": [
-        [
-          "2",
-          0.7533639999999732,
-          -0.0
-        ],
-        [
-          "1",
-          -0.7533639999999732,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
       }
     },
     "C42379197": {
@@ -5256,6 +3695,44 @@
         "4": "4"
       }
     },
+    "C46653": {
+      "record": {
+        "componentModelEn": "CL21B102KBCNNNC",
+        "componentBrandEn": "Samsung Electro-Mechanics",
+        "componentSpecificationEn": "0805",
+        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_Samsung-Electro-Mechanics-CL21B102KBCNNNC_C46653.pdf",
+        "componentLibraryType": "base",
+        "attributes": [
+          {
+            "attribute_name_en": "Voltage Rating",
+            "component_code": "C46653",
+            "attribute_value_name": "50V"
+          },
+          {
+            "attribute_name_en": "Capacitance",
+            "component_code": "C46653",
+            "attribute_value_name": "1nF"
+          }
+        ]
+      },
+      "footprint": "C0805",
+      "pads": [
+        [
+          "2",
+          0.9999979999999742,
+          -0.0
+        ],
+        [
+          "1",
+          -0.9999979999999742,
+          -0.0
+        ]
+      ],
+      "pin_names": {
+        "1": "1",
+        "2": "2"
+      }
+    },
     "C471473": {
       "record": {
         "componentModelEn": "B6B-ZR-SM4-TF(LF)(SN)",
@@ -5503,39 +3980,6 @@
         "2": "2"
       }
     },
-    "C49247666": {
-      "record": {
-        "componentModelEn": "HNTC0603-103F3950FB",
-        "componentBrandEn": "hongjiacheng",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": null,
-        "componentLibraryType": "expand",
-        "attributes": [
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C49247666",
-            "attribute_value_name": "-40℃~+125℃"
-          }
-        ]
-      },
-      "footprint": "R0603",
-      "pads": [
-        [
-          "2",
-          0.7533639999999732,
-          -0.0
-        ],
-        [
-          "1",
-          -0.7533639999999732,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "1": "1",
-        "2": "2"
-      }
-    },
     "C49318488": {
       "record": {
         "componentModelEn": "2920L110/60V",
@@ -5656,51 +4100,6 @@
         "3": "EN",
         "4": "NC",
         "5": "VOUT"
-      }
-    },
-    "C5181477": {
-      "record": {
-        "componentModelEn": "3225 8M 20PF 10PPM",
-        "componentBrandEn": "SST",
-        "componentSpecificationEn": "SMD3225-4P",
-        "dataManualUrl": "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2209271730_SST-3225-8M-20PF-10PPM_C5181477.pdf",
-        "componentLibraryType": "expand",
-        "attributes": [
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C5181477",
-            "attribute_value_name": "-40℃~+80℃"
-          }
-        ]
-      },
-      "footprint": "CRYSTAL-SMD_4P-L3.2-W2.5-BL",
-      "pads": [
-        [
-          "1",
-          -1.1000740000000333,
-          -0.8500110000000268
-        ],
-        [
-          "2",
-          1.1000740000000333,
-          -0.8500110000000268
-        ],
-        [
-          "3",
-          1.1000740000000333,
-          0.8500110000000268
-        ],
-        [
-          "4",
-          -1.1000740000000333,
-          0.8500110000000268
-        ]
-      ],
-      "pin_names": {
-        "1": "1",
-        "3": "3",
-        "4": "GND",
-        "2": "GND"
       }
     },
     "C520032": {
@@ -5945,44 +4344,6 @@
       "pin_names": {
         "1": "A",
         "2": "C"
-      }
-    },
-    "C7250": {
-      "record": {
-        "componentModelEn": "0603WAF1005T5E",
-        "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
-        "componentSpecificationEn": "0603",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010216_UNI-ROYAL-Uniroyal-Elec-0603WAF1005T5E_C7250.pdf",
-        "componentLibraryType": "base",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C7250",
-            "attribute_value_name": "10MΩ"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C7250",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0603",
-      "pads": [
-        [
-          "2",
-          0.7533639999999732,
-          -0.0
-        ],
-        [
-          "1",
-          -0.7533639999999732,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
       }
     },
     "C7276687": {

@@ -17,6 +17,8 @@ OUTDOOR_MIN_C = -40
 # Datasheet operating ranges for parts whose JLCPCB record has no temperature attribute.
 DATASHEET_MIN_C = {
     "SS16": -55,              # MDD SS12..SS16 datasheet: Tj / Tstg -55..+150 C
+    "SS36": -55,              # MDD SS32..SS310 datasheet: Tj / Tstg -55..+125 C
+    "0805B333K500NT": -55,    # FH (Fenghua) 0805 X7R 33nF 50V MLCC: -55..+125 C
     "SS14": -55,              # MDD SS12..SS16 datasheet: Tj / Tstg -55..+150 C (main D5)
     "CC0805JRNPO9BN221": -55,   # YAGEO CC0805 NP0 (C0G) MLCC: -55..+125 C
     "CC0805JRNPO9BN330": -55,   # YAGEO CC0805 NP0 (C0G) MLCC: -55..+125 C

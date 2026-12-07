@@ -61,8 +61,8 @@ def tps54360(name, vin, vout, gnd, u, l, d, c, r, volts=5.0):
                ref=l)
     ind[1] += sw
     ind[2] += vout
-    diode = part("Device", "D_Schottky", "B360A", D_SMA,
-                 src(mpn="B360A-13-F", mfr="Diodes Inc", lcsc="C94193",
+    diode = part("Device", "D_Schottky", "SS36", D_SMA,
+                 src(mpn="SS36", mfr="MDD", lcsc="C16015",
                      source="TPS54360 catch diode (60 V, 3 A Schottky, SW -> GND)"),
                  ref=d)
     diode["K"] += sw

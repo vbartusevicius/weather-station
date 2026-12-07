@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-12-04T17:11:26",
+    "date": "2026-12-07T18:54:29",
     "ignored_checks": [
         {
             "description": "Footprint has no courtyard defined",
@@ -3660,18 +3660,18 @@
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
-                        "x": 5.8,
+                        "x": 6.4,
                         "y": 41.34
                     },
-                    "uuid": "0f62605d-b8b7-4dfc-9d36-929a59e9b098"
+                    "uuid": "d54e2274-e6ef-4a93-a66c-c549c9a822c4"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
-                        "x": 6.4,
+                        "x": 5.8,
                         "y": 41.34
                     },
-                    "uuid": "4140502e-998c-4f17-9b81-6b9e070d9566"
+                    "uuid": "eaf3ebbf-1b54-4baa-9bc6-a6ebece4ce84"
                 }
             ],
             "severity": "warning",
@@ -3683,41 +3683,18 @@
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
-                        "x": 6.4,
-                        "y": 43.04
-                    },
-                    "uuid": "b1271f1e-8552-426d-a259-be4d0b9d1720"
-                },
-                {
-                    "description": "NPTH pad of MOUSE_BITES",
-                    "pos": {
                         "x": 5.8,
                         "y": 43.04
                     },
-                    "uuid": "f5790c53-2892-4eca-84f1-04962054975b"
-                }
-            ],
-            "severity": "warning",
-            "type": "hole_to_hole"
-        },
-        {
-            "description": "Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.1000 mm)",
-            "items": [
-                {
-                    "description": "NPTH pad of MOUSE_BITES",
-                    "pos": {
-                        "x": 6.4,
-                        "y": 41.34
-                    },
-                    "uuid": "4140502e-998c-4f17-9b81-6b9e070d9566"
+                    "uuid": "b4ba13b2-2ce5-4d94-9054-b4fa3ce71a0b"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
-                        "x": 7.0,
-                        "y": 41.34
+                        "x": 6.4,
+                        "y": 43.04
                     },
-                    "uuid": "6fbb498d-1f53-4163-929a-105326daf185"
+                    "uuid": "ce21f1fb-a8d7-4eac-9381-dddacad00456"
                 }
             ],
             "severity": "warning",
@@ -3730,17 +3707,40 @@
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
                         "x": 7.0,
-                        "y": 43.04
+                        "y": 41.34
                     },
-                    "uuid": "43db01cf-a69f-45f4-8ad1-5af8d27dfd31"
+                    "uuid": "3d1f1d7a-1783-49ee-9228-6d422908bdb4"
                 },
+                {
+                    "description": "NPTH pad of MOUSE_BITES",
+                    "pos": {
+                        "x": 6.4,
+                        "y": 41.34
+                    },
+                    "uuid": "d54e2274-e6ef-4a93-a66c-c549c9a822c4"
+                }
+            ],
+            "severity": "warning",
+            "type": "hole_to_hole"
+        },
+        {
+            "description": "Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.1000 mm)",
+            "items": [
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
                         "x": 6.4,
                         "y": 43.04
                     },
-                    "uuid": "b1271f1e-8552-426d-a259-be4d0b9d1720"
+                    "uuid": "ce21f1fb-a8d7-4eac-9381-dddacad00456"
+                },
+                {
+                    "description": "NPTH pad of MOUSE_BITES",
+                    "pos": {
+                        "x": 7.0,
+                        "y": 43.04
+                    },
+                    "uuid": "e4d7088a-0988-41df-b069-bcbdcd36c279"
                 }
             ],
             "severity": "warning",
@@ -3755,7 +3755,7 @@
                         "x": 6.98,
                         "y": 15.34
                     },
-                    "uuid": "26574723-8e1e-4286-b538-ef55f0935a65"
+                    "uuid": "42a2eb1a-a7b9-45e3-a5d3-3411d86b07d5"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
@@ -3763,7 +3763,7 @@
                         "x": 7.58,
                         "y": 15.34
                     },
-                    "uuid": "3480f3b7-8c69-4f03-a32f-dd549d01c865"
+                    "uuid": "f6ad6be9-ea10-4d9a-94e5-3169044a253f"
                 }
             ],
             "severity": "warning",
@@ -3772,21 +3772,21 @@
         {
             "description": "Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.1000 mm)",
             "items": [
+                {
+                    "description": "NPTH pad of MOUSE_BITES",
+                    "pos": {
+                        "x": 7.58,
+                        "y": 17.04
+                    },
+                    "uuid": "7ffe1a09-4f0e-4675-a1da-9574d5296949"
+                },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
                         "x": 6.98,
                         "y": 17.04
                     },
-                    "uuid": "38a36b52-da0d-4383-a980-34fbf1d34fff"
-                },
-                {
-                    "description": "NPTH pad of MOUSE_BITES",
-                    "pos": {
-                        "x": 7.58,
-                        "y": 17.04
-                    },
-                    "uuid": "6a8ff537-ea6e-4c36-8440-18a0561d26d4"
+                    "uuid": "bbd8d886-3e9f-49a8-a23a-744f023100a2"
                 }
             ],
             "severity": "warning",
@@ -3801,7 +3801,7 @@
                         "x": 7.0,
                         "y": 41.34
                     },
-                    "uuid": "6fbb498d-1f53-4163-929a-105326daf185"
+                    "uuid": "3d1f1d7a-1783-49ee-9228-6d422908bdb4"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
@@ -3809,7 +3809,7 @@
                         "x": 7.6,
                         "y": 41.34
                     },
-                    "uuid": "ceb8fcae-5429-4fab-bea2-e85686d6b3ba"
+                    "uuid": "ca2b44ce-c74e-46d5-a372-ca32e8a88235"
                 }
             ],
             "severity": "warning",
@@ -3824,7 +3824,7 @@
                         "x": 7.0,
                         "y": 43.04
                     },
-                    "uuid": "43db01cf-a69f-45f4-8ad1-5af8d27dfd31"
+                    "uuid": "e4d7088a-0988-41df-b069-bcbdcd36c279"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
@@ -3832,7 +3832,7 @@
                         "x": 7.6,
                         "y": 43.04
                     },
-                    "uuid": "d50c3149-7cc1-4be2-9b8b-152fa9406ce3"
+                    "uuid": "f6b561b2-5f67-4389-84c8-1e19ad991bc1"
                 }
             ],
             "severity": "warning",
@@ -3847,7 +3847,7 @@
                         "x": 7.58,
                         "y": 15.34
                     },
-                    "uuid": "3480f3b7-8c69-4f03-a32f-dd549d01c865"
+                    "uuid": "f6ad6be9-ea10-4d9a-94e5-3169044a253f"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
@@ -3855,7 +3855,7 @@
                         "x": 8.18,
                         "y": 15.34
                     },
-                    "uuid": "acbeecdd-4984-4f3e-8929-62376b88c8f5"
+                    "uuid": "fd4ee494-804f-4c3a-83bd-f381784a7061"
                 }
             ],
             "severity": "warning",
@@ -3870,7 +3870,7 @@
                         "x": 7.58,
                         "y": 17.04
                     },
-                    "uuid": "6a8ff537-ea6e-4c36-8440-18a0561d26d4"
+                    "uuid": "7ffe1a09-4f0e-4675-a1da-9574d5296949"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
@@ -3878,30 +3878,7 @@
                         "x": 8.18,
                         "y": 17.04
                     },
-                    "uuid": "9be8b817-a18a-4931-8a4e-6971f11156f6"
-                }
-            ],
-            "severity": "warning",
-            "type": "hole_to_hole"
-        },
-        {
-            "description": "Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.1000 mm)",
-            "items": [
-                {
-                    "description": "NPTH pad of MOUSE_BITES",
-                    "pos": {
-                        "x": 8.18,
-                        "y": 15.34
-                    },
-                    "uuid": "acbeecdd-4984-4f3e-8929-62376b88c8f5"
-                },
-                {
-                    "description": "NPTH pad of MOUSE_BITES",
-                    "pos": {
-                        "x": 8.78,
-                        "y": 15.34
-                    },
-                    "uuid": "af86c52f-8193-4b61-9e81-99efd8944125"
+                    "uuid": "96460663-7d07-4921-b0f1-75329dfced36"
                 }
             ],
             "severity": "warning",
@@ -3914,17 +3891,17 @@
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
                         "x": 8.78,
-                        "y": 17.04
+                        "y": 15.34
                     },
-                    "uuid": "463e2744-4675-4566-be9a-9746cda50cf7"
+                    "uuid": "94362b0e-52a5-4f0c-96d0-37aecd8e186a"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
                         "x": 8.18,
-                        "y": 17.04
+                        "y": 15.34
                     },
-                    "uuid": "9be8b817-a18a-4931-8a4e-6971f11156f6"
+                    "uuid": "fd4ee494-804f-4c3a-83bd-f381784a7061"
                 }
             ],
             "severity": "warning",
@@ -3936,18 +3913,41 @@
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
-                        "x": 24.15,
-                        "y": 19.24
+                        "x": 8.18,
+                        "y": 17.04
                     },
-                    "uuid": "058b4956-549c-4860-9932-c91314337274"
+                    "uuid": "96460663-7d07-4921-b0f1-75329dfced36"
                 },
+                {
+                    "description": "NPTH pad of MOUSE_BITES",
+                    "pos": {
+                        "x": 8.78,
+                        "y": 17.04
+                    },
+                    "uuid": "cadc5a42-2c5e-4649-bf77-9b17335f4687"
+                }
+            ],
+            "severity": "warning",
+            "type": "hole_to_hole"
+        },
+        {
+            "description": "Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.1000 mm)",
+            "items": [
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
                         "x": 24.15,
                         "y": 18.64
                     },
-                    "uuid": "bd47efe7-2b97-446b-9dbe-ee8313c56f95"
+                    "uuid": "1203fa68-ac4a-49c9-bd32-48b57c98e4c3"
+                },
+                {
+                    "description": "NPTH pad of MOUSE_BITES",
+                    "pos": {
+                        "x": 24.15,
+                        "y": 19.24
+                    },
+                    "uuid": "9605623c-8fdb-408b-aa37-e7cde6780bac"
                 }
             ],
             "severity": "warning",
@@ -3962,7 +3962,7 @@
                         "x": 24.15,
                         "y": 19.24
                     },
-                    "uuid": "058b4956-549c-4860-9932-c91314337274"
+                    "uuid": "9605623c-8fdb-408b-aa37-e7cde6780bac"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
@@ -3970,7 +3970,7 @@
                         "x": 24.15,
                         "y": 19.84
                     },
-                    "uuid": "72299e37-b2ca-4275-ae48-d97882508771"
+                    "uuid": "c0f0ac02-b708-4bdc-bc52-34b259700fd1"
                 }
             ],
             "severity": "warning",
@@ -3985,7 +3985,7 @@
                         "x": 24.15,
                         "y": 20.439999
                     },
-                    "uuid": "6ca23a22-aa8f-4328-980c-18f2578e761e"
+                    "uuid": "42d0a331-93ab-4147-a20d-9ebf1b786cd8"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
@@ -3993,7 +3993,7 @@
                         "x": 24.15,
                         "y": 19.84
                     },
-                    "uuid": "72299e37-b2ca-4275-ae48-d97882508771"
+                    "uuid": "c0f0ac02-b708-4bdc-bc52-34b259700fd1"
                 }
             ],
             "severity": "warning",
@@ -4008,7 +4008,7 @@
                         "x": 25.85,
                         "y": 19.24
                     },
-                    "uuid": "2fa137eb-b1c9-429b-9035-61ecc5064f9f"
+                    "uuid": "924cb92b-36a5-4af1-b3d0-ad5ff0981ee2"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
@@ -4016,7 +4016,7 @@
                         "x": 25.85,
                         "y": 18.64
                     },
-                    "uuid": "a8e81cf7-f214-430e-921b-7360606dcd55"
+                    "uuid": "cec02a1b-969b-43df-a13f-20084414716a"
                 }
             ],
             "severity": "warning",
@@ -4031,7 +4031,7 @@
                         "x": 25.85,
                         "y": 19.24
                     },
-                    "uuid": "2fa137eb-b1c9-429b-9035-61ecc5064f9f"
+                    "uuid": "924cb92b-36a5-4af1-b3d0-ad5ff0981ee2"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
@@ -4039,7 +4039,7 @@
                         "x": 25.85,
                         "y": 19.84
                     },
-                    "uuid": "db2189de-ed61-456a-bd16-c8a018eec47e"
+                    "uuid": "ff3611ab-d7e3-4592-a6b5-5d379421a4a1"
                 }
             ],
             "severity": "warning",
@@ -4054,7 +4054,7 @@
                         "x": 25.85,
                         "y": 20.439999
                     },
-                    "uuid": "05262b69-400d-43dc-a49e-c96a3cc7b838"
+                    "uuid": "5cd049e6-7ace-4c81-a86f-85a40ccd1577"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
@@ -4062,7 +4062,30 @@
                         "x": 25.85,
                         "y": 19.84
                     },
-                    "uuid": "db2189de-ed61-456a-bd16-c8a018eec47e"
+                    "uuid": "ff3611ab-d7e3-4592-a6b5-5d379421a4a1"
+                }
+            ],
+            "severity": "warning",
+            "type": "hole_to_hole"
+        },
+        {
+            "description": "Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.1000 mm)",
+            "items": [
+                {
+                    "description": "NPTH pad of MOUSE_BITES",
+                    "pos": {
+                        "x": 40.3,
+                        "y": 60.15
+                    },
+                    "uuid": "639834a7-5a65-42f1-8a9c-b80ee15a15e8"
+                },
+                {
+                    "description": "NPTH pad of MOUSE_BITES",
+                    "pos": {
+                        "x": 39.7,
+                        "y": 60.15
+                    },
+                    "uuid": "f34cb0c7-f7af-459a-8537-beeb8584db1c"
                 }
             ],
             "severity": "warning",
@@ -4075,40 +4098,17 @@
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
                         "x": 39.7,
-                        "y": 60.15
+                        "y": 61.85
                     },
-                    "uuid": "de8a918e-57ee-4dae-b7ad-9d064dcca922"
+                    "uuid": "31fe51ec-20e1-4a9b-a514-b3e5e50d897f"
                 },
-                {
-                    "description": "NPTH pad of MOUSE_BITES",
-                    "pos": {
-                        "x": 40.3,
-                        "y": 60.15
-                    },
-                    "uuid": "ff732507-4723-4a12-83a4-d31f82c44643"
-                }
-            ],
-            "severity": "warning",
-            "type": "hole_to_hole"
-        },
-        {
-            "description": "Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.1000 mm)",
-            "items": [
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
                         "x": 40.3,
                         "y": 61.85
                     },
-                    "uuid": "0ba53164-fe4b-4192-9b60-6902fb9efee3"
-                },
-                {
-                    "description": "NPTH pad of MOUSE_BITES",
-                    "pos": {
-                        "x": 39.7,
-                        "y": 61.85
-                    },
-                    "uuid": "edd7b8f7-9668-4ee3-9b89-3781539a5ad7"
+                    "uuid": "89312715-ac4e-4bdc-bd3d-c7a5eb332297"
                 }
             ],
             "severity": "warning",
@@ -4123,7 +4123,7 @@
                         "x": 40.3,
                         "y": 60.15
                     },
-                    "uuid": "ff732507-4723-4a12-83a4-d31f82c44643"
+                    "uuid": "639834a7-5a65-42f1-8a9c-b80ee15a15e8"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
@@ -4131,7 +4131,7 @@
                         "x": 40.9,
                         "y": 60.15
                     },
-                    "uuid": "ffd26213-db7c-45df-817a-bf03568bee21"
+                    "uuid": "85822ca7-a547-4cff-a0ed-4d58aab05d57"
                 }
             ],
             "severity": "warning",
@@ -4140,21 +4140,21 @@
         {
             "description": "Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.1000 mm)",
             "items": [
-                {
-                    "description": "NPTH pad of MOUSE_BITES",
-                    "pos": {
-                        "x": 40.3,
-                        "y": 61.85
-                    },
-                    "uuid": "0ba53164-fe4b-4192-9b60-6902fb9efee3"
-                },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
                         "x": 40.9,
                         "y": 61.85
                     },
-                    "uuid": "18f989e8-9b0b-44ce-b5ed-ad64e838e24a"
+                    "uuid": "1d0886c4-1030-4d68-9927-6a5e46b92a97"
+                },
+                {
+                    "description": "NPTH pad of MOUSE_BITES",
+                    "pos": {
+                        "x": 40.3,
+                        "y": 61.85
+                    },
+                    "uuid": "89312715-ac4e-4bdc-bd3d-c7a5eb332297"
                 }
             ],
             "severity": "warning",
@@ -4163,21 +4163,21 @@
         {
             "description": "Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.1000 mm)",
             "items": [
+                {
+                    "description": "NPTH pad of MOUSE_BITES",
+                    "pos": {
+                        "x": 40.9,
+                        "y": 60.15
+                    },
+                    "uuid": "85822ca7-a547-4cff-a0ed-4d58aab05d57"
+                },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
                         "x": 41.5,
                         "y": 60.15
                     },
-                    "uuid": "b43d829d-3a96-4a4d-ab40-4d023c735e05"
-                },
-                {
-                    "description": "NPTH pad of MOUSE_BITES",
-                    "pos": {
-                        "x": 40.9,
-                        "y": 60.15
-                    },
-                    "uuid": "ffd26213-db7c-45df-817a-bf03568bee21"
+                    "uuid": "ba5ef46a-b246-475f-8cda-b08ca0213df4"
                 }
             ],
             "severity": "warning",
@@ -4192,7 +4192,7 @@
                         "x": 40.9,
                         "y": 61.85
                     },
-                    "uuid": "18f989e8-9b0b-44ce-b5ed-ad64e838e24a"
+                    "uuid": "1d0886c4-1030-4d68-9927-6a5e46b92a97"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
@@ -4200,7 +4200,7 @@
                         "x": 41.5,
                         "y": 61.85
                     },
-                    "uuid": "b7f3c974-437e-4095-9d38-ba93c08d846e"
+                    "uuid": "daf1ffa7-90d2-4be1-8261-7c3eb8acc261"
                 }
             ],
             "severity": "warning",
@@ -4215,7 +4215,7 @@
                         "x": 70.699999,
                         "y": 60.15
                     },
-                    "uuid": "0528f98b-2423-49c9-b9e9-cef588a3518f"
+                    "uuid": "52ebebcf-8e34-4bd4-bdc5-42cac70ec6b9"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
@@ -4223,7 +4223,7 @@
                         "x": 71.3,
                         "y": 60.15
                     },
-                    "uuid": "dc30cb9b-caab-4603-8050-4ef52a1f5a6c"
+                    "uuid": "8d14c989-83be-47d1-bb57-14bef7662e5c"
                 }
             ],
             "severity": "warning",
@@ -4238,7 +4238,7 @@
                         "x": 71.3,
                         "y": 61.85
                     },
-                    "uuid": "38764b63-858d-46b6-9a07-5dda0b6c9ff2"
+                    "uuid": "ab92aefe-779e-4fcf-a51b-ea666c224689"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
@@ -4246,7 +4246,7 @@
                         "x": 70.699999,
                         "y": 61.85
                     },
-                    "uuid": "3e0981b0-4089-4360-b84f-f76f3b00e7ab"
+                    "uuid": "eae97720-0471-4c1d-9e9c-7849ffb4a603"
                 }
             ],
             "severity": "warning",
@@ -4258,18 +4258,18 @@
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
-                        "x": 71.3,
+                        "x": 71.899999,
                         "y": 60.15
                     },
-                    "uuid": "dc30cb9b-caab-4603-8050-4ef52a1f5a6c"
+                    "uuid": "8bc86728-5a20-4391-bd78-2f6904a585d1"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
-                        "x": 71.899999,
+                        "x": 71.3,
                         "y": 60.15
                     },
-                    "uuid": "f327538f-7412-42ce-8dfb-52067215625b"
+                    "uuid": "8d14c989-83be-47d1-bb57-14bef7662e5c"
                 }
             ],
             "severity": "warning",
@@ -4284,7 +4284,7 @@
                         "x": 71.899999,
                         "y": 61.85
                     },
-                    "uuid": "0e0846b9-0ea5-44f3-997c-eac87cfbc15b"
+                    "uuid": "79587f18-b82a-4fb8-b516-4ba0c50b7a00"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
@@ -4292,7 +4292,7 @@
                         "x": 71.3,
                         "y": 61.85
                     },
-                    "uuid": "38764b63-858d-46b6-9a07-5dda0b6c9ff2"
+                    "uuid": "ab92aefe-779e-4fcf-a51b-ea666c224689"
                 }
             ],
             "severity": "warning",
@@ -4307,7 +4307,7 @@
                         "x": 72.5,
                         "y": 60.15
                     },
-                    "uuid": "cda277ee-c729-426f-8280-18293ada79f6"
+                    "uuid": "1b53d223-695a-4038-b683-9eab10e47774"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
@@ -4315,7 +4315,7 @@
                         "x": 71.899999,
                         "y": 60.15
                     },
-                    "uuid": "f327538f-7412-42ce-8dfb-52067215625b"
+                    "uuid": "8bc86728-5a20-4391-bd78-2f6904a585d1"
                 }
             ],
             "severity": "warning",
@@ -4330,7 +4330,7 @@
                         "x": 71.899999,
                         "y": 61.85
                     },
-                    "uuid": "0e0846b9-0ea5-44f3-997c-eac87cfbc15b"
+                    "uuid": "79587f18-b82a-4fb8-b516-4ba0c50b7a00"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
@@ -4338,7 +4338,7 @@
                         "x": 72.5,
                         "y": 61.85
                     },
-                    "uuid": "2b71e6e0-c522-4e20-b53d-f87d9eaa2c6e"
+                    "uuid": "a45cc4ba-52b3-4967-9e2c-28941e1edfde"
                 }
             ],
             "severity": "warning",
@@ -4353,7 +4353,7 @@
                         "x": 82.15,
                         "y": 67.949999
                     },
-                    "uuid": "2fb3030f-116e-4c97-8119-838276f09fd6"
+                    "uuid": "c11c26bb-c1ce-4cc3-9367-95ed27b26a12"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
@@ -4361,7 +4361,7 @@
                         "x": 82.15,
                         "y": 68.55
                     },
-                    "uuid": "3281547d-b62e-4dcf-ba43-ad289968f477"
+                    "uuid": "f15e988a-4602-44b0-9a1f-468783c3800b"
                 }
             ],
             "severity": "warning",
@@ -4376,7 +4376,7 @@
                         "x": 82.15,
                         "y": 68.55
                     },
-                    "uuid": "3281547d-b62e-4dcf-ba43-ad289968f477"
+                    "uuid": "f15e988a-4602-44b0-9a1f-468783c3800b"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
@@ -4384,7 +4384,7 @@
                         "x": 82.15,
                         "y": 69.149999
                     },
-                    "uuid": "e12bc20e-629b-48e1-bf6e-0445e7b06f76"
+                    "uuid": "ff443889-3085-43b3-ba38-00a87d934863"
                 }
             ],
             "severity": "warning",
@@ -4399,7 +4399,7 @@
                         "x": 82.15,
                         "y": 69.75
                     },
-                    "uuid": "0dfc57a5-0ece-4522-b514-4896614f50e7"
+                    "uuid": "dcf2e883-ab49-4e91-95ae-99a83dd63e3d"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
@@ -4407,7 +4407,7 @@
                         "x": 82.15,
                         "y": 69.149999
                     },
-                    "uuid": "e12bc20e-629b-48e1-bf6e-0445e7b06f76"
+                    "uuid": "ff443889-3085-43b3-ba38-00a87d934863"
                 }
             ],
             "severity": "warning",
@@ -4416,21 +4416,21 @@
         {
             "description": "Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.1000 mm)",
             "items": [
+                {
+                    "description": "NPTH pad of MOUSE_BITES",
+                    "pos": {
+                        "x": 86.15,
+                        "y": 45.3
+                    },
+                    "uuid": "41537dcf-bfe4-47c7-8d03-42e516f4575f"
+                },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
                         "x": 86.15,
                         "y": 44.7
                     },
-                    "uuid": "41a8e536-3886-4883-b900-bf19edb659cf"
-                },
-                {
-                    "description": "NPTH pad of MOUSE_BITES",
-                    "pos": {
-                        "x": 86.15,
-                        "y": 45.3
-                    },
-                    "uuid": "710afd5e-710b-4a2e-aef5-cb520b209eba"
+                    "uuid": "fb4a8ec6-42de-46c7-ba68-5baf8b2f86d9"
                 }
             ],
             "severity": "warning",
@@ -4439,21 +4439,21 @@
         {
             "description": "Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.1000 mm)",
             "items": [
-                {
-                    "description": "NPTH pad of MOUSE_BITES",
-                    "pos": {
-                        "x": 86.15,
-                        "y": 45.3
-                    },
-                    "uuid": "710afd5e-710b-4a2e-aef5-cb520b209eba"
-                },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
                         "x": 86.15,
                         "y": 45.9
                     },
-                    "uuid": "d5521dec-e580-4eff-b0cf-f65c73dfcc97"
+                    "uuid": "3689548d-23b8-4db5-9450-e3cb11636936"
+                },
+                {
+                    "description": "NPTH pad of MOUSE_BITES",
+                    "pos": {
+                        "x": 86.15,
+                        "y": 45.3
+                    },
+                    "uuid": "41537dcf-bfe4-47c7-8d03-42e516f4575f"
                 }
             ],
             "severity": "warning",
@@ -4462,21 +4462,21 @@
         {
             "description": "Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.1000 mm)",
             "items": [
+                {
+                    "description": "NPTH pad of MOUSE_BITES",
+                    "pos": {
+                        "x": 86.15,
+                        "y": 45.9
+                    },
+                    "uuid": "3689548d-23b8-4db5-9450-e3cb11636936"
+                },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
                         "x": 86.15,
                         "y": 46.5
                     },
-                    "uuid": "78cefc98-5537-4dd2-a9a8-2024090b552e"
-                },
-                {
-                    "description": "NPTH pad of MOUSE_BITES",
-                    "pos": {
-                        "x": 86.15,
-                        "y": 45.9
-                    },
-                    "uuid": "d5521dec-e580-4eff-b0cf-f65c73dfcc97"
+                    "uuid": "385d3059-6c64-47ec-b197-454196cd20ab"
                 }
             ],
             "severity": "warning",
@@ -4485,21 +4485,21 @@
         {
             "description": "Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.1000 mm)",
             "items": [
+                {
+                    "description": "NPTH pad of MOUSE_BITES",
+                    "pos": {
+                        "x": 87.85,
+                        "y": 45.3
+                    },
+                    "uuid": "0381b75a-d989-428a-a7a0-75f20cf80a38"
+                },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
                         "x": 87.85,
                         "y": 44.7
                     },
-                    "uuid": "9e382c6c-039f-4a09-abbc-4b52f23b9a08"
-                },
-                {
-                    "description": "NPTH pad of MOUSE_BITES",
-                    "pos": {
-                        "x": 87.85,
-                        "y": 45.3
-                    },
-                    "uuid": "aeda9dfd-2c97-41cd-aece-d4b56ae0ef3a"
+                    "uuid": "85625915-b5c0-42af-9b87-408e14f170b3"
                 }
             ],
             "severity": "warning",
@@ -4512,17 +4512,17 @@
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
                         "x": 87.85,
-                        "y": 45.9
+                        "y": 45.3
                     },
-                    "uuid": "615e0265-2405-451e-b119-a2f0db1015ad"
+                    "uuid": "0381b75a-d989-428a-a7a0-75f20cf80a38"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
                         "x": 87.85,
-                        "y": 45.3
+                        "y": 45.9
                     },
-                    "uuid": "aeda9dfd-2c97-41cd-aece-d4b56ae0ef3a"
+                    "uuid": "c548857c-6a4d-4d10-a6c6-4f053fa5cf0c"
                 }
             ],
             "severity": "warning",
@@ -4531,21 +4531,21 @@
         {
             "description": "Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.1000 mm)",
             "items": [
-                {
-                    "description": "NPTH pad of MOUSE_BITES",
-                    "pos": {
-                        "x": 87.85,
-                        "y": 45.9
-                    },
-                    "uuid": "615e0265-2405-451e-b119-a2f0db1015ad"
-                },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
                         "x": 87.85,
                         "y": 46.5
                     },
-                    "uuid": "bd99ba35-970e-404d-98c4-9b300fce0073"
+                    "uuid": "80dda9d9-b5b9-4fba-b690-e84ddd6ee698"
+                },
+                {
+                    "description": "NPTH pad of MOUSE_BITES",
+                    "pos": {
+                        "x": 87.85,
+                        "y": 45.9
+                    },
+                    "uuid": "c548857c-6a4d-4d10-a6c6-4f053fa5cf0c"
                 }
             ],
             "severity": "warning",
@@ -4560,7 +4560,7 @@
                         "x": 87.85,
                         "y": 67.949999
                     },
-                    "uuid": "b9980f2d-cd54-452f-85ff-ce9121fd8e1a"
+                    "uuid": "9920f871-a20e-4cb8-972b-249fd6248e9d"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
@@ -4568,7 +4568,7 @@
                         "x": 87.85,
                         "y": 68.55
                     },
-                    "uuid": "fb925d4a-d3ae-44a8-84a5-dc42c928b8ec"
+                    "uuid": "acf326b4-60fa-4a88-98f7-65f33fab1d7a"
                 }
             ],
             "severity": "warning",
@@ -4581,17 +4581,17 @@
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
                         "x": 87.85,
-                        "y": 69.149999
+                        "y": 68.55
                     },
-                    "uuid": "7b843437-a63e-4412-b420-ae7325f2ffdc"
+                    "uuid": "acf326b4-60fa-4a88-98f7-65f33fab1d7a"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
                         "x": 87.85,
-                        "y": 68.55
+                        "y": 69.149999
                     },
-                    "uuid": "fb925d4a-d3ae-44a8-84a5-dc42c928b8ec"
+                    "uuid": "bb93dbd1-bab6-4c2f-acd3-0cdf6258d631"
                 }
             ],
             "severity": "warning",
@@ -4606,7 +4606,7 @@
                         "x": 87.85,
                         "y": 69.75
                     },
-                    "uuid": "75cc5f51-f72b-4cc1-acab-b7090f4dfae5"
+                    "uuid": "524d98fc-4fa3-498c-8537-5a02ce4a96d5"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
@@ -4614,7 +4614,7 @@
                         "x": 87.85,
                         "y": 69.149999
                     },
-                    "uuid": "7b843437-a63e-4412-b420-ae7325f2ffdc"
+                    "uuid": "bb93dbd1-bab6-4c2f-acd3-0cdf6258d631"
                 }
             ],
             "severity": "warning",
@@ -4626,18 +4626,18 @@
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
-                        "x": 94.55,
+                        "x": 93.949999,
                         "y": 21.65
                     },
-                    "uuid": "858e64cb-84f0-4a11-b5e6-85851cf15cb2"
+                    "uuid": "3bfdb7aa-bfa7-4a21-89dc-ac2420b11846"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
-                        "x": 93.949999,
+                        "x": 94.55,
                         "y": 21.65
                     },
-                    "uuid": "b6aae291-471c-438f-a06e-62217ecaf5d6"
+                    "uuid": "f405bd44-2747-47d3-9ed9-eb4d3ef3954e"
                 }
             ],
             "severity": "warning",
@@ -4649,18 +4649,18 @@
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
-                        "x": 94.55,
+                        "x": 93.949999,
                         "y": 23.35
                     },
-                    "uuid": "0bdc6b6a-e896-4c74-885e-bd98f508f379"
+                    "uuid": "77e8ef3d-fa56-40eb-8288-06e7c1247096"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
-                        "x": 93.949999,
+                        "x": 94.55,
                         "y": 23.35
                     },
-                    "uuid": "b4002beb-7b41-49da-8958-dc0fb291b0f3"
+                    "uuid": "adc05690-456f-4ddb-9184-0101ffd33b6e"
                 }
             ],
             "severity": "warning",
@@ -4675,7 +4675,7 @@
                         "x": 95.149999,
                         "y": 21.65
                     },
-                    "uuid": "810ed4df-f5f4-48a1-b111-7404d512cc9a"
+                    "uuid": "ef1e6a14-0d0d-4774-b846-3e32f9fe89ca"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
@@ -4683,7 +4683,7 @@
                         "x": 94.55,
                         "y": 21.65
                     },
-                    "uuid": "858e64cb-84f0-4a11-b5e6-85851cf15cb2"
+                    "uuid": "f405bd44-2747-47d3-9ed9-eb4d3ef3954e"
                 }
             ],
             "severity": "warning",
@@ -4695,18 +4695,18 @@
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
-                        "x": 94.55,
+                        "x": 95.149999,
                         "y": 23.35
                     },
-                    "uuid": "0bdc6b6a-e896-4c74-885e-bd98f508f379"
+                    "uuid": "701ff91a-a6a0-470f-860f-314d9d864402"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
-                        "x": 95.149999,
+                        "x": 94.55,
                         "y": 23.35
                     },
-                    "uuid": "9b841731-3e36-411f-91b5-5cdcddb7e8aa"
+                    "uuid": "adc05690-456f-4ddb-9184-0101ffd33b6e"
                 }
             ],
             "severity": "warning",
@@ -4721,7 +4721,7 @@
                         "x": 95.75,
                         "y": 21.65
                     },
-                    "uuid": "66ef27b0-13c5-4699-9990-d7a24a64b1cb"
+                    "uuid": "b0ba57c2-e169-4d54-926d-081a7d89d327"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
@@ -4729,7 +4729,7 @@
                         "x": 95.149999,
                         "y": 21.65
                     },
-                    "uuid": "810ed4df-f5f4-48a1-b111-7404d512cc9a"
+                    "uuid": "ef1e6a14-0d0d-4774-b846-3e32f9fe89ca"
                 }
             ],
             "severity": "warning",
@@ -4744,7 +4744,7 @@
                         "x": 95.149999,
                         "y": 23.35
                     },
-                    "uuid": "9b841731-3e36-411f-91b5-5cdcddb7e8aa"
+                    "uuid": "701ff91a-a6a0-470f-860f-314d9d864402"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
@@ -4752,7 +4752,7 @@
                         "x": 95.75,
                         "y": 23.35
                     },
-                    "uuid": "b181d763-4f52-4d21-8e22-1ca756d41bfa"
+                    "uuid": "a0c658a9-b703-4f2c-834b-4b3b76ef0838"
                 }
             ],
             "severity": "warning",
@@ -4767,7 +4767,7 @@
                         "x": 113.8,
                         "y": 21.65
                     },
-                    "uuid": "2c48c591-e9c5-4947-a62e-f26898beac94"
+                    "uuid": "0261969d-ed7b-4f3b-88da-d9f745ed29a8"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
@@ -4775,7 +4775,7 @@
                         "x": 113.199999,
                         "y": 21.65
                     },
-                    "uuid": "8e83163a-b205-4a97-9aa5-562cf83e2456"
+                    "uuid": "fbd547df-ec9e-4a48-9821-4b6539fc20fc"
                 }
             ],
             "severity": "warning",
@@ -4784,21 +4784,21 @@
         {
             "description": "Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.1000 mm)",
             "items": [
+                {
+                    "description": "NPTH pad of MOUSE_BITES",
+                    "pos": {
+                        "x": 113.8,
+                        "y": 23.35
+                    },
+                    "uuid": "1fc5df27-da3b-469a-a00b-6eec92d041e1"
+                },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
                         "x": 113.199999,
                         "y": 23.35
                     },
-                    "uuid": "2f880f02-e526-4b01-9dab-4feb7e4fb85d"
-                },
-                {
-                    "description": "NPTH pad of MOUSE_BITES",
-                    "pos": {
-                        "x": 113.8,
-                        "y": 23.35
-                    },
-                    "uuid": "b1fc6da8-7fb2-4705-b1c9-7eca8ae351c3"
+                    "uuid": "43f96d55-d5b6-409c-84d2-8f934af92bf5"
                 }
             ],
             "severity": "warning",
@@ -4813,7 +4813,7 @@
                         "x": 113.8,
                         "y": 21.65
                     },
-                    "uuid": "2c48c591-e9c5-4947-a62e-f26898beac94"
+                    "uuid": "0261969d-ed7b-4f3b-88da-d9f745ed29a8"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
@@ -4821,7 +4821,30 @@
                         "x": 114.399999,
                         "y": 21.65
                     },
-                    "uuid": "a323c4d7-f9d5-4d9f-b54e-0b2ac2d5f7d0"
+                    "uuid": "807a950f-5afc-4535-8d04-89fd2212f037"
+                }
+            ],
+            "severity": "warning",
+            "type": "hole_to_hole"
+        },
+        {
+            "description": "Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.1000 mm)",
+            "items": [
+                {
+                    "description": "NPTH pad of MOUSE_BITES",
+                    "pos": {
+                        "x": 113.8,
+                        "y": 23.35
+                    },
+                    "uuid": "1fc5df27-da3b-469a-a00b-6eec92d041e1"
+                },
+                {
+                    "description": "NPTH pad of MOUSE_BITES",
+                    "pos": {
+                        "x": 114.399999,
+                        "y": 23.35
+                    },
+                    "uuid": "cefceb4c-b6b4-4c96-bd18-dd4175ccd67f"
                 }
             ],
             "severity": "warning",
@@ -4834,17 +4857,17 @@
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
                         "x": 114.399999,
-                        "y": 23.35
+                        "y": 21.65
                     },
-                    "uuid": "0f70dc8e-902c-47be-83f2-6413be2ef4a8"
+                    "uuid": "807a950f-5afc-4535-8d04-89fd2212f037"
                 },
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
-                        "x": 113.8,
-                        "y": 23.35
+                        "x": 115.0,
+                        "y": 21.65
                     },
-                    "uuid": "b1fc6da8-7fb2-4705-b1c9-7eca8ae351c3"
+                    "uuid": "be3b9ba1-5732-4d4b-ab9a-adbd38f1a123"
                 }
             ],
             "severity": "warning",
@@ -4857,40 +4880,17 @@
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
                         "x": 115.0,
-                        "y": 21.65
+                        "y": 23.35
                     },
-                    "uuid": "3e110a55-7654-4e57-9f79-043782d24c4c"
+                    "uuid": "9307b37c-f907-449d-968e-5e5b8a7c064b"
                 },
-                {
-                    "description": "NPTH pad of MOUSE_BITES",
-                    "pos": {
-                        "x": 114.399999,
-                        "y": 21.65
-                    },
-                    "uuid": "a323c4d7-f9d5-4d9f-b54e-0b2ac2d5f7d0"
-                }
-            ],
-            "severity": "warning",
-            "type": "hole_to_hole"
-        },
-        {
-            "description": "Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.1000 mm)",
-            "items": [
                 {
                     "description": "NPTH pad of MOUSE_BITES",
                     "pos": {
                         "x": 114.399999,
                         "y": 23.35
                     },
-                    "uuid": "0f70dc8e-902c-47be-83f2-6413be2ef4a8"
-                },
-                {
-                    "description": "NPTH pad of MOUSE_BITES",
-                    "pos": {
-                        "x": 115.0,
-                        "y": 23.35
-                    },
-                    "uuid": "f4afa9e5-1cba-41cf-9a94-19d97f04017a"
+                    "uuid": "cefceb4c-b6b4-4c96-bd18-dd4175ccd67f"
                 }
             ],
             "severity": "warning",
@@ -4928,7 +4928,7 @@
                         "x": 42.2,
                         "y": 62.0
                     },
-                    "uuid": "c1302c0f-de15-4c1a-8f50-24ad3b24e332"
+                    "uuid": "63e868e4-4060-4f92-9c6c-b12a3a88966e"
                 },
                 {
                     "description": "Reference field of C404",
@@ -4951,7 +4951,7 @@
                         "x": 86.0,
                         "y": 47.2
                     },
-                    "uuid": "ca949ecd-a351-4c3a-bf9b-15e7e70c0957"
+                    "uuid": "2c810491-3b82-4527-8499-d9ea6022d3cc"
                 },
                 {
                     "description": "Reference field of R102",

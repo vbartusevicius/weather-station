@@ -778,7 +778,7 @@ def build_extracted_spice_deck(
                     deck.lines.append(f"D_{bname}_{ref} {pnode('2')} {pnode('1')} D_SS16")
                 elif mpn == "SS14":
                     deck.lines.append(f"D_{bname}_{ref} {pnode('2')} {pnode('1')} D_SS14")
-                elif mpn == "B360A-13-F":
+                elif mpn in ("B360A-13-F", "SS36"):
                     deck.lines.append(f"D_{bname}_{ref} {pnode('2')} {pnode('1')} D_B360A")
                 elif mpn == "BAV99,215":
                     deck.lines.append(f"X_{bname}_{ref} {pnode('1')} {pnode('2')} {pnode('3')} MP_BAV99")

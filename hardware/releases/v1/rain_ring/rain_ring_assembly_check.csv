@@ -1,2 +1,2 @@
 Designator,LCSC,Manufacturer part,JLCPCB footprint,Layer,KiCad rotation,JLCPCB rotation,Stock,Library,Result
-J1,C160388,BM02B-SRSS-TB(LF)(SN),CONN-TH_BM02B-SRSS-TB-LF-SN,Bottom,300,0,,expand,lands pin for pin
+J1,C160388,BM02B-SRSS-TB(LF)(SN),CONN-TH_BM02B-SRSS-TB-LF-SN,Bottom,300,0,20080,expand,lands pin for pin

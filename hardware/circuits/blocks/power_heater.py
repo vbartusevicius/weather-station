@@ -64,9 +64,9 @@ def build(gnd, heat_pwm):
     d_tvs["K"] += vin_prot
     d_tvs["A"] += gnd
 
-    d_rev = part("Device", "D_Schottky", "SS16", D_SMA,
-                 src(mpn="SS16", mfr="MDD", lcsc="C2481",
-                     source="Reverse-polarity protection Schottky diode (60 V, 1 A)"),
+    d_rev = part("Device", "D_Schottky", "SS36", D_SMA,
+                 src(mpn="SS36", mfr="MDD", lcsc="C16015",
+                     source="Reverse-polarity protection Schottky diode (60 V, 3 A)"),
                  ref="D2")
     d_rev["A"] += vin_fused
     d_rev["K"] += vin_prot
@@ -106,8 +106,8 @@ def build(gnd, heat_pwm):
     q1["2"] += heat_sense   # source -> R16 0.1 ohm current shunt -> GND (main_sensors heater_mon block)
     q1["3"] += heat_sw
 
-    d_fly = part("Device", "D_Schottky", "SS16", D_SMA,
-                 src(mpn="SS16", mfr="MDD", lcsc="C2481",
+    d_fly = part("Device", "D_Schottky", "SS36", D_SMA,
+                 src(mpn="SS36", mfr="MDD", lcsc="C16015",
                      source="Freewheeling flyback Schottky across heater cable inductance (to the +12V_HEAT rail)"),
                  ref="D3")
     d_fly["A"] += heat_sw
