@@ -26,10 +26,10 @@ L_SWPA6045 = "Inductor_SMD:L_Sunlord_SWPA6045S"
 
 # per-rail values: inductor (value, mpn, lcsc, note), output cap, compensation zero cap, FB divider (top, bottom)
 RAILS = {
-    5.0: {"l": ("8.2uH", "ANR6045T8R2M", "C7427168", "APV", "Isat 3.96 A, Irms 2.64 A, 60 mOhm max"),
-          "cout": "47u 10V", "c5": ("33n 50V", "f_z = 742 Hz"), "fb": ("53k6", "10k2")},
-    12.0: {"l": ("22uH", "SRN6045TA-220M", "C2044314", "Bourns", "Isat 3.3 A, Irms 2.3 A, 96 mOhm"),
-           "cout": "22u 25V", "c5": ("18n 50V", "f_z = 1.36 kHz"), "fb": ("140k", "10k")},
+    5.0: {"l": ("22uH", "SRN6045TA-220M", "C2044314", "Bourns", "Isat 3.3 A, Irms 2.3 A, 96 mOhm (unified L1/L2)"),
+          "cout": "47u 10V", "c5": ("33n 50V", "f_z = 742 Hz"), "fb": ("27k", "5k1")},
+    12.0: {"l": ("22uH", "SRN6045TA-220M", "C2044314", "Bourns", "Isat 3.3 A, Irms 2.3 A, 96 mOhm (unified L1/L2)"),
+           "cout": "22u 25V", "c5": ("22n 50V", "f_z = 1.06 kHz"), "fb": ("47k", "3k3")},
 }
 
 
@@ -76,18 +76,18 @@ def tps54360(name, vin, vout, gnd, u, l, d, c, r, volts=5.0):
             (cfg["cout"], vout, gnd, "TPS54360 output capacitor 2", C1206),
             ("100n 50V", vout, gnd, "TPS54360 output high-frequency decoupling", C0805),
             (c5_val, cc, gnd, f"TPS54360 compensation zero capacitor C5 ({c5_note})", C0805),
-            ("68p C0G 50V", comp, gnd, "TPS54360 compensation pole capacitor C8", C0805))
+            ("47p C0G 50V", comp, gnd, "TPS54360 compensation pole capacitor C8 (Basic)", C0805))
     for ref, (val, a, b, source, fp) in zip(c, caps):
         x = cap(val, f"{source} [{name}]", ref, fp)
         x[1] += a
         x[2] += b
     fb_top, fb_bot = cfg["fb"]
-    ress = (("511k", vin, en, "TPS54360 EN UVLO top (511k/82.5k -> 8.0 V start, 6.25 V stop)"),
-            ("82k5", en, gnd, "TPS54360 EN UVLO bottom"),
+    ress = (("470k", vin, en, "TPS54360 EN UVLO top (470k/100k Basic -> ~7.5 V start, OFF at 6.5 V)"),
+            ("100k", en, gnd, "TPS54360 EN UVLO bottom"),
             (fb_top, vout, fb, f"TPS54360 FB top: VOUT = 0.8 * (1 + {fb_top} / {fb_bot}) = {volts:.2f} V"),
             (fb_bot, fb, gnd, "TPS54360 FB bottom"),
-            ("130k", rt, gnd, "TPS54360 RT: 743 kHz switching frequency"),
-            ("6k49", comp, cc, "TPS54360 compensation resistor R4 (f_co ~ 17-20 kHz)"))
+            ("150k", rt, gnd, "TPS54360 RT: ~610 kHz switching frequency (Basic, clear of 500 kHz AS3935)"),
+            ("6k8", comp, cc, "TPS54360 compensation resistor R4 (Basic, f_co ~ 17-20 kHz)"))
     for ref, (val, a, b, source) in zip(r, ress):
         x = res(val, f"{source} [{name}]", ref)
         x[1] += a

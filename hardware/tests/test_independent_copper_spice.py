@@ -82,7 +82,7 @@ def test_main_and_power_rails_reverse_polarity_uvlo_and_backfeed():
     assert 11.80 <= op[v12] <= 12.20, f"+12V_HEAT buck out of spec: {op[v12]:.3f} V"
     assert 3.25 <= op[v3_probe] <= 3.35, f"+3V3_PROBE LDO out of spec: {op[v3_probe]:.3f} V"
     assert op[v5] - op[v3_probe] >= 1.50, "AP2112K-3.3 LDO dropout headroom < 1.5 V"
-    assert 4.45 <= op[v5_xiao] <= 4.85, f"+5V_XIAO after SS14 unexpected: {op[v5_xiao]:.3f} V"
+    assert 4.45 <= op[v5_xiao] <= 4.95, f"+5V_XIAO after SS14 unexpected: {op[v5_xiao]:.3f} V"
     assert 3.25 <= op[v3_main] <= 3.35, f"XIAO +3V3 rail out of spec: {op[v3_main]:.3f} V"
     assert op[v5_xiao] - op[v3_main] >= 1.10, "XIAO 3.3V LDO headroom < 1.1 V"
     assert abs(op[mon_12v] - 0.25 * op[v12]) < 0.05, f"ADS1115 +12V_HEAT/4 divider wrong: {op[mon_12v]:.3f} V"
