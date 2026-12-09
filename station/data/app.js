@@ -8,13 +8,54 @@ const BEAUFORT_NAMES = [
   "Strong Breeze","Near Gale","Gale","Strong Gale","Storm","Violent Storm","Hurricane"
 ];
 
-const UNIT_SYSTEMS = [
-  { id: "metric",   label: "Metric",   wMul: 1.0,     wUnit: "m/s",  tFn: c => c,            tUnit: "°", pMul: 1.0,     pUnit: "hPa", rMul: 1.0,     rUnit: "mm", lMul: 1.0,    lUnit: "kg/m²", dMul: 1.0,      dUnit: "km", hMul: 1.0,     hUnit: "m" },
-  { id: "imperial", label: "Imperial", wMul: 2.23694, wUnit: "mph",  tFn: c => c*1.8 + 32.0, tUnit: "°", pMul: 0.02953, pUnit: "inHg",rMul: 0.03937, rUnit: "in", lMul: 0.2048, lUnit: "lb/ft²", dMul: 0.621371, dUnit: "mi", hMul: 3.28084, hUnit: "ft" },
-  { id: "nautical", label: "Knots",    wMul: 1.94384, wUnit: "kt",   tFn: c => c,            tUnit: "°", pMul: 1.0,     pUnit: "hPa", rMul: 1.0,     rUnit: "mm", lMul: 1.0,    lUnit: "kg/m²", dMul: 0.539957, dUnit: "nmi", hMul: 3.28084, hUnit: "ft" },
-];
-
+const UNIT_OPTS = {
+  temp:  { c: { tFn: c => c, tUnit: "°", tScale: 1.0, tCode: "c" }, f: { tFn: c => c * 1.8 + 32.0, tUnit: "°", tScale: 1.8, tCode: "f" } },
+  wind:  { ms: { wMul: 1.0, wUnit: "m/s" }, kmh: { wMul: 3.6, wUnit: "km/h" }, kt: { wMul: 1.94384, wUnit: "kt" }, mph: { wMul: 2.23694, wUnit: "mph" } },
+  press: { hpa: { pMul: 1.0, pUnit: "hPa", pDec: 0, pDecFine: 1 }, mmhg: { pMul: 0.750062, pUnit: "mmHg", pDec: 0, pDecFine: 1 }, inhg: { pMul: 0.02953, pUnit: "inHg", pDec: 2, pDecFine: 2 } },
+  rain:  { mm: { rMul: 1.0, rUnit: "mm", rDec: 1 }, in: { rMul: 0.03937, rUnit: "in", rDec: 2 } },
+  dist:  { km: { dMul: 1.0, dUnit: "km" }, mi: { dMul: 0.621371, dUnit: "mi" }, nmi: { dMul: 0.539957, dUnit: "nmi" } },
+  alt:   { m: { hMul: 1.0, hUnit: "m" }, ft: { hMul: 3.28084, hUnit: "ft" } },
+};
+const UNIT_PRESETS = {
+  metric:     { temp: "c", wind: "ms",  press: "hpa",  rain: "mm", dist: "km",  alt: "m",  label: "Metric" },
+  metric_kmh: { temp: "c", wind: "kmh", press: "mmhg", rain: "mm", dist: "km",  alt: "m",  label: "Metric (km/h · mmHg)" },
+  imperial:   { temp: "f", wind: "mph", press: "inhg", rain: "in", dist: "mi",  alt: "ft", label: "Imperial" },
+  nautical:   { temp: "c", wind: "kt",  press: "hpa",  rain: "mm", dist: "nmi", alt: "ft", label: "Marine / Aviation" },
+};
+let unitPrefs = { ...UNIT_PRESETS.metric };
 let unitIdx = 0;
+let lastUnitIdx = 0;
+function loadUnitPrefs() {
+  try {
+    const raw = localStorage.getItem("aeromet_units");
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    for (const k of ["temp", "wind", "press", "rain", "dist", "alt"]) {
+      if (saved[k] && UNIT_OPTS[k][saved[k]]) unitPrefs[k] = saved[k];
+    }
+  } catch (_) {}
+}
+loadUnitPrefs();
+function activeUnits() {
+  if (unitIdx !== lastUnitIdx) {
+    lastUnitIdx = unitIdx;
+    const p = unitIdx === 1 ? UNIT_PRESETS.imperial : (unitIdx === 2 ? UNIT_PRESETS.nautical : UNIT_PRESETS.metric);
+    unitPrefs = { ...p };
+  }
+  const t = UNIT_OPTS.temp[unitPrefs.temp] || UNIT_OPTS.temp.c;
+  const w = UNIT_OPTS.wind[unitPrefs.wind] || UNIT_OPTS.wind.ms;
+  const p = UNIT_OPTS.press[unitPrefs.press] || UNIT_OPTS.press.hpa;
+  const r = UNIT_OPTS.rain[unitPrefs.rain] || UNIT_OPTS.rain.mm;
+  const d = UNIT_OPTS.dist[unitPrefs.dist] || UNIT_OPTS.dist.km;
+  const a = UNIT_OPTS.alt[unitPrefs.alt] || UNIT_OPTS.alt.m;
+  const impLoad = unitPrefs.temp === "f" && unitPrefs.wind === "mph";
+  return {
+    id: impLoad ? "imperial" : "custom",
+    ...t, ...w, ...p, ...r, ...d, ...a,
+    lMul: impLoad ? 0.2048 : 1.0,
+    lUnit: impLoad ? "lb/ft²" : "kg/m²",
+  };
+}
 let lastState = null;
 let minuteHist = null;      // /api/history/minutes: 60 x 1-minute chart series for the cards
 // Trends ranges: firmware tier + number of closed intervals (RAM: 60 min; flash: 14 d of hours, 6 months of days)
@@ -31,6 +72,7 @@ let clockPushed = false;
 let setupTimer = null;      // Setup tab: 5 s status poll (inputs are not touched)
 let calTimer = null;        // Calibration tab: 1 s status poll while the tab is open
 let calStatus = null;       // last /api/calibration status
+let rsHiField = null;       // highlighted RS-485 field index or "crc"
 
 const el = (id) => document.getElementById(id);
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
@@ -55,13 +97,13 @@ function hhmm(min) {
   return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 }
 const conv = {
-  t: (c) => (isNum(c) ? UNIT_SYSTEMS[unitIdx].tFn(c) : null),
-  w: (v) => (isNum(v) ? v * UNIT_SYSTEMS[unitIdx].wMul : null),
-  p: (v) => (isNum(v) ? v * UNIT_SYSTEMS[unitIdx].pMul : null),
-  r: (v) => (isNum(v) ? v * UNIT_SYSTEMS[unitIdx].rMul : null),
-  l: (v) => (isNum(v) ? v * UNIT_SYSTEMS[unitIdx].lMul : null),
-  d: (v) => (isNum(v) ? v * UNIT_SYSTEMS[unitIdx].dMul : null),
-  h: (v) => (isNum(v) ? v * UNIT_SYSTEMS[unitIdx].hMul : null),
+  t: (c) => (isNum(c) ? activeUnits().tFn(c) : null),
+  w: (v) => (isNum(v) ? v * activeUnits().wMul : null),
+  p: (v) => (isNum(v) ? v * activeUnits().pMul : null),
+  r: (v) => (isNum(v) ? v * activeUnits().rMul : null),
+  l: (v) => (isNum(v) ? v * activeUnits().lMul : null),
+  d: (v) => (isNum(v) ? v * activeUnits().dMul : null),
+  h: (v) => (isNum(v) ? v * activeUnits().hMul : null),
 };
 // Failed requests / renders: logged (the LIVE badge shows a lost connection), never silently dropped
 const logErr = (e) => console.error("AeroMet UI:", e);
@@ -119,19 +161,62 @@ function showTab(name) {
 document.querySelectorAll(".tab").forEach((btn) => btn.addEventListener("click", () => showTab(btn.dataset.tab)));
 el("loc-banner-btn").addEventListener("click", () => showTab("calibration"));
 
-el("unit-toggle").addEventListener("click", () => {
-  unitIdx = (unitIdx + 1) % UNIT_SYSTEMS.length;
-  el("unit-toggle").textContent = UNIT_SYSTEMS[unitIdx].label;
+function syncUnitControls() {
+  for (const [k, id] of [["temp", "u-temp"], ["wind", "u-wind"], ["press", "u-press"], ["rain", "u-rain"], ["dist", "u-dist"], ["alt", "u-alt"]]) {
+    const node = el(id);
+    if (node) node.value = unitPrefs[k];
+  }
+  let matched = null;
+  for (const [pk, p] of Object.entries(UNIT_PRESETS)) {
+    if (["temp", "wind", "press", "rain", "dist", "alt"].every(k => p[k] === unitPrefs[k])) { matched = pk; break; }
+  }
+  document.querySelectorAll("[data-upreset]").forEach((b) => b.classList.toggle("active", b.dataset.upreset === matched));
+  setText("unit-preset-badge", matched ? UNIT_PRESETS[matched].label : "Custom");
+}
+function applyUnitsChanged() {
+  try { localStorage.setItem("aeromet_units", JSON.stringify(unitPrefs)); } catch (_) {}
+  syncUnitControls();
   if (lastState) applyTelemetry(lastState);
   renderTrends();
+}
+document.querySelectorAll("[data-upreset]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const p = UNIT_PRESETS[btn.dataset.upreset];
+    if (!p) return;
+    unitPrefs = { ...p };
+    applyUnitsChanged();
+  });
 });
+for (const [k, id] of [["temp", "u-temp"], ["wind", "u-wind"], ["press", "u-press"], ["rain", "u-rain"], ["dist", "u-dist"], ["alt", "u-alt"]]) {
+  const node = el(id);
+  if (node) node.addEventListener("change", () => { unitPrefs[k] = node.value; applyUnitsChanged(); });
+}
+syncUnitControls();
 
+function showSubtab(name) {
+  document.querySelectorAll(".subtab").forEach((b) => b.classList.toggle("active", b.dataset.subtab === name));
+  document.querySelectorAll(".subpanel").forEach((p) => p.classList.toggle("active", p.id === "sub-" + name));
+}
+document.querySelectorAll(".subtab").forEach((b) => b.addEventListener("click", () => showSubtab(b.dataset.subtab)));
+
+const SUN_SVG = '<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="3.6"/><path d="M10 2.5V4.4M10 15.6V17.5M2.5 10H4.4M15.6 10H17.5M4.7 4.7L6 6M14 14L15.3 15.3M15.3 4.7L14 6M6 14L4.7 15.3"/></svg>';
+const MOON_SVG = '<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 12.6A6.5 6.5 0 0 1 7.4 4.5a6.8 6.8 0 1 0 8.1 8.1z"/></svg>';
+function applyTheme(next) {
+  document.documentElement.setAttribute("data-theme", next);
+  el("theme-toggle").innerHTML = next === "light" ? MOON_SVG : SUN_SVG;
+  document.querySelectorAll("[data-settheme]").forEach((b) => b.classList.toggle("active", b.dataset.settheme === next));
+  setText("theme-status-badge", next === "light" ? "Light" : "Dark");
+  try { localStorage.setItem("aeromet_theme", next); } catch (_) {}
+}
+try {
+  const savedTheme = localStorage.getItem("aeromet_theme");
+  if (savedTheme === "light" || savedTheme === "dark") applyTheme(savedTheme);
+} catch (_) {}
 el("theme-toggle").addEventListener("click", () => {
-  const html = document.documentElement;
-  const next = html.getAttribute("data-theme") === "light" ? "dark" : "light";
-  html.setAttribute("data-theme", next);
-  el("theme-toggle").textContent = next === "light" ? "☾" : "☀";
+  const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+  applyTheme(next);
 });
+document.querySelectorAll("[data-settheme]").forEach((b) => b.addEventListener("click", () => applyTheme(b.dataset.settheme)));
 
 // Development server only (/api/config reports "simulated": true): pick a simulated scenario.
 el("scenario-select").addEventListener("change", (ev) => {
@@ -151,78 +236,108 @@ el("modal-close").addEventListener("click", () => { el("inspect-modal").style.di
 el("inspect-modal").addEventListener("click", (ev) => {
   if (ev.target.id === "inspect-modal") ev.target.style.display = "none";
 });
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape" && el("inspect-modal").style.display !== "none") el("inspect-modal").style.display = "none";
+});
 
 function openInspectModal(kind, d) {
-  const e = d.environment, w = d.wind, r = d.rain, s = d.solar, a = d.astronomy, q = d.air_quality, l = d.lightning;
+  const u = activeUnits();
+  const tUnit = u.tCode === "f" ? " °F" : " °C";
+  const pDec = u.pDecFine;
+  const rDec = u.rDec;
+  const e = d.environment, w = d.wind, r = d.rain, s = d.solar, a = d.astronomy, q = d.air_quality, l = d.lightning, z = d.seismic || {};
   let title = "";
   let rows = [];
   if (kind === "wind") {
-    title = "🧭 Ultrasonic Wind (WMO statistics)";
+    title = "01 · Ultrasonic Wind (WMO statistics)";
     rows = [
-      ["3-s wind / direction", `${fv(w.speed_m_s, 2, " m/s")} · ${fv(w.dir_deg, 0, "°")}`],
-      ["2-min / 10-min mean", `${fv(w.avg_2m_m_s, 2)} / ${fv(w.avg_10m_m_s, 2, " m/s")} @ ${fv(w.dir_10m_deg, 0, "°")}`],
-      ["Gust / lull (max / min 3-s mean, 10 min)", `${fv(w.gust_m_s, 2)} / ${fv(w.lull_m_s, 2, " m/s")}`],
+      ["3-s wind / direction", `${fv(conv.w(w.speed_m_s), 1, " " + u.wUnit)} · ${fv(w.dir_deg, 0, "°")}`],
+      ["2-min / 10-min mean", `${fv(conv.w(w.avg_2m_m_s), 1)} / ${fv(conv.w(w.avg_10m_m_s), 1, " " + u.wUnit)} @ ${fv(w.dir_10m_deg, 0, "°")}`],
+      ["Gust / lull (max / min 3-s mean, 10 min)", `${fv(conv.w(w.gust_m_s), 1)} / ${fv(conv.w(w.lull_m_s), 1, " " + u.wUnit)}`],
       ["Turbulence intensity", fv(w.turbulence_pct, 0, " %")],
       ["Direction change 3 h", fv(w.dir_change_3h_deg, 0, "°")],
-      ["Speed of sound / sonic temperature", `${fv(w.sound_m_s, 1, " m/s")} / ${fv(w.acoustic_temp_c, 1, " °C")}`],
+      ["Speed of sound / sonic temperature", `${fv(w.sound_m_s, 1, " m/s")} / ${fv(conv.t(w.acoustic_temp_c), 1, tUnit)}`],
       ["Mast tilt", fv(w.tilt_deg, 2, "°")],
     ];
   } else if (kind === "temp") {
-    title = "🌡 Temperature & Humidity";
+    title = "02 · Temperature & Humidity";
+    const tTrend = isNum(e.temp_trend_c_per_h) ? e.temp_trend_c_per_h * u.tScale : null;
+    const tOff = isNum(e.solar_offset_c) ? e.solar_offset_c * u.tScale : null;
     rows = [
-      ["Air temperature (radiation-corrected)", fv(e.temp_c, 2, " °C")],
-      ["Shield solar-heating correction", fv(e.solar_offset_c, 2, " °C")],
-      ["Dew point / wet-bulb", `${fv(e.dew_point_c, 2)} / ${fv(e.wet_bulb_c, 2, " °C")}`],
-      ["Wind chill / heat index", `${fv(e.wind_chill_c, 1)} / ${fv(e.heat_index_c, 1, " °C")}`],
+      ["Air temperature (radiation-corrected)", fv(conv.t(e.temp_c), 2, tUnit)],
+      ["Shield solar-heating correction", fv(tOff, 2, tUnit)],
+      ["Dew point / wet-bulb", `${fv(conv.t(e.dew_point_c), 2)} / ${fv(conv.t(e.wet_bulb_c), 2, tUnit)}`],
+      ["Wind chill / heat index", `${fv(conv.t(e.wind_chill_c), 1)} / ${fv(conv.t(e.heat_index_c), 1, tUnit)}`],
       ["Absolute humidity / VPD", `${fv(e.abs_humidity_g_m3, 1, " g/m³")} / ${fv(e.vpd_kpa, 2, " kPa")}`],
-      ["Cloud base (LCL)", fv(e.cloud_base_m, 0, " m")],
-      ["24 h range / trend", `${fv(e.temp_min_24h_c, 1)} … ${fv(e.temp_max_24h_c, 1, " °C")} · ${fv(e.temp_trend_c_per_h, 1, " °C/h")}`],
+      ["Cloud base (LCL)", fv(conv.h(e.cloud_base_m), 0, " " + u.hUnit)],
+      ["24 h range / trend", `${fv(conv.t(e.temp_min_24h_c), 1)} … ${fv(conv.t(e.temp_max_24h_c), 1, tUnit)} · ${fv(tTrend, 1, tUnit + "/h")}`],
     ];
   } else if (kind === "baro") {
-    title = "⏲ Barometer";
+    title = "03 · Barometer & Sager Forecast";
     rows = [
-      ["Sea-level pressure (QNH)", fv(e.qnh_hpa, 2, " hPa")],
-      ["Station pressure (wind-compensated)", `${fv(e.pressure_hpa, 2, " hPa")} (port correction ${fv(e.pressure_wind_corr_hpa, 2, " hPa")})`],
-      ["3 h change = synoptic + solar tide", `${fv(e.pressure_3h_delta_hpa, 2)} = ${fv(e.synoptic_3h_delta_hpa, 2)} + ${fv(e.solar_tide_hpa, 2, " hPa")}`],
+      ["Sea-level pressure (QNH)", fv(conv.p(e.qnh_hpa), pDec, " " + u.pUnit)],
+      ["Station pressure (wind-compensated)", `${fv(conv.p(e.pressure_hpa), pDec, " " + u.pUnit)} (port corr ${fv(conv.p(e.pressure_wind_corr_hpa), pDec, " " + u.pUnit)})`],
+      ["3 h change = synoptic + solar tide", `${fv(conv.p(e.pressure_3h_delta_hpa), pDec)} = ${fv(conv.p(e.synoptic_3h_delta_hpa), pDec)} + ${fv(conv.p(e.solar_tide_hpa), pDec, " " + u.pUnit)}`],
       ["Trend / forecast", `${e.pressure_trend} · ${e.forecast}`],
       ["Weather system / wind shift", `${e.front_type} · ${e.wind_shift}`],
       ["Air density", fv(e.air_density_kg_m3, 3, " kg/m³")],
       ["Pressure ripple (gusts / infrasound)", fv(e.pressure_ripple_pa, 2, " Pa")],
     ];
   } else if (kind === "rain") {
-    title = "🌧 Piezo Rain & Hail";
+    title = "04 · Piezo Rain & Hail";
     rows = [
-      ["State / rate", `${r.state} · ${fv(r.rate_mm_h, 2, " mm/h")}`],
-      ["Last hour / today / this shower", `${fv(r.last_hour_mm, 2)} / ${fv(r.today_mm, 2)} / ${fv(r.event_mm, 2, " mm")}`],
-      ["Total since install", fv(r.total_mm, 1, " mm")],
+      ["State / rate", `${r.state} · ${fv(conv.r(r.rate_mm_h), rDec, " " + u.rUnit + "/h")}`],
+      ["Last hour / today / this shower", `${fv(conv.r(r.last_hour_mm), rDec)} / ${fv(conv.r(r.today_mm), rDec)} / ${fv(conv.r(r.event_mm), rDec, " " + u.rUnit)}`],
+      ["Total since install", fv(conv.r(r.total_mm), 1, " " + u.rUnit)],
       ["Drops / hail hits / max hail", `${r.drops} / ${r.hail_hits} / ${fv(r.hail_diam_mm, 1, " mm")}`],
       ["Mast-shake impacts rejected", String(r.rejected_shake)],
       ["Surface", r.wet ? "Wet" : "Dry"],
     ];
   } else if (kind === "solar") {
-    title = a.is_night ? "🌙 Night Sky & Moon" : "☀ Solar Radiation & UV";
+    title = "05 · Solar Radiation & UV";
     rows = [
       ["Global irradiance / clear-sky", `${fv(s.irradiance_w_m2, 0)} / ${fv(s.clear_sky_w_m2, 0, " W/m²")}`],
       ["Visible / near-infrared", `${fv(s.visible_w_m2, 0)} / ${fv(s.nir_w_m2, 0, " W/m²")}`],
       ["UV index (fused) / source", `${fv(s.uv_index, 1)} · ${s.uv_source}`],
       ["UV index UV-B sensor / LTR-390", `${fv(s.uv_index_guvb, 1)} / ${fv(s.uv_index_ltr, 1)}`],
-      ["UV-B / UV-A irradiance", `${fv(s.uvb_w_m2, 2)} / ${fv(s.uva_w_m2, 1)} W/m²`],
-      ["UV-A / UV-B (estimated from UVI)", `${fv(s.uva_w_m2, 1)} / ${fv(s.uvb_w_m2, 2, " W/m²")}`],
+      ["UV-A / UV-B irradiance", `${fv(s.uva_w_m2, 1)} / ${fv(s.uvb_w_m2, 2, " W/m²")}`],
       ["Illuminance", isNum(s.lux) ? (s.lux < 1 ? `${(s.lux * 1000).toFixed(2)} mlx` : `${Math.round(s.lux).toLocaleString()} lx`) : "—"],
+    ];
+  } else if (kind === "sky") {
+    const cc = s.cloud_cover_pct;
+    const ccLabel = !isNum(cc) ? (a.is_night ? "No estimate at night" : "No estimate (low sun)")
+      : (cc >= 80 ? (r.raining ? "Heavy Wet Cloud" : "Overcast") : (cc >= 50 ? "Broken Clouds" : (cc >= 20 ? "Scattered" : "Clear Sky")));
+    title = a.is_night ? "06 · Night Sky & Moon" : "06 · Sky, Clouds & Moon";
+    rows = [
+      ["Cloud cover / sky condition", `${fv(cc, 0, " %")} · ${ccLabel}`],
+      ["Cloud base (LCL)", fv(conv.h(e.cloud_base_m), 0, " " + u.hUnit)],
       ["Sun altitude / azimuth", `${fv(a.sun_alt_deg, 1, "°")} / ${fv(a.sun_az_deg, 0, "°")}`],
       ["Moon", `${fv(a.moon_illum_pct, 0, " %")} · ${a.moon_phase} · age ${fv(a.moon_age_days, 1, " d")}`],
       ["Sky quality / Bortle (estimate)", `${fv(s.sqm, 2, " mag/arcsec²")} · ${fv(s.bortle, 0)}`],
     ];
+  } else if (kind === "lightning") {
+    title = "08 · Lightning (AS3935)";
+    rows = [
+      ["Strikes: last hour / today / total", `${l.strikes_1h} / ${l.strikes_today} / ${l.strikes_total}`],
+      ["Distance (method) / closest 1 h", `${fv(conv.d(l.distance_km), 1, " " + u.dUnit)} (${l.method}) / ${fv(conv.d(l.closest_1h_km), 1, " " + u.dUnit)}`],
+      ["Thunder delay Δt", fv(l.thunder_delay_s, 1, " s")],
+    ];
+  } else if (kind === "seismic") {
+    title = "09 · Seismic & Mast Vibration";
+    rows = [
+      ["Peak particle velocity (PPV)", fv(z.ppv_mm_s, 3, " mm/s")],
+      ["Peak ground acceleration (PGA)", fv(z.pga_cm_s2, 2, " cm/s²")],
+      ["Dominant frequency / classification", `${fv(z.dominant_hz, 0, " Hz")} · ${z.source || "—"} (${z.mmi || "—"})`],
+      ["Mast static tilt", fv(w.tilt_deg, 2, "°")],
+    ];
   } else {
-    title = "🍃 Air Quality & Lightning";
+    title = "07 · Air Quality & Particles";
     rows = [
       ["US AQI (NowCast PM) / EU EAQI band", `${fv(q.aqi, 0)} ${q.level} / ${fv(q.eaqi, 0)}`],
       ["PM2.5 dry / raw (humidity correction)", `${fv(q.pm2_5, 1)} / ${fv(q.pm2_5_raw, 1, " µg/m³")}`],
       ["PM1.0 / PM10 (PMSA003I)", `${fv(q.pm1_0, 1)} / ${fv(q.pm10, 1, " µg/m³")}`],
       ["CO₂ (SCD41, pressure-compensated in sensor)", fv(q.co2_ppm, 0, " ppm")],
       ["VOC / NOx index (SGP41, relative to this site's last ~24 h)", `${fv(q.voc_index, 0)} / ${fv(q.nox_index, 0)}${q.gas_learning ? " (learning)" : ""}`],
-      ["Lightning: last hour / today / total", `${l.strikes_1h} / ${l.strikes_today} / ${l.strikes_total}`],
-      ["Distance (method) / closest 1 h", `${fv(l.distance_km, 2, " km")} (${l.method}) / ${fv(l.closest_1h_km, 1, " km")}`],
     ];
   }
   rows = rows.concat(qcRows(d, kind));
@@ -237,24 +352,25 @@ function renderSkyHeroVisual(d) {
   const icon = document.getElementById("hero-wx-icon");
   if (!hero || !fx || !icon) return;
 
+  hero.style.background = "";
   if (d.rain.raining) {
-    hero.style.background = "linear-gradient(125deg, #0f172a 0%, #1e293b 60%, #091120 100%)";
-    icon.innerHTML = `<svg viewBox="0 0 56 56" width="54" height="54"><path d="M16 34 a10 10 0 0 1 2 -19 a13 13 0 0 1 24 3 a9 9 0 0 1 2 16 z" fill="#94a3b8"/><line x1="20" y1="39" x2="16" y2="50" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/><line x1="30" y1="39" x2="26" y2="50" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/><line x1="40" y1="39" x2="36" y2="50" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/></svg>`;
+    hero.dataset.sky = "rain";
+    icon.innerHTML = `<svg viewBox="0 0 40 40" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M11 23a7 7 0 0 1 1.5-13.5 9 9 0 0 1 17 2.2A6 6 0 0 1 30 23z" stroke="var(--muted)"/><line x1="14" y1="27" x2="11.5" y2="34" stroke="var(--data)"/><line x1="21" y1="27" x2="18.5" y2="34" stroke="var(--data)"/><line x1="28" y1="27" x2="25.5" y2="34" stroke="var(--data)"/></svg>`;
     let drops = "";
-    for (let i = 0; i < 24; i++) {
-      const x = (i * 39) % 880;
-      const y = (i * 19) % 95;
-      drops += `<line x1="${x}" y1="${y}" x2="${x - 8}" y2="${y + 22}" stroke="#38bdf8" stroke-width="1.5" stroke-opacity="0.5"/>`;
+    for (let i = 0; i < 16; i++) {
+      const x = (i * 57) % 880;
+      const y = (i * 23) % 95;
+      drops += `<line x1="${x}" y1="${y}" x2="${x - 6}" y2="${y + 18}" stroke="var(--data)" stroke-width="1.2" stroke-opacity="0.35"/>`;
     }
     fx.innerHTML = drops;
   } else if (d.environment.temp_c !== null && d.environment.temp_c <= 0.5) {
-    hero.style.background = "linear-gradient(125deg, #082f49 0%, #0369a1 60%, #0c192c 100%)";
-    icon.innerHTML = `<svg viewBox="0 0 56 56" width="54" height="54"><circle cx="28" cy="28" r="14" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-dasharray="4 4"/><line x1="28" y1="8" x2="28" y2="48" stroke="#e0f2fe" stroke-width="2.5"/><line x1="8" y1="28" x2="48" y2="28" stroke="#e0f2fe" stroke-width="2.5"/></svg>`;
-    fx.innerHTML = `<circle cx="760" cy="40" r="65" fill="#38bdf8" fill-opacity="0.12"/>`;
+    hero.dataset.sky = "freeze";
+    icon.innerHTML = `<svg viewBox="0 0 40 40" width="38" height="38" fill="none" stroke="var(--data)" stroke-width="1.8" stroke-linecap="round"><circle cx="20" cy="20" r="9" stroke-dasharray="3 3"/><line x1="20" y1="6" x2="20" y2="34"/><line x1="6" y1="20" x2="34" y2="20"/></svg>`;
+    fx.innerHTML = `<circle cx="780" cy="40" r="56" fill="none" stroke="var(--data)" stroke-opacity="0.2" stroke-dasharray="4 4"/>`;
   } else {
-    hero.style.background = "linear-gradient(125deg, #0b2956 0%, #0284c7 58%, #0f1b33 100%)";
-    icon.innerHTML = `<svg viewBox="0 0 56 56" width="54" height="54"><circle cx="24" cy="22" r="11" fill="#facc15"/><path d="M22 38 a9 9 0 0 1 2 -17 a11 11 0 0 1 20 3 a8 8 0 0 1 1 14 z" fill="#f8fafc" fill-opacity="0.92"/></svg>`;
-    fx.innerHTML = `<circle cx="780" cy="26" r="85" fill="#facc15" fill-opacity="0.18"/><circle cx="780" cy="26" r="42" fill="#facc15" fill-opacity="0.22"/>`;
+    hero.dataset.sky = "clear";
+    icon.innerHTML = `<svg viewBox="0 0 40 40" width="38" height="38" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="17" cy="16" r="7" fill="var(--accent)" stroke="var(--accent)"/><path d="M16 29a6.5 6.5 0 0 1 1.5-12.5 8 8 0 0 1 14.5 2A5.5 5.5 0 0 1 32 29z" fill="var(--surface)" stroke="var(--text)"/></svg>`;
+    fx.innerHTML = `<circle cx="790" cy="36" r="64" fill="none" stroke="var(--accent)" stroke-opacity="0.16" stroke-dasharray="2 6"/>`;
   }
 }
 
@@ -271,7 +387,7 @@ function renderRosePetals(roseArr) {
     const x1 = 115 + r * Math.cos(a0),  y1 = 115 + r * Math.sin(a0);
     const x2 = 115 + r * Math.cos(a1),  y2 = 115 + r * Math.sin(a1);
     const x3 = 115 + 36 * Math.cos(a1), y3 = 115 + 36 * Math.sin(a1);
-    html += `<polygon points="${x0.toFixed(1)},${y0.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)} ${x3.toFixed(1)},${y3.toFixed(1)}" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="0.7"/>`;
+    html += `<polygon points="${x0.toFixed(1)},${y0.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)} ${x3.toFixed(1)},${y3.toFixed(1)}" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="0.8"/>`;
   });
   g.innerHTML = html;
 
@@ -297,17 +413,17 @@ function chartFrame(yLabels, xLabels, zeroAtMid = false) {
   const labels = yLabels.map(String);
   const textW = (txt) => [...txt].reduce((w, c) => w + (".,".includes(c) ? 2.6 : (c === "+" || c === "-" ? 5.3 : 5.1)), 0);
   const x0 = Math.ceil(Math.max(...labels.map(textW))) + 4;
-  const g = (y, solid) => `<line x1="${x0}" y1="${y}" x2="${CH.x1}" y2="${y}" stroke="rgba(142,162,198,${solid ? 0.28 : 0.18})"${solid ? "" : ' stroke-dasharray="2 2"'}/>`;
-  const t = (y, txt) => `<text x="${x0 - 4}" y="${y + 3}" fill="#8ea2c6" font-size="9" text-anchor="end">${txt}</text>`;
+  const g = (y, solid) => `<line x1="${x0}" y1="${y}" x2="${CH.x1}" y2="${y}" stroke="var(${solid ? "--border" : "--hair"})"${solid ? "" : ' stroke-dasharray="2 2"'}/>`;
+  const t = (y, txt) => `<text x="${x0 - 4}" y="${y + 3}" fill="var(--muted)" font-size="9" text-anchor="end">${txt}</text>`;
   const xm = (x0 + CH.x1) * 0.5;
   const html =
-    `<line x1="${x0}" y1="${CH.yTop}" x2="${x0}" y2="${CH.yBot}" stroke="rgba(142,162,198,0.28)"/>` +
+    `<line x1="${x0}" y1="${CH.yTop}" x2="${x0}" y2="${CH.yBot}" stroke="var(--hair)"/>` +
     g(CH.yTop, false) + t(CH.yTop, labels[0]) +
     g(CH.yMid, zeroAtMid) + t(CH.yMid, labels[1]) +
     g(CH.yBot, !zeroAtMid) + t(CH.yBot, labels[2]) +
-    `<text x="${x0}" y="${CH.xLblY}" fill="#8ea2c6" font-size="9" text-anchor="start">${xLabels[0]}</text>` +
-    `<text x="${xm.toFixed(1)}" y="${CH.xLblY}" fill="#8ea2c6" font-size="9" text-anchor="middle">${xLabels[1]}</text>` +
-    `<text x="${CH.x1}" y="${CH.xLblY}" fill="#8ea2c6" font-size="9" text-anchor="end">${xLabels[2]}</text>`;
+    `<text x="${x0}" y="${CH.xLblY}" fill="var(--muted)" font-size="9" text-anchor="start">${xLabels[0]}</text>` +
+    `<text x="${xm.toFixed(1)}" y="${CH.xLblY}" fill="var(--muted)" font-size="9" text-anchor="middle">${xLabels[1]}</text>` +
+    `<text x="${CH.x1}" y="${CH.xLblY}" fill="var(--muted)" font-size="9" text-anchor="end">${xLabels[2]}</text>`;
   return { html, x0 };
 }
 
@@ -333,7 +449,7 @@ function renderWaveAndSeismic(d) {
   const ppv = z.ppv_mm_s;
   const maxAxisV = isNum(ppv) && ppv >= 1.0 ? 3.0 : 0.5;
   setText("seismic-badge", z.mmi);
-  el("seismic-badge").className = z.mmi === "MMI I" || z.mmi === "—" ? "badge ok" : "badge warn";
+  el("seismic-badge").className = z.mmi === "MMI I" || z.mmi === "—" ? "badge" : "badge warn";
   setText("seis-pga-big", fv(ppv, 2));
   setText("seis-freq-sub", isNum(z.dominant_hz) ? `Dominant ${z.dominant_hz.toFixed(0)} Hz · ${z.source}` : "—");
   setText("seis-ground-lbl", fv(z.pga_cm_s2, 1, " cm/s²"));
@@ -345,11 +461,11 @@ function renderWaveAndSeismic(d) {
   const { xStart, w, bw } = minuteBarGeom(frame);
   const halfH = CH.yMid - CH.yTop;
   const peaks = minuteSeries(minuteHist && minuteHist.ppv_mm_s, isNum(ppv) ? ppv : undefined);
-  const col = z.source !== "Ambient" && z.source !== "—" ? "#f59e0b" : "#22c55e";
+  const col = z.source !== "Ambient" && z.source !== "—" ? "var(--accent)" : "var(--ok)";
   svg.innerHTML = frame.html + peaks.map((v, i) => {
     const h = Math.max(1.0, Math.min(1.0, v / maxAxisV) * halfH);
     const x = xStart + i * w;
-    return `<rect x="${x.toFixed(1)}" y="${(CH.yMid - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${(2 * h).toFixed(1)}" rx="0.8" fill="${col}" fill-opacity="${i === MINUTE_BINS - 1 ? 1.0 : 0.75}"/>`;
+    return `<rect x="${x.toFixed(1)}" y="${(CH.yMid - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${(2 * h).toFixed(1)}" fill="${col}" fill-opacity="${i === MINUTE_BINS - 1 ? 1.0 : 0.72}"/>`;
   }).join("");
 }
 
@@ -368,7 +484,7 @@ function niceCeiling(val, minFloor) {
 function renderSparkRain() {
   const svg = document.getElementById("spark-rain");
   if (!svg || !lastState || !lastState.rain) return;
-  const u = UNIT_SYSTEMS[unitIdx];
+  const u = activeUnits();
   const r = lastState.rain;
   const rates = minuteSeries(minuteHist && minuteHist.rain_mm_h, r.rate_mm_h).map(v => v * u.rMul);
   const hail = minuteSeries(minuteHist && minuteHist.hail_mm_h).map(v => v * u.rMul);
@@ -384,14 +500,14 @@ function renderSparkRain() {
   svg.innerHTML = frame.html + rates.map((val, i) => {
     const x = xStart + i * w;
     if (val <= 0.01 * u.rMul) {
-      return `<rect x="${x.toFixed(1)}" y="${(yBot - 3).toFixed(1)}" width="${bw.toFixed(1)}" height="3" rx="0.8" fill="rgba(142,162,198,0.38)"/>`;
+      return `<rect x="${x.toFixed(1)}" y="${(yBot - 2.5).toFixed(1)}" width="${bw.toFixed(1)}" height="2.5" fill="var(--dim)" fill-opacity="0.35"/>`;
     }
     const h = Math.max(3.0, (val / maxR) * (yBot - yTop));
     const hailH = hail[i] > 0.02 * u.rMul ? Math.min(h * 0.45, Math.max(2.0, (hail[i] / maxR) * (yBot - yTop))) : 0;
     const rainH = h - hailH;
-    let bars = `<rect x="${x.toFixed(1)}" y="${(yBot - rainH).toFixed(1)}" width="${bw.toFixed(1)}" height="${rainH.toFixed(1)}" rx="0.8" fill="${val >= 10 * u.rMul ? "#38bdf8" : "#60a5fa"}"/>`;
+    let bars = `<rect x="${x.toFixed(1)}" y="${(yBot - rainH).toFixed(1)}" width="${bw.toFixed(1)}" height="${rainH.toFixed(1)}" fill="var(--data)"/>`;
     if (hailH > 0) {
-      bars += `<rect x="${x.toFixed(1)}" y="${(yBot - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${hailH.toFixed(1)}" rx="0.8" fill="#c084fc"/>`;
+      bars += `<rect x="${x.toFixed(1)}" y="${(yBot - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${hailH.toFixed(1)}" fill="var(--accent)"/>`;
     }
     return bars;
   }).join("");
@@ -410,16 +526,17 @@ function renderLightningTimeline(d) {
   const yBot = CH.yBot;
   setText("lt-peak-lbl", `Peak ${peakStrikes}`);
   svg.innerHTML = frame.html + bins.map((cnt, i) => {
-    const h = cnt > 0 ? Math.max(5.0, (cnt / maxB) * (yBot - yTop)) : 3.0;
+    const h = cnt > 0 ? Math.max(5.0, (cnt / maxB) * (yBot - yTop)) : 2.5;
     const x = xStart + i * w;
-    const col = cnt >= 3 ? "#f59e0b" : (cnt > 0 ? "#38bdf8" : "rgba(142,162,198,0.38)");
-    return `<rect x="${x.toFixed(1)}" y="${(yBot - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="0.8" fill="${col}"/>`;
+    const col = cnt >= 3 ? "var(--danger)" : (cnt > 0 ? "var(--warn)" : "var(--dim)");
+    const op = cnt > 0 ? 1 : 0.35;
+    return `<rect x="${x.toFixed(1)}" y="${(yBot - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${col}" fill-opacity="${op}"/>`;
   }).join("");
 
   const l = d.lightning;
-  const u = UNIT_SYSTEMS[unitIdx];
+  const u = activeUnits();
   setText("lt-lock-badge", `${l.strikes_1h} ${l.strikes_1h === 1 ? "Strike" : "Strikes"} / h`);
-  el("lt-lock-badge").className = l.strikes_1h > 0 ? "badge warn" : "badge ok";
+  el("lt-lock-badge").className = l.strikes_1h > 0 ? "badge danger" : "badge";
   if (isNum(l.distance_km)) {
     const dist = conv.d(l.distance_km);
     setText("lt-dist-big", l.method === "acoustic" ? dist.toFixed(2) : `~${dist.toFixed(0)}`);
@@ -438,12 +555,12 @@ function renderLightningTimeline(d) {
 // Trends: history charts (firmware history tiers: 60 x 1 min, 24 x 1 h, 31 x 1 day + the running interval).
 // The browser only scales, labels and draws what /api/history returns (incl. min / max bands and "cum" totals).
 // ---------------------------------------------------------------------------------------------
-const U = () => UNIT_SYSTEMS[unitIdx];
+const U = () => activeUnits();
 const same = (v) => v;
 // Every plottable series. `lane` = unit group: series with the same lane share one y axis (one lane per unit,
 // stacked under a shared time axis, meteogram style). type: line | bars | dots; band: shade the interval's min..max.
 const LANES = {
-  temp: { unit: () => (U().id === "imperial" ? "°F" : "°C"), conv: (v) => conv.t(v), span: 3 },
+  temp: { unit: () => (U().tCode === "f" ? "°F" : "°C"), conv: (v) => conv.t(v), span: 3 },
   pct: { unit: () => "%", conv: same, span: 10, lo: 0, hi: 100 },
   speed: { unit: () => U().wUnit, conv: (v) => conv.w(v), span: 2, lo: 0 },
   dir: { unit: () => "from", conv: same, fixed: [0, 360] },
@@ -464,42 +581,42 @@ const LANES = {
   cms2: { unit: () => "cm/s²", conv: same, span: 0.5, lo: 0 },
 };
 const TREND_FAMILIES = [
-  { id: "temperature", label: "🌡 Temperature", series: [
-    { id: "temp", key: "temp_c", lane: "temp", label: "Temperature", color: "#38bdf8", band: true, dec: 1, on: true },
-    { id: "dew", key: "dew_point_c", lane: "temp", label: "Dew point", color: "#22c55e", dash: "5 3", dec: 1, on: true },
-    { id: "rh", key: "rh_pct", lane: "pct", label: "Humidity", color: "#a78bfa", dec: 0, on: true }] },
-  { id: "wind", label: "💨 Wind", series: [
-    { id: "wind", key: "wind_m_s", lane: "speed", label: "Wind (mean)", color: "#38bdf8", band: true, dec: 1, on: true },
-    { id: "gust", key: "wind_m_s", field: "max", lane: "speed", label: "Gust", color: "#f59e0b", width: 1.4, dec: 1, on: true },
-    { id: "dir", key: "wind_dir_deg", lane: "dir", label: "Direction", color: "#94a3b8", type: "dots", dec: 0, on: true },
-    { id: "rose", rose: true, label: "Wind rose", color: "#0ea5e9", on: true }] },
-  { id: "rain", label: "🌧 Rain", series: [
-    { id: "rain", key: "rain_mm", lane: "mm", label: "Rain", color: "#60a5fa", type: "bars", dec: 1, on: true },
-    { id: "raintot", key: "rain_mm", field: "cum", lane: "mm", label: "Rain total", color: "#1d4ed8", dec: 1, on: true },
-    { id: "rainrate", key: "rain_rate_mm_h", lane: "mmh", label: "Rain rate (peak)", color: "#0ea5e9", dec: 1 },
-    { id: "hail", key: "hail_mm", lane: "mm", label: "Hail", color: "#e2e8f0", type: "bars", dec: 1 }] },
-  { id: "pressure", label: "⏲ Pressure", series: [
-    { id: "qnh", key: "qnh_hpa", lane: "press", label: "Sea-level pressure", color: "#a855f7", band: true, dec: 1, on: true }] },
-  { id: "sun", label: "☀ Sun & UV", series: [
-    { id: "solar", key: "solar_w_m2", lane: "wm2", label: "Sunlight", color: "#f59e0b", band: true, dec: 0, on: true },
-    { id: "uv", key: "uv_index", lane: "uv", label: "UV index", color: "#c084fc", dec: 1, on: true },
-    { id: "lux", key: "lux", lane: "lux", label: "Illuminance", color: "#fde047", dec: 0 },
-    { id: "cloud", key: "cloud_pct", lane: "pct", label: "Cloud cover", color: "#94a3b8", dec: 0 }] },
-  { id: "air", label: "🍃 Air quality", series: [
-    { id: "pm1", key: "pm1", lane: "ugm3", label: "PM1.0", color: "#a3e635", dec: 1 },
-    { id: "pm25", key: "pm25", lane: "ugm3", label: "PM2.5", color: "#22c55e", dec: 1, on: true },
-    { id: "pm10", key: "pm10", lane: "ugm3", label: "PM10", color: "#84cc16", dash: "5 3", dec: 1, on: true },
-    { id: "co2", key: "co2_ppm", lane: "ppm", label: "CO₂", color: "#f97316", dec: 0, on: true },
-    { id: "voc", key: "voc_index", lane: "idx", label: "VOC index", color: "#eab308", dec: 0 },
-    { id: "nox", key: "nox_index", lane: "idx", label: "NOx index", color: "#ef4444", dec: 0 }] },
-  { id: "lightning", label: "⚡ Lightning", series: [
-    { id: "strikes", key: "strikes", lane: "count", label: "Strikes", color: "#facc15", type: "bars", dec: 0, on: true },
-    { id: "strikekm", key: "lightning_km", lane: "km", label: "Closest strike", color: "#f472b6", type: "dots", dec: 0, on: true }] },
-  { id: "station", label: "🔋 Station", series: [
-    { id: "vin", key: "vin_v", lane: "volt", label: "Supply", color: "#38bdf8", dec: 1, on: true },
-    { id: "heater", key: "heater_w", lane: "watt", label: "Heater power", color: "#f59e0b", dec: 1, on: true },
-    { id: "ppv", key: "ppv_mm_s", lane: "mms", label: "Vibration (PPV)", color: "#94a3b8", type: "bars", dec: 3 },
-    { id: "pga", key: "pga_cm_s2", lane: "cms2", label: "Acceleration (PGA)", color: "#64748b", type: "bars", dec: 2 }] },
+  { id: "temperature", label: "Temperature", series: [
+    { id: "temp", key: "temp_c", lane: "temp", label: "Temperature", color: "#e85426", band: true, dec: 1, on: true },
+    { id: "dew", key: "dew_point_c", lane: "temp", label: "Dew point", color: "#3d85b8", dash: "5 3", dec: 1, on: true },
+    { id: "rh", key: "rh_pct", lane: "pct", label: "Humidity", color: "#7c68b8", dec: 0, on: true }] },
+  { id: "wind", label: "Wind", series: [
+    { id: "wind", key: "wind_m_s", lane: "speed", label: "Wind (mean)", color: "#4e94c8", band: true, dec: 1, on: true },
+    { id: "gust", key: "wind_m_s", field: "max", lane: "speed", label: "Gust", color: "#d9921c", width: 1.4, dec: 1, on: true },
+    { id: "dir", key: "wind_dir_deg", lane: "dir", label: "Direction", color: "#8c8980", type: "dots", dec: 0, on: true },
+    { id: "rose", rose: true, label: "Wind rose", color: "#e85426", on: true }] },
+  { id: "rain", label: "Rain", series: [
+    { id: "rain", key: "rain_mm", lane: "mm", label: "Rain", color: "#3d85b8", type: "bars", dec: 1, on: true },
+    { id: "raintot", key: "rain_mm", field: "cum", lane: "mm", label: "Rain total", color: "#265c87", dec: 1, on: true },
+    { id: "rainrate", key: "rain_rate_mm_h", lane: "mmh", label: "Rain rate (peak)", color: "#4e94c8", dec: 1 },
+    { id: "hail", key: "hail_mm", lane: "mm", label: "Hail", color: "#e85426", type: "bars", dec: 1 }] },
+  { id: "pressure", label: "Pressure", series: [
+    { id: "qnh", key: "qnh_hpa", lane: "press", label: "Sea-level pressure", color: "#8c74c8", band: true, dec: 1, on: true }] },
+  { id: "sun", label: "Sun & UV", series: [
+    { id: "solar", key: "solar_w_m2", lane: "wm2", label: "Sunlight", color: "#d9921c", band: true, dec: 0, on: true },
+    { id: "uv", key: "uv_index", lane: "uv", label: "UV index", color: "#e85426", dec: 1, on: true },
+    { id: "lux", key: "lux", lane: "lux", label: "Illuminance", color: "#c29c2b", dec: 0 },
+    { id: "cloud", key: "cloud_pct", lane: "pct", label: "Cloud cover", color: "#8c8980", dec: 0 }] },
+  { id: "air", label: "Air quality", series: [
+    { id: "pm1", key: "pm1", lane: "ugm3", label: "PM1.0", color: "#5ba36d", dec: 1 },
+    { id: "pm25", key: "pm25", lane: "ugm3", label: "PM2.5", color: "#36995b", dec: 1, on: true },
+    { id: "pm10", key: "pm10", lane: "ugm3", label: "PM10", color: "#7a9e4e", dash: "5 3", dec: 1, on: true },
+    { id: "co2", key: "co2_ppm", lane: "ppm", label: "CO₂", color: "#d9752b", dec: 0, on: true },
+    { id: "voc", key: "voc_index", lane: "idx", label: "VOC index", color: "#c9961f", dec: 0 },
+    { id: "nox", key: "nox_index", lane: "idx", label: "NOx index", color: "#d94343", dec: 0 }] },
+  { id: "lightning", label: "Lightning", series: [
+    { id: "strikes", key: "strikes", lane: "count", label: "Strikes", color: "#d94343", type: "bars", dec: 0, on: true },
+    { id: "strikekm", key: "lightning_km", lane: "km", label: "Closest strike", color: "#d9921c", type: "dots", dec: 0, on: true }] },
+  { id: "station", label: "Station", series: [
+    { id: "vin", key: "vin_v", lane: "volt", label: "Supply", color: "#4e94c8", dec: 1, on: true },
+    { id: "heater", key: "heater_w", lane: "watt", label: "Heater power", color: "#e85426", dec: 1, on: true },
+    { id: "ppv", key: "ppv_mm_s", lane: "mms", label: "Vibration (PPV)", color: "#8c8980", type: "bars", dec: 3 },
+    { id: "pga", key: "pga_cm_s2", lane: "cms2", label: "Acceleration (PGA)", color: "#6b6962", type: "bars", dec: 2 }] },
 ];
 const TREND_SERIES = TREND_FAMILIES.flatMap((f) => f.series.map((s) => ({ ...s, family: f.id })));
 const MAX_LANES = 6;
@@ -895,7 +1012,7 @@ function renderRecords() {
 }
 
 // ---- wind rose (firmware: /api/windrose), stacked by speed class ----
-const ROSE_COLORS = ["#bae6fd", "#7dd3fc", "#38bdf8", "#0ea5e9", "#0369a1", "#f59e0b"];
+const ROSE_COLORS = ["#b8cde0", "#8ab2d4", "#5c96c6", "#3576ad", "#d9921c", "#e85426"];
 function renderRose() {
   const svg = el("rose-svg");
   if (!svg || !roseSelected() || !roseData || !Array.isArray(roseData.pct)) return;
@@ -953,7 +1070,7 @@ function applyTelemetry(d) {
   lastState = d;
   lastDataMs = Date.now();
   updateLinkPill();
-  const u = UNIT_SYSTEMS[unitIdx];
+  const u = activeUnits();
   const e = d.environment, w = d.wind, r = d.rain, s = d.solar, a = d.astronomy, q = d.air_quality;
   const pDec = u.pUnit === "inHg" ? 2 : 0;
   const rDec = u.rUnit === "in" ? 2 : 1;
@@ -977,7 +1094,7 @@ function applyTelemetry(d) {
   setText("hc-baro", isNum(e.qnh_hpa) ? `${conv.p(e.qnh_hpa).toFixed(pDec)} ${u.pUnit} ${arrowP}` : "—");
   setText("hc-rain", `${r.state} · ${conv.r(r.today_mm).toFixed(rDec)} ${u.rUnit}`);
   setText("hc-aqi", `Air: ${q.level} (${fv(q.aqi, 0)})`);
-  el("hc-aqi-dot").style.background = !isNum(q.aqi) ? "#64748b" : (q.aqi <= 50 ? "#22c55e" : (q.aqi <= 100 ? "#f59e0b" : "#ef4444"));
+  el("hc-aqi-dot").style.background = !isNum(q.aqi) ? "var(--dim)" : (q.aqi <= 50 ? "var(--ok)" : (q.aqi <= 100 ? "var(--warn)" : "var(--danger)"));
 
   // ---- 1. Wind ----
   const bft = isNum(w.beaufort) ? Math.min(12, Math.max(0, Math.round(w.beaufort))) : null;
@@ -996,7 +1113,7 @@ function applyTelemetry(d) {
   el("wind-range-span").style.left = `${lullP.toFixed(0)}%`;
   el("wind-range-span").style.width = `${Math.max(6, gustP - lullP).toFixed(0)}%`;
   el("wind-avg-dot").style.left = `${clampPct(w.speed_m_s, 0, scaleW).toFixed(0)}%`;
-  const ldDec = unitIdx === 1 ? 2 : 1;
+  const ldDec = u.lUnit === "lb/ft²" ? 2 : 1;
   setText("wload-min", fv(conv.l(w.load_min_1h_kg_m2), ldDec));
   setText("wload-trend-lbl", fv(conv.l(w.load_kg_m2), ldDec));
   setText("wload-max", isNum(w.load_max_1h_kg_m2) ? `${conv.l(w.load_max_1h_kg_m2).toFixed(ldDec)} ${u.lUnit}` : "—");
@@ -1015,7 +1132,7 @@ function applyTelemetry(d) {
   el("rh-arc").setAttribute("stroke-dasharray", `${((e.humidity_rh || 0) / 100 * 220).toFixed(0)} 220`);
   setText("temp-min-lbl", fv(conv.t(e.temp_min_24h_c), 1, "°"));
   setText("temp-max-lbl", fv(conv.t(e.temp_max_24h_c), 1, "°"));
-  const tt = isNum(e.temp_trend_c_per_h) ? e.temp_trend_c_per_h * (unitIdx === 1 ? 1.8 : 1.0) : null;
+  const tt = isNum(e.temp_trend_c_per_h) ? e.temp_trend_c_per_h * u.tScale : null;
   setText("temp-trend-lbl", !isNum(tt) ? "—" : (tt > 0.15 ? `↗ +${tt.toFixed(1)}°/h · Warming` : (tt < -0.15 ? `↘ ${tt.toFixed(1)}°/h · Cooling` : `→ ${tt.toFixed(1)}°/h · Steady`)));
   if (isNum(e.temp_min_24h_c) && isNum(e.temp_max_24h_c) && isNum(e.temp_c)) {
     const lo = e.temp_min_24h_c - 3.5, hi = e.temp_max_24h_c + 3.5;
@@ -1026,7 +1143,7 @@ function applyTelemetry(d) {
   }
   setText("env-dew", fv(conv.t(e.dew_point_c), 1, "°"));
   const spread = isNum(e.temp_c) && isNum(e.dew_point_c) ? e.temp_c - e.dew_point_c : null;
-  const spreadDisp = isNum(spread) ? spread * (unitIdx === 1 ? 1.8 : 1.0) : null;
+  const spreadDisp = isNum(spread) ? spread * u.tScale : null;
   setText("fog-risk-lbl", !isNum(spread) ? "—" : (spread <= 2.0 ? `Fog risk (${spreadDisp.toFixed(1)}°)` : `${spreadDisp.toFixed(1)}° gap`));
   setText("env-wetbulb", fv(conv.t(e.wet_bulb_c), 1, "°"));
   setText("wetbulb-sub", !isNum(e.wet_bulb_c) ? "—" : (e.wet_bulb_c <= 0.5 ? "Snow (< 0.5°)" : (e.wet_bulb_c >= 24.0 ? "Heat limit" : "Rain phase")));
@@ -1044,6 +1161,10 @@ function applyTelemetry(d) {
   }
   setText("env-qnh", fv(conv.p(e.qnh_hpa), pDec));
   setText("env-qnh-unit", u.pUnit);
+  const pdLbl = u.pUnit === "inHg" ? 1 : 0;
+  setText("baro-lbl-lo", `${conv.p(980).toFixed(pdLbl)} Rain`);
+  setText("baro-lbl-mid", `${conv.p(1010).toFixed(pdLbl)}`);
+  setText("baro-lbl-hi", `Fair ${conv.p(1040).toFixed(pdLbl)}`);
   setText("env-zambretti", e.forecast);
   setText("baro-rain-prob", `Rain Chance ${fv(e.rain_prob_pct, 0, "%")}`);
   el("baro-rain-prob-fill").style.width = `${isNum(e.rain_prob_pct) ? e.rain_prob_pct : 0}%`;
@@ -1060,6 +1181,7 @@ function applyTelemetry(d) {
   el("rain-state").className = r.raining ? "badge info" : "badge ok";
   setText("rain-rate", r.sensor_ok ? conv.r(r.rate_mm_h).toFixed(rDec) : "—");
   setText("rain-rate-unit", `${u.rUnit}/h · ${r.state}`);
+  setText("rain-chart-title", `Precipitation Rate (${u.rUnit}/h)`);
   setText("rain-daily", `${conv.r(r.today_mm).toFixed(rDec)} ${u.rUnit}`);
   el("rain-water").style.height = `${Math.max(6, clampPct(r.today_mm, 0, 35)).toFixed(0)}%`;
   setText("trend-rain-1h", `${conv.r(r.last_hour_mm).toFixed(rDec)} ${u.rUnit}`);
@@ -1176,7 +1298,7 @@ const QC_LABELS = {
 };
 const QC_CARDS = {   // Now-tab card (data-inspect) -> its quality-checked measurements
   temp: ["temp_c", "rh_pct"], baro: ["pressure_hpa"], wind: ["wind_speed", "wind_dir"], rain: ["rain_rate"],
-  solar: ["irradiance", "uv_index"], air: ["pm2_5", "co2_ppm"],
+  solar: ["irradiance", "uv_index"], sky: ["irradiance"], air: ["pm2_5", "co2_ppm"], lightning: [], seismic: [],
 };
 const QC_RANK = { good: 0, missing: 1, suspect: 2, fail: 3 };
 // Live reading per health entry (unit-aware formatting only; the status and the reason come from the firmware)
@@ -1184,10 +1306,10 @@ const HEALTH_VALUES = {
   supply: (d) => fv(d.heater.vin_v, 1, " V"),
   rail_5v: (d) => fv(d.heater.rail_logic_v, 2, " V"),
   rail_heat: (d) => fv(d.heater.rail_heat_v, 2, " V"),
-  wind: (d) => (isNum(d.wind.speed_m_s) ? `${fv(conv.w(d.wind.speed_m_s), 1)} ${UNIT_SYSTEMS[unitIdx].wUnit} from ${fv(d.wind.dir_deg, 0, "°")} · sound ${fv(d.wind.sound_m_s, 1, " m/s")}` : ""),
-  rain: (d) => (d.rain.sensor_ok ? `${d.rain.raining ? `${fv(conv.r(d.rain.rate_mm_h), 1)} ${UNIT_SYSTEMS[unitIdx].rUnit}/h` : "dry"} · today ${fv(conv.r(d.rain.today_mm), 1)} ${UNIT_SYSTEMS[unitIdx].rUnit}` : ""),
-  thermo: (d) => (isNum(d.environment.temp_c) ? `${fv(conv.t(d.environment.temp_c), 1)}${UNIT_SYSTEMS[unitIdx].tUnit} · ${fv(d.environment.humidity_rh, 0, " % RH")}` : ""),
-  baro: (d) => (isNum(d.environment.qnh_hpa) ? `${fv(conv.p(d.environment.qnh_hpa), UNIT_SYSTEMS[unitIdx].pUnit === "inHg" ? 2 : 1)} ${UNIT_SYSTEMS[unitIdx].pUnit} sea level` : ""),
+  wind: (d) => (isNum(d.wind.speed_m_s) ? `${fv(conv.w(d.wind.speed_m_s), 1)} ${activeUnits().wUnit} from ${fv(d.wind.dir_deg, 0, "°")} · sound ${fv(d.wind.sound_m_s, 1, " m/s")}` : ""),
+  rain: (d) => (d.rain.sensor_ok ? `${d.rain.raining ? `${fv(conv.r(d.rain.rate_mm_h), 1)} ${activeUnits().rUnit}/h` : "dry"} · today ${fv(conv.r(d.rain.today_mm), 1)} ${activeUnits().rUnit}` : ""),
+  thermo: (d) => (isNum(d.environment.temp_c) ? `${fv(conv.t(d.environment.temp_c), 1)}${activeUnits().tUnit} · ${fv(d.environment.humidity_rh, 0, " % RH")}` : ""),
+  baro: (d) => (isNum(d.environment.qnh_hpa) ? `${fv(conv.p(d.environment.qnh_hpa), activeUnits().pDecFine)} ${activeUnits().pUnit} sea level` : ""),
   co2: (d) => (isNum(d.air_quality.co2_ppm) ? fv(d.air_quality.co2_ppm, 0, " ppm") : ""),
   voc: (d) => (isNum(d.air_quality.voc_index) ? `VOC ${fv(d.air_quality.voc_index, 0)} · NOx ${fv(d.air_quality.nox_index, 0)}` : ""),
   pm: (d) => (isNum(d.air_quality.pm2_5) ? `PM2.5 ${fv(d.air_quality.pm2_5, 1)} · PM10 ${fv(d.air_quality.pm10, 1, " µg/m³")}` : ""),
@@ -1199,12 +1321,12 @@ const HEALTH_VALUES = {
     const behind = isNum(s.lux_behind_dome) ? ` · ${s.lux_behind_dome >= 1000 ? `${(s.lux_behind_dome / 1000).toFixed(1)} klx` : `${Math.round(s.lux_behind_dome)} lx`} behind the dome` : "";
     return `${lux} · UV ${fv(s.uv_index, 1)}${behind}`;
   },
-  reflector_heater: (d) => (isNum(d.heater.reflector_c) ? `${fv(conv.t(d.heater.reflector_c), 1)}${UNIT_SYSTEMS[unitIdx].tUnit} · ${fv(d.heater.reflector_w, 1, " W")}` : ""),
-  probe_heater: (d) => (isNum(d.heater.probe_c) ? `${fv(conv.t(d.heater.probe_c), 1)}${UNIT_SYSTEMS[unitIdx].tUnit} · ${d.heater.probe_on ? "heating" : "off"}` : ""),
+  reflector_heater: (d) => (isNum(d.heater.reflector_c) ? `${fv(conv.t(d.heater.reflector_c), 1)}${activeUnits().tUnit} · ${fv(d.heater.reflector_w, 1, " W")}` : ""),
+  probe_heater: (d) => (isNum(d.heater.probe_c) ? `${fv(conv.t(d.heater.probe_c), 1)}${activeUnits().tUnit} · ${d.heater.probe_on ? "heating" : "off"}` : ""),
   wifi: (d) => (d.wifi && d.wifi.connected ? `${d.wifi.rssi_dbm} dBm` : ""),
   lightning: (d) => {
     const l = d.lightning;
-    const last = isNum(l.distance_km) ? ` · last ${fv(conv.d(l.distance_km), 0)} ${UNIT_SYSTEMS[unitIdx].dUnit}` : "";
+    const last = isNum(l.distance_km) ? ` · last ${fv(conv.d(l.distance_km), 0)} ${activeUnits().dUnit}` : "";
     const dist = isNum(l.disturbers_10min) ? ` · ${l.disturbers_10min} disturbers / 10 min` : "";
     return `${l.strikes_today} strikes today${last} · antenna ${fv(l.antenna_khz, 1, " kHz")}${dist}`;
   },
@@ -1227,10 +1349,11 @@ function renderHealth(d) {
   list.innerHTML = d.health.map((h) => {
     let value = "";
     try { value = HEALTH_VALUES[h.id] ? HEALTH_VALUES[h.id](d) : ""; } catch (_) { value = ""; }
+    const label = h.id === "rail_heat" ? "Heater power rail" : h.label;
     // secondary: what it is; primary: the reading (or the problem when there is no reading)
     const primary = value || h.detail || "—";
     const note = value ? h.detail : "";
-    return `<div class="health-item ${h.status}"><span class="health-dot"></span><span class="health-label">${h.label}</span>` +
+    return `<div class="health-item ${h.status}"><span class="health-dot"></span><span class="health-label">${label}</span>` +
       `<span class="health-value">${primary}</span>` + (note ? `<span class="health-detail">${note}</span>` : "") + "</div>";
   }).join("");
   const q = d.quality || {};
@@ -1250,7 +1373,7 @@ function renderHealth(d) {
       if (header) header.appendChild(b);
     }
     b.className = `badge qc-badge ${worst === "fail" ? "danger" : "warn"}`;
-    b.textContent = worst === "fail" ? "⚠ sensor fault" : "⚠ check data";
+    b.textContent = worst === "fail" ? "Sensor fault" : "Check data";
   });
 }
 
@@ -1328,6 +1451,20 @@ function loadConfig() {
   }).catch(logErr);
 }
 
+function setRsHighlight(key) {
+  rsHiField = rsHiField === key ? null : key;
+  document.querySelectorAll("[data-rsf]").forEach((node) => {
+    node.classList.toggle("hi", node.dataset.rsf === rsHiField);
+  });
+}
+for (const id of ["rs485-frame", "rs485-decode"]) {
+  const node = el(id);
+  if (node) node.addEventListener("click", (ev) => {
+    const t = ev.target.closest("[data-rsf]");
+    if (t) setRsHighlight(t.dataset.rsf);
+  });
+}
+
 function loadSetupStatus() {
   return fetch("/api/config").then(r => r.json()).then((c) => { stationCfg = c; renderSetupStatus(c); }).catch(logErr);
 }
@@ -1359,12 +1496,23 @@ function renderSetupStatus(c) {
       ["Line settings", `${rs.baud} baud 8N1 · address ${rs.address}`],
     ]);
     const frame = (rs.frame || "").trim();
-    el("rs485-frame").textContent = frame || "—";
-    const fm = /^\$AM\d*,(.*)\*([0-9A-F]{4})$/.exec(frame);
-    const vals = fm ? fm[1].split(",") : [];
-    el("rs485-decode").innerHTML = (rs.fields || []).map((f, i) => `<div class="rs-field"><span><i>${i + 1}</i>${f.label}</span>` +
+    const fm = /^(\$AM\d*),(.+)\*([0-9A-F]{4})$/.exec(frame);
+    const vals = fm ? fm[2].split(",") : [];
+    const fields = rs.fields || [];
+    if (fm) {
+      el("rs485-frame").innerHTML = `<span class="rs-dim">${fm[1]}</span>` +
+        vals.map((v, i) => {
+          const f = fields[i];
+          const tip = f ? `#${i + 1} ${f.label}: ${v ? `${v} ${f.unit}` : "—"}` : `#${i + 1}`;
+          return `<span class="rs-dim">,</span><span class="rs-tok${rsHiField === String(i) ? " hi" : ""}" data-rsf="${i}" title="${tip}">${v}</span>`;
+        }).join("") +
+        `<span class="rs-dim">*</span><span class="rs-tok${rsHiField === "crc" ? " hi" : ""}" data-rsf="crc" title="Checksum (CRC-16/MODBUS)">${fm[3]}</span>`;
+    } else {
+      el("rs485-frame").textContent = frame || "—";
+    }
+    el("rs485-decode").innerHTML = fields.map((f, i) => `<div class="rs-field${rsHiField === String(i) ? " hi" : ""}" data-rsf="${i}"><span><i>${i + 1}</i>${f.label}</span>` +
       `<b>${vals[i] ? `${vals[i]} ${f.unit}` : "—"}</b></div>`).join("") +
-      (fm ? `<div class="rs-field"><span><i>*</i>Checksum (CRC-16/MODBUS)</span><b>${fm[2]}</b></div>` : "");
+      (fm ? `<div class="rs-field${rsHiField === "crc" ? " hi" : ""}" data-rsf="crc"><span><i>*</i>Checksum (CRC-16/MODBUS)</span><b>${fm[3]}</b></div>` : "");
   }
   const cr = c.crown;
   const ota = c.ota;
@@ -1629,8 +1777,8 @@ function renderCal(st) {
     if (UI_ONLY_KINDS.includes(kind)) {
       if (kind === "still_air") {
         const ws = stationCfg && stationCfg.wind_cal_status ? stationCfg.wind_cal_status : "—";
-        stamp.textContent = ws.startsWith("ok") ? "done" : (ws === "running" ? "running" : "not done");
-        stamp.className = `badge ${ws.startsWith("ok") ? "ok" : "info"} cal-stamp`;
+        stamp.textContent = ws.startsWith("ok") ? "done" : (ws === "running" ? "running" : "not run yet");
+        stamp.className = `badge ${ws.startsWith("ok") ? "ok" : ""} cal-stamp`;
         const msg = card.querySelector(".cal-msg");
         msg.textContent = `Last result: ${ws}`;
         msg.className = `cal-msg ${ws.startsWith("ok") ? "ok" : (ws.startsWith("never") || ws === "running" ? "" : "fail")}`;
@@ -1645,8 +1793,8 @@ function renderCal(st) {
       return;
     }
     const unix = st.stamps ? st.stamps[kind] : 0;
-    stamp.textContent = unix > 1 ? new Date(unix * 1000).toLocaleDateString() : (unix === 1 ? "applied" : "never");
-    stamp.className = `badge ${unix > 0 ? "ok" : "info"} cal-stamp`;
+    stamp.textContent = unix > 1 ? new Date(unix * 1000).toLocaleDateString() : (unix === 1 ? "applied" : "not run yet");
+    stamp.className = `badge ${unix > 0 ? "ok" : ""} cal-stamp`;
     const btn = (cmd) => card.querySelector(`[data-cmd="${cmd}"]`);
     if (btn("finish")) btn("finish").disabled = !(mine && running);
     if (btn("apply")) btn("apply").disabled = !(mine && st.state === "done" && st.ok && !st.applied);

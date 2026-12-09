@@ -126,6 +126,54 @@ check(/LIVE/.test(el("pill-link-txt").textContent), "connection badge LIVE after
 const html = readFileSync(join(DATA, "index.html"), "utf8");
 check(!/id="(hero-temp|hc-wind|env-qnh|aq-co2)"[^>]*>[^<]*\d/.test(html), "no hard-coded readings in index.html");
 
+// ---- Braun Meteo UI guarantees: unique inspect cards, calibration SVGs, Setup sub-tabs, granular units, RS-485 highlight, theme hygiene
+const inspectKeys = [...html.matchAll(/data-inspect="([^"]+)"/g)].map((m) => m[1]);
+check(inspectKeys.length === 9 && new Set(inspectKeys).size === 9, `9 unique data-inspect cards (got ${inspectKeys.join(",")})`);
+check((html.match(/class="cal-svg"/g) || []).length >= 10, "calibration SVG illustrations preserved");
+for (const sub of ["display", "network", "rs485", "system"]) {
+  check(html.includes(`data-subtab="${sub}"`) && html.includes(`id="sub-${sub}"`), `Setup sub-tab ${sub} present`);
+  run(`showSubtab("${sub}");`);
+}
+
+// Theme toggle + sky-hero must never inject inline dark-navy background (breaks Light mode)
+run(`applyTheme("light"); applyTelemetry(__state);`);
+check(context.document.documentElement.getAttribute !== undefined && store.aeromet_theme === "light", "light theme persisted");
+check(el("theme-status-badge").textContent === "Light", "theme status badge updated to Light");
+check(!el("sky-hero").style.background, "sky-hero uses CSS tokens, no inline dark gradient");
+run(`applyTheme("dark");`);
+
+// Granular units: Metric (km/h + mmHg) and Imperial (inHg + in/h) across cards, barometer dial & all 9 inspect modals
+run(`unitPrefs = { ...UNIT_PRESETS.metric_kmh }; applyUnitsChanged();`);
+check(el("env-qnh-unit").textContent === "mmHg", "mmHg pressure unit applied");
+check(el("baro-lbl-lo").textContent === "735 Rain" && el("baro-lbl-hi").textContent === "Fair 780", "barometer dial labels converted to mmHg");
+check(el("wind-unit-dir").textContent.startsWith("km/h"), "km/h wind unit applied");
+check(JSON.parse(store.aeromet_units).press === "mmhg", "granular unitPrefs persisted to localStorage");
+for (const kind of inspectKeys) {
+  run(`openInspectModal("${kind}", __state);`);
+  check(el("modal-body").innerHTML.includes("m-kv") && !el("modal-body").innerHTML.includes("undefined"), `inspect modal "${kind}" renders cleanly`);
+}
+run(`openInspectModal("baro", __state);`);
+check(el("modal-body").innerHTML.includes("mmHg"), "inspect modal respects mmHg pressure unit");
+run(`openInspectModal("wind", __state);`);
+check(el("modal-body").innerHTML.includes("km/h"), "inspect modal respects km/h wind unit");
+
+run(`unitPrefs = { ...UNIT_PRESETS.imperial }; applyUnitsChanged();`);
+check(el("baro-lbl-lo").textContent === "28.9 Rain", "barometer dial labels converted to inHg");
+check(el("rain-chart-title").textContent === "Precipitation Rate (in/h)", "rain chart title converted to in/h");
+run(`unitPrefs = { ...UNIT_PRESETS.metric }; applyUnitsChanged();`);
+
+// RS-485 interactive frame <-> decoder cross-highlighting persists across status refreshes
+run(`setRsHighlight("7"); renderSetupStatus(__config);`);
+check(el("rs485-frame").innerHTML.includes('class="rs-tok hi" data-rsf="7"'), "RS-485 frame highlights selected token");
+check(el("rs485-decode").innerHTML.includes('class="rs-field hi" data-rsf="7"'), "RS-485 decode highlights matching row");
+check(el("rs485-frame").innerHTML.includes('data-rsf="crc"'), "RS-485 CRC token clickable");
+run(`setRsHighlight("7"); renderSetupStatus(__config);`);
+check(!el("rs485-frame").innerHTML.includes("rs-tok hi"), "RS-485 highlight toggles off cleanly");
+
+// Plain-language rail copy (no raw KiCad "+12V_HEAT rail" leak)
+check(!el("health-list").innerHTML.includes("+12V_HEAT"), "no raw +12V_HEAT net label in health list");
+check(el("health-list").innerHTML.includes("Heater power rail"), "plain-language Heater power rail shown");
+
 if (failures) {
   console.error(`${failures} check(s) failed`);
   process.exit(1);

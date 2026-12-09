@@ -68,7 +68,7 @@ displays it.
 | live readings, forecast, sun & moon, air quality, lightning | any metrics from 1 hour to 6 months, wind rose, records, CSV export |
 | **Calibration** | **Setup** |
 | [<img src="docs/images/webui_calibration.png" alt="Calibration tab">](docs/images/webui_calibration.png) | [<img src="docs/images/webui_setup.png" alt="Setup tab">](docs/images/webui_setup.png) |
-| station health, home calibration with household items | Wi-Fi, MQTT / Home Assistant, RS-485 monitor, firmware update |
+| station health, home calibration with household items | display & units (`m/s`, `km/h`, `mmHg`, `inHg`), Wi-Fi, MQTT, RS-485 bus, OTA |
 
 Also: MQTT with Home Assistant auto-discovery, and an RS-485 poll / response protocol (CRC-16 frames with every
 sensor) for wired loggers.
@@ -96,7 +96,7 @@ time (`2026.10.24.0040`); the firmware reports the same version.
 | File | Use |
 | :--- | :--- |
 | `usb-flash-firmware.bin` | first flash of a new board over USB: `esptool.py --chip esp32c6 write_flash 0x0 usb-flash-firmware.bin` |
-| `firmware.bin` | later updates from the Web UI (Setup → Firmware update); carries the crown firmware too |
+| `firmware.bin` | later updates from the Web UI (Setup → System & OTA); carries the crown firmware too |
 | `aeromet-hardware.zip` | complete manufacturing package (`boards/`, `enclosure/`, `optics/`, `docs/`, BOMs) |
 | `SHA256SUMS.txt` | SHA-256 checksums for every release file above |
 
