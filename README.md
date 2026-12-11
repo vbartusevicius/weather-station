@@ -1,123 +1,176 @@
-# AeroMet V1 — Solid-State Roof Weather & Air-Quality Station
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme-banner-light.svg">
+    <img alt="AeroMet V1 — Solid-state rooftop weather and air-quality station with zero moving parts" src="docs/assets/readme-banner-light.svg" width="840">
+  </picture>
+</p>
 
-[![CI](https://github.com/vbartusevicius/weather-station/actions/workflows/ci.yml/badge.svg)](https://github.com/vbartusevicius/weather-station/actions/workflows/ci.yml)
+<h1 align="center">AeroMet V1</h1>
 
-Open-source rooftop weather and air-quality station with **no moving parts** (`Ø 96 × 235 mm`, UV-stabilised ASA):
-ultrasonic wind, acoustic rain and hail, UV / sunlight / night-sky brightness, temperature, humidity, pressure, lightning,
-PM1 / PM2.5 / PM10, VOC / NOx and true CO₂. It runs from `12–32 V DC`, talks Wi-Fi and RS-485, serves its own web
-dashboard and appears in Home Assistant by itself.
+<p align="center">
+  <strong>A solid-state rooftop weather &amp; air-quality station with zero moving parts — wind, rain, hail, UV, lightning, PM2.5, VOC &amp; CO₂.</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/vbartusevicius/weather-station/actions/workflows/ci.yml"><img src="https://github.com/vbartusevicius/weather-station/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <img src="https://img.shields.io/badge/Stage-P2%20Pre--EVT%20(0%20Built)-d97706" alt="Stage: Pre-EVT">
+  <a href="LICENSE.md"><img src="https://img.shields.io/badge/Hardware-CERN--OHL--P--2.0-0969da" alt="CERN-OHL-P-2.0 hardware license"></a>
+  <a href="LICENSE.md"><img src="https://img.shields.io/badge/Firmware-MIT-2ea043" alt="MIT firmware license"></a>
+</p>
+
+<p align="center">
+  <a href="#try-it-in-60-seconds">Try the Web UI</a> ·
+  <a href="#what-it-measures">What It Measures</a> ·
+  <a href="#how-it-works">How It Works</a> ·
+  <a href="#hardware">Hardware</a> ·
+  <a href="#build-one">Build One</a> ·
+  <a href="#development">Development</a>
+</p>
 
 <table>
   <tr>
-    <td width="34%"><img src="hardware/releases/v1/enclosure/renders/iso.png" alt="AeroMet station, 3D render"></td>
-    <td width="66%"><img src="docs/images/webui_now.png" alt="Web UI: Now tab"></td>
+    <td width="34%"><img src="hardware/releases/v1/enclosure/renders/iso.png" alt="AeroMet V1 solid-state weather station 3D render (96 x 235 mm)"></td>
+    <td width="66%"><img src="docs/images/webui_now.png" alt="AeroMet V1 offline Web UI Now dashboard"></td>
   </tr>
 </table>
 
-[What it measures](#what-it-measures) · [Hardware](#hardware) · [Web UI](#web-ui) · [Build one](#build-one) ·
-[Firmware](#firmware) · [Development](#development)
+---
 
-## What it measures
+## Try It in 60 Seconds
 
-| Measurement | Sensor | Range |
+Run the real embedded Web UI locally on simulated weather &amp; air-quality data — no hardware needed:
+
+```bash
+python3 station/scripts/mock_webui_server.py
+# Open http://127.0.0.1:8765
+```
+
+Flash a new board over USB-C using `usb-flash-firmware.bin` from [Releases](https://github.com/vbartusevicius/weather-station/releases):
+
+```bash
+esptool.py --chip esp32c6 write_flash 0x0 usb-flash-firmware.bin
+```
+
+---
+
+## What It Measures
+
+| Measurement | Sensor | Design Target Range |
 | :--- | :--- | :--- |
-| Wind speed & direction | 4× 40 kHz ultrasonic transducers, time of flight (STM32G431 crown) | 0–60 m/s, 0.1° |
-| Rain & hail | 4 piezo discs under the lid, acoustic impacts | 0–200 mm/h, hail size |
-| UV index, UV-A / UV-B, sunlight, night sky | GUVB-C21SD + GUVA-C22SD photodiodes + TSL25911 under a PTFE dome | UVI 0–16+, 0.0002–88 000 lx |
-| Temperature & humidity | Sensirion SHT40 in a 5-plate radiation shield | ±0.2 °C, ±1.8 % RH |
-| Pressure & thunder | Bosch BMP585 | ±0.06 hPa |
-| Particulates | Plantower PMSA003I | PM1 / PM2.5 / PM10 |
-| VOC & NOx | Sensirion SGP41 + Gas Index Algorithm | index 1–500 |
-| CO₂ | Sensirion SCD41 (heated below −8 °C) | 400–5000 ppm |
-| Lightning | AS3935 + 500 kHz ferrite antenna | 1–40 km |
-| Compass, tilt, vibration | MMC5983MA + LSM6DS3 | heading, mast tilt, ground vibration |
+| Wind speed &amp; direction | `4×` 40 kHz ultrasonic transducers, time-of-flight (`STM32G431` crown) | `0–60 m/s`, `0.1°` |
+| Rain &amp; hail | `4×` piezo discs under crown lid, acoustic impacts | `0–200 mm/h`, hail size |
+| UV index, UV-A/B, sunlight &amp; night sky | `GUVB-C21SD` + `GUVA-C22SD` + `TSL25911` under PTFE dome | UVI `0–16+`, `0.0002–88 000 lx` |
+| Temperature &amp; humidity | `Sensirion SHT40` in 5-plate radiation shield | `±0.2 °C`, `±1.8 % RH` |
+| Pressure &amp; thunder | `Bosch BMP585` | `±0.06 hPa` |
+| Particulates | `Plantower PMSA003I` | `PM1 / PM2.5 / PM10` |
+| VOC &amp; NOx | `Sensirion SGP41` + Gas Index Algorithm | Index `1–500` |
+| CO₂ | `Sensirion SCD41` (thermostat-heated below `−8 °C`) | `400–5000 ppm` |
+| Lightning | `AS3935` + 500 kHz ferrite antenna | `1–40 km` |
+| Compass, tilt &amp; vibration | `MMC5983MA` + `LSM6DS3TR-C` | Heading, mast tilt, vibration |
 
-Full sensor, enclosure and board reference: **[docs/hardware.md](docs/hardware.md)**.
+Full sensor, enclosure, and board reference: **[docs/hardware.md](docs/hardware.md)**.
+
+---
+
+## How It Works
+
+```mermaid
+flowchart LR
+  subgraph Crown["Crown · STM32G431"]
+    W["4× 40 kHz Ultrasonic Wind"] --> DSP["Real-Time ToF / Piezo /<br/>AS3935 Crown DSP"]
+    R["4× Piezo Rain &amp; Hail"] --> DSP
+    L["AS3935 Lightning"] --> DSP
+  end
+  Crown -- "Internal I²C / Bus" --> Base["Base · XIAO ESP32-C6<br/>12–32 V DC"]
+  S["SHT40 · BMP585 · SCD41<br/>SGP41 · PMSA003I · UV/Lux"] --> Base
+  Base --> UI["Offline Web UI<br/>Now · Trends · Calibration"]
+  Base --> HA["MQTT → Home Assistant<br/>Auto-Discovery"]
+  Base --> RS["RS-485 Poll / Response<br/>CRC-16 $AM Frames"]
+```
+
+- **Hard real-time crown:** The `STM32G431` handles microsecond ultrasonic time-of-flight bursts, piezo rain/hail impacts, and lightning interrupts cleanly away from Wi-Fi jitter.
+- **Sensor fusion &amp; telemetry:** The `ESP32-C6` reads the 10+ base/probe/dome I²C sensors, computes every metric in firmware, and updates the crown automatically on OTA.
+- **No cloud, no app:** Serves a responsive local Web UI (`Now`, `Trends`, `Calibration`, `Setup`), publishes Home Assistant MQTT discovery, and answers CRC-16 RS-485 polls for wired loggers.
+
+---
 
 ## Hardware
 
-| Cutaway | Exploded | Every board on one breakaway panel |
+| Cutaway | Exploded (`13` Printed Parts) | All Boards on One Breakaway Panel |
 | :---: | :---: | :---: |
-| <img src="hardware/releases/v1/enclosure/renders/section.png" alt="Cutaway"> | <img src="hardware/releases/v1/enclosure/renders/exploded.png" alt="Exploded view"> | <img src="docs/images/pcb_panel.png" alt="PCB panel, KiCad 3D render"> |
-| radiation shield, probe cartridge, base bay | 13 printed parts, bayonet and threaded joints | crown, main, probe, power, dome, reflector + legacy dome (4-layer, 120.1 × 76.1 mm) |
+| <img src="hardware/releases/v1/enclosure/renders/section.png" alt="AeroMet V1 cutaway showing radiation shield, probe cartridge and base bay"> | <img src="hardware/releases/v1/enclosure/renders/exploded.png" alt="AeroMet V1 exploded view of 13 printed parts with bayonet and threaded joints"> | <img src="docs/images/pcb_panel.png" alt="KiCad 3D render of the 120.1 x 76.1 mm 4-layer breakaway panel"> |
+| Radiation shield, probe cartridge, base bay | `Ø 96 × 235 mm` ASA/PA12, bayonet seals | `crown`, `main`, `probe`, `power`, `dome`, `reflector` (`120.1 × 76.1 mm`) |
 
 <details>
-<summary><b>More renders</b>: inside view, every printed part, board plots</summary>
+<summary><strong>Web UI gallery</strong>: Trends, Calibration &amp; Setup tabs</summary>
 
-| Inside | Base | Pagoda | Wind tunnel |
-| :---: | :---: | :---: | :---: |
-| ![Inside](hardware/releases/v1/enclosure/renders/inside.png) | ![base](hardware/releases/v1/enclosure/renders/base.png) | ![pagoda](hardware/releases/v1/enclosure/renders/pagoda.png) | ![wind_tunnel](hardware/releases/v1/enclosure/renders/wind_tunnel.png) |
-| **Crown base** | **Crown lid** | **Struts** | **Probe sleeve** |
-| ![crown_base](hardware/releases/v1/enclosure/renders/crown_base.png) | ![crown](hardware/releases/v1/enclosure/renders/crown.png) | ![struts](hardware/releases/v1/enclosure/renders/struts.png) | ![probe_sleeve_front](hardware/releases/v1/enclosure/renders/probe_sleeve_front.png) |
+<br>
 
-Board plots (top / bottom SVG): [crown](hardware/releases/v1/crown/renders/top.svg) ·
-[main](hardware/releases/v1/main/renders/top.svg) · [probe](hardware/releases/v1/probe/renders/top.svg) ·
-[power](hardware/releases/v1/power/renders/top.svg) · [dome](hardware/releases/v1/dome/renders/top.svg) ·
-[reflector](hardware/releases/v1/reflector/renders/top.svg) · [panel](hardware/releases/v1/panel/renders/top.svg)
+| Trends (1 h – 6 mo, Wind Rose, CSV) | Calibration &amp; Station Health |
+| :---: | :---: |
+| [<img src="docs/images/webui_trends.png" alt="Trends tab with multi-metric charts and wind rose">](docs/images/webui_trends.png) | [<img src="docs/images/webui_calibration.png" alt="Calibration tab with home calibration routines">](docs/images/webui_calibration.png) |
+| **Setup (Units, Wi-Fi, MQTT, RS-485, OTA)** | |
+| [<img src="docs/images/webui_setup.png" alt="Setup tab for display units, Wi-Fi, MQTT, RS-485 and OTA">](docs/images/webui_setup.png) | |
 
 </details>
 
-## Web UI
+<details>
+<summary><strong>More hardware renders &amp; SVG board plots</strong></summary>
 
-The station serves its dashboard over Wi-Fi (no cloud, no app). Every value is computed by the firmware; the page only
-displays it.
+<br>
 
-| Now | Trends |
-| :---: | :---: |
-| [<img src="docs/images/webui_now.png" alt="Now tab">](docs/images/webui_now.png) | [<img src="docs/images/webui_trends.png" alt="Trends tab">](docs/images/webui_trends.png) |
-| live readings, forecast, sun & moon, air quality, lightning | any metrics from 1 hour to 6 months, wind rose, records, CSV export |
-| **Calibration** | **Setup** |
-| [<img src="docs/images/webui_calibration.png" alt="Calibration tab">](docs/images/webui_calibration.png) | [<img src="docs/images/webui_setup.png" alt="Setup tab">](docs/images/webui_setup.png) |
-| station health, home calibration with household items | display & units (`m/s`, `km/h`, `mmHg`, `inHg`), Wi-Fi, MQTT, RS-485 bus, OTA |
+| Inside | Base | Pagoda | Wind tunnel |
+| :---: | :---: | :---: | :---: |
+| ![Inside view](hardware/releases/v1/enclosure/renders/inside.png) | ![Base part](hardware/releases/v1/enclosure/renders/base.png) | ![Pagoda radiation shield](hardware/releases/v1/enclosure/renders/pagoda.png) | ![Wind tunnel](hardware/releases/v1/enclosure/renders/wind_tunnel.png) |
+| **Crown base** | **Crown lid** | **Struts** | **Probe sleeve** |
+| ![Crown base](hardware/releases/v1/enclosure/renders/crown_base.png) | ![Crown lid](hardware/releases/v1/enclosure/renders/crown.png) | ![Struts](hardware/releases/v1/enclosure/renders/struts.png) | ![Probe sleeve](hardware/releases/v1/enclosure/renders/probe_sleeve_front.png) |
 
-Also: MQTT with Home Assistant auto-discovery, and an RS-485 poll / response protocol (CRC-16 frames with every
-sensor) for wired loggers.
+Board plots: [crown](hardware/releases/v1/crown/renders/top.svg) · [main](hardware/releases/v1/main/renders/top.svg) · [probe](hardware/releases/v1/probe/renders/top.svg) · [power](hardware/releases/v1/power/renders/top.svg) · [dome](hardware/releases/v1/dome/renders/top.svg) · [reflector](hardware/releases/v1/reflector/renders/top.svg) · [panel](hardware/releases/v1/panel/renders/top.svg)
 
-## Build one
+</details>
 
-1. **Order the boards** with assembly: ODB++ for AISLER, Gerbers + MPN BOM + CPL for PCBWay / Eurocircuits, or the
-   JLCPCB files for the breakaway panel ([`hardware/releases/v1/`](hardware/releases/v1/); which file goes where:
-   [docs/building.md](docs/building.md#3-ordering-the-pcbs-and-assembly)).
-2. **Print the enclosure**: 8 print plates in [`enclosure/print/`](hardware/releases/v1/enclosure/print/) (MJF / SLS
-   nylon or ASA), plus standard O-rings and a turned PTFE dome.
-3. **Assemble and seal**: harnesses, conformal coating and sealing in **[docs/building.md](docs/building.md)**.
-4. **Flash** the station once over USB, then **bring it up and calibrate** it at home:
-   **[CALIBRATION.md](CALIBRATION.md)**.
+---
 
-Open design questions and acceptance checks: [REVIEW_CHECKLIST.md](REVIEW_CHECKLIST.md).
+## Build One
 
-## Firmware
+1. **Order the breakaway PCB panel:** Upload ODB++, Gerbers + generic BOM/CPL, or JLCPCB files from [`hardware/releases/v1/`](hardware/releases/v1/) ([ordering guide](docs/building.md#3-ordering-the-pcbs-and-assembly)).
+2. **Print the enclosure:** `8` print plates in [`enclosure/print/`](hardware/releases/v1/enclosure/print/) (UV-stabilized ASA or MJF PA12), plus standard O-rings and a turned PTFE dome.
+3. **Assemble &amp; seal:** Harnesses, conformal coating, and sealing steps live in **[docs/building.md](docs/building.md)**.
+4. **Flash &amp; calibrate at home:** Follow **[CALIBRATION.md](CALIBRATION.md)** (open checks: [REVIEW_CHECKLIST.md](REVIEW_CHECKLIST.md)).
 
-Download from **[Releases](https://github.com/vbartusevicius/weather-station/releases)**: each release carries the
-firmware, the complete hardware package (`aeromet-hardware.zip`: `boards/`, `enclosure/`, `optics/`, `docs/` and
-self-assembly BOMs) and `SHA256SUMS.txt`. Every commit to `main` that passes CI is released, named after its UTC commit
-time (`2026.10.24.0040`); the firmware reports the same version.
+<details>
+<summary><strong>Release files &amp; firmware updates</strong> (<a href="https://github.com/vbartusevicius/weather-station/releases">Releases</a>)</summary>
+
+<br>
 
 | File | Use |
 | :--- | :--- |
-| `usb-flash-firmware.bin` | first flash of a new board over USB: `esptool.py --chip esp32c6 write_flash 0x0 usb-flash-firmware.bin` |
-| `firmware.bin` | later updates from the Web UI (Setup → System & OTA); carries the crown firmware too |
-| `aeromet-hardware.zip` | complete manufacturing package (`boards/`, `enclosure/`, `optics/`, `docs/`, BOMs) |
+| `usb-flash-firmware.bin` | First flash of a new board over USB (`esptool.py --chip esp32c6 write_flash 0x0 usb-flash-firmware.bin`) |
+| `firmware.bin` | Web UI OTA updates (`Setup → System &amp; OTA`; embeds crown firmware automatically) |
+| `aeromet-hardware.zip` | Complete manufacturing bundle (`boards/`, `enclosure/`, `optics/`, `docs/`, BOMs) |
 | `SHA256SUMS.txt` | SHA-256 checksums for every release file above |
 
-The version is the UTC commit time, `yyyy.mm.dd.hhmm`. Local build: `python3 station/scripts/release_firmware.py`
-→ `station/build/firmware/`.
+Local build: `python3 station/scripts/release_firmware.py` -> `station/build/firmware/`.
+
+</details>
+
+---
 
 ## Development
 
 | Folder | Contents |
 | :--- | :--- |
-| [`hardware/`](hardware/) | spec (`product/spec.yaml`), SKiDL circuits, KiCad layouts, simulations, release package |
-| [`mechanical/`](mechanical/) | CadQuery enclosure generator and renderer |
-| [`station/`](station/) | ESP32-C6 firmware (ESP-IDF), Web UI (`station/data/`), simulator, unit and Web UI tests |
-| [`crown/`](crown/) | STM32G431 crown firmware (ultrasonic wind, rain, lightning) |
+| [`hardware/`](hardware/) | Spec (`product/spec.yaml`), SKiDL circuits, KiCad layouts, SPICE tests, release `v1` |
+| [`mechanical/`](mechanical/) | Parametric CadQuery enclosure generator, print rules, and 3D renders |
+| [`station/`](station/) | ESP32-C6 firmware (ESP-IDF), embedded Web UI, simulator, unit &amp; Web UI tests |
+| [`crown/`](crown/) | STM32G431 crown firmware (ultrasonic wind, acoustic rain, lightning) |
 
 ```bash
-python3 hardware/scripts/build.py                     # everything: hardware, CAD, release, firmware, tests
-docker compose --profile lint run --rm -T cpp-lint "pio test -d station -e native"   # firmware unit tests
-python3 station/scripts/mock_webui_server.py          # Web UI on the simulator: http://127.0.0.1:8765
-docker compose --profile lint run --rm lint check .   # lint
-python3 docs/render_readme_images.py                  # refresh the README screenshots and PCB render
+python3 hardware/scripts/build.py                                                  # full hardware, CAD, release, firmware & tests
+docker compose --profile lint run --rm -T cpp-lint "pio test -d station -e native" # station native unit tests
+docker compose --profile lint run --rm lint check .                                # Python & C++ lint
+python3 docs/render_readme_images.py                                               # refresh README screenshots & PCB render
 ```
 
-Architecture, pipeline internals and every command: [docs/development.md](docs/development.md); agent instructions: [AGENTS.md](AGENTS.md).
+Architecture &amp; pipeline internals: [docs/development.md](docs/development.md) · Agent rules: [AGENTS.md](AGENTS.md) · Licenses: [LICENSE.md](LICENSE.md).

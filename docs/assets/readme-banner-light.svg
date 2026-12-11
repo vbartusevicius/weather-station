@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 180" width="880" height="180" role="img" aria-label="AeroMet V1 Solid-State Roof Weather Station">
+  <rect width="880" height="180" rx="14" fill="#f8fafc"/>
+  <rect x="1" y="1" width="878" height="178" rx="13" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+  <!-- Left: Solid-state station silhouette + ultrasonic arcs -->
+  <g transform="translate(34,20)">
+    <!-- Ultrasonic wind arcs -->
+    <path d="M 102 52 A 28 28 0 0 1 130 80" fill="none" stroke="#1a7f6e" stroke-width="2" opacity="0.8"/>
+    <path d="M 108 42 A 40 40 0 0 1 144 80" fill="none" stroke="#0969da" stroke-width="1.6" opacity="0.55"/>
+    <path d="M 114 32 A 52 52 0 0 1 156 80" fill="none" stroke="#0969da" stroke-width="1.2" opacity="0.35"/>
+    <!-- Lightning bolt -->
+    <polygon points="134,12 122,32 130,32 124,48 140,26 132,26" fill="#b45309"/>
+    <!-- Station dome + crown + struts + pagoda + base -->
+    <path d="M 44 26 Q 64 8 84 26 Z" fill="none" stroke="#0969da" stroke-width="2"/>
+    <rect x="36" y="26" width="56" height="14" rx="4" fill="#f8fafc" stroke="#0969da" stroke-width="2"/>
+    <line x1="44" y1="40" x2="44" y2="66" stroke="#57606a" stroke-width="2.5"/>
+    <line x1="84" y1="40" x2="84" y2="66" stroke="#57606a" stroke-width="2.5"/>
+    <path d="M 46 44 L 82 62 M 82 44 L 46 62" stroke="#1a7f6e" stroke-width="1.4" stroke-dasharray="3 2"/>
+    <!-- 5-plate radiation pagoda -->
+    <rect x="34" y="66" width="60" height="6" rx="2" fill="#0969da"/>
+    <rect x="34" y="76" width="60" height="6" rx="2" fill="#0969da" opacity="0.85"/>
+    <rect x="34" y="86" width="60" height="6" rx="2" fill="#0969da" opacity="0.7"/>
+    <rect x="34" y="96" width="60" height="6" rx="2" fill="#0969da" opacity="0.55"/>
+    <rect x="42" y="106" width="44" height="24" rx="4" fill="#f8fafc" stroke="#d0d7de" stroke-width="2"/>
+    <line x1="64" y1="130" x2="64" y2="142" stroke="#57606a" stroke-width="4"/>
+  </g>
+  <!-- Right: Wordmark -->
+  <g transform="translate(216,48)">
+    <text x="0" y="0" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1.6" fill="#1a7f6e">SOLID-STATE ROOF WEATHER &amp; AIR-QUALITY STATION</text>
+    <text x="0" y="42" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="34" font-weight="800" fill="#1f2328">AeroMet V1</text>
+    <text x="0" y="72" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" fill="#57606a">Zero moving parts · ultrasonic wind, acoustic rain/hail, UV, lightning, PM2.5 &amp; CO₂</text>
+    <g transform="translate(0,90)" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600">
+      <rect x="0" y="0" width="122" height="24" rx="5" fill="#f8fafc" stroke="#d0d7de"/>
+      <text x="61" y="16" text-anchor="middle" fill="#1a7f6e">40 kHz Ultrasonic</text>
+      <rect x="132" y="0" width="118" height="24" rx="5" fill="#f8fafc" stroke="#d0d7de"/>
+      <text x="191" y="16" text-anchor="middle" fill="#0969da">Ø 96 × 235 mm</text>
+      <rect x="260" y="0" width="136" height="24" rx="5" fill="#f8fafc" stroke="#d0d7de"/>
+      <text x="328" y="16" text-anchor="middle" fill="#1f2328">Wi-Fi · RS-485 · HA</text>
+      <rect x="406" y="0" width="116" height="24" rx="5" fill="#f8fafc" stroke="#d0d7de"/>
+      <text x="464" y="16" text-anchor="middle" fill="#b45309">12–32 V DC</text>
+    </g>
+  </g>
+</svg>
