@@ -6,8 +6,6 @@
   </picture>
 </p>
 
-<h1 align="center">AeroMet V1</h1>
-
 <p align="center">
   <strong>A solid-state rooftop weather &amp; air-quality station with zero moving parts — wind, rain, hail, UV, lightning, PM2.5, VOC &amp; CO₂.</strong>
 </p>
