@@ -96,3 +96,9 @@ compliance_dossiers:
 bench_plans:
   - "bench/bringup-v1.md"
 bench_results: []
+
+manufacturing_finish:
+  environment: "Outdoor rooftop UV/rain/freeze (-30..+60 C, 24/7 direct sun)"
+  pcb_finish: "ENIG-RoHS mandatory on panel (6 boards, 4L 1.6 mm) & rain_ring (2L 1.6 mm) for fine-pitch QFN/LGA sensors & outdoor corrosion resistance"
+  pcb_conformal_coat: "Mandatory NON-SILICONE polyurethane (PU) conformal coat only (e.g. Electrolube APL / Kontakt Chemie Plastik 70); NEVER silicone (siloxane vapor permanently poisons SGP41 VOC/NOx sensor); mask SHT40/BMP585/SGP41/SCD41/UV apertures & connectors"
+  enclosure_3dp: "UV-stabilized white/light ASA (own FDM ~EUR 45/5u, saves EUR 400-600 vs outsourced) OR MJF/SLS PA12 finished with 2x coats UV-blocking matte white/clearcoat (uncoated PA12 chalks/yellows outdoors); default optics = uncoated double-domed sapphire watch glass"
