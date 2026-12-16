@@ -106,7 +106,7 @@ struct DiagBlock {
 
 struct ConfigBlock {
     std::uint8_t quads_per_s;      // 1..10 (default 4); 0 = bursts paused (lightning interference test)
-    std::uint8_t burst_cycles;     // 4..16 (default 8)
+    std::uint8_t burst_cycles;     // 4..16 (default 4)
     std::uint8_t as3935_outdoor;   // 1 = outdoor AFE gain
     std::uint8_t as3935_min_strikes;
     std::uint8_t rain_trigger_mv;  // charge-amp deviation that starts an impact (default 40 mV)

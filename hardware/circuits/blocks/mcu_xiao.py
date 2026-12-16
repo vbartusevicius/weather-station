@@ -5,6 +5,8 @@ and the crown-MCU control lines (reset, boot-mode select, data-ready interrupt).
 The wind / rain front ends are digitised on the crown board by its own STM32G431 (I2C peripheral), so the XIAO needs
 no analog or 40 kHz timing pins any more: those GPIOs now carry RS-485 RX / DE and the crown control lines."""
 
+from builtins import NC
+
 from common import block, part, src
 from skidl import Net
 
@@ -17,9 +19,8 @@ FP_SOIC8 = "gateway_fp:ON_LM393DR2G_SOIC-8"
 
 MCU_PINS = {
     "vin_adc": {"pin": "D0/GPIO0", "net": "VIN_ADC", "note": "ADC1_CH0: 12-32 V supply sense (100k/10k divider)"},
-    "ntc_sense": {"pin": "D1/GPIO1", "net": "NTC_SENSE", "note": "ADC1_CH1: reflector NTC thermistor + service button"},
+    "ntc_sense": {"pin": "D1/GPIO1", "net": "NTC_SENSE", "note": "ADC1_CH1: service button"},
     "crown_boot0": {"pin": "D2/GPIO2", "net": "CROWN_BOOT0", "note": "Crown STM32 BOOT0 (high + reset = ROM I2C bootloader)"},
-    "heat_pwm": {"pin": "D3/GPIO21", "net": "HEAT_PWM", "note": "LEDC PWM: constant-wattage de-icing heater MOSFET drive"},
     "i2c_sda": {"pin": "D4/GPIO22", "net": "I2C_SDA", "note": "I2C bus SDA (sensors, crown STM32 peripheral 0x2A)"},
     "i2c_scl": {"pin": "D5/GPIO23", "net": "I2C_SCL", "note": "I2C bus SCL"},
     "rs485_tx": {"pin": "D6/GPIO16", "net": "RS485_TX", "note": "UART1 TX -> SP3485 DI"},
@@ -38,7 +39,7 @@ def cap(value, fields=None, footprint=C0805, ref=None):
     return part("Device", "C", value, footprint, fields, ref=ref)
 
 
-def build(gnd, v3, v5, vin_adc, heat_pwm, rs485_a, rs485_b):
+def build(gnd, v3, v5, vin_adc, rs485_a, rs485_b):
     """Build the XIAO ESP32-C6 MCU block, service button, RS-485 transceiver and crown control lines."""
     v5_xiao = Net("+5V_XIAO")
     ntc_sense = Net("NTC_SENSE")
@@ -66,7 +67,8 @@ def build(gnd, v3, v5, vin_adc, heat_pwm, rs485_a, rs485_b):
               src(mpn="102010636", mfr="Seeed Studio", hand=True, footprint_ref="C9900124963",
                   source="XIAO ESP32C6 Pre-Soldered on 2x 1x7 5.0 mm female socket strips"),
               ref="U3")
-    for pin, net in enumerate((vin_adc, ntc_sense, crown_boot0, heat_pwm, sda, scl, rs485_tx, rs485_rx, rs485_de,
+    # Pin 4 (D3/GPIO21) is NC: RIBBON-BLADE v5 deleted the HEAT_PWM de-icing heater MOSFET drive.
+    for pin, net in enumerate((vin_adc, ntc_sense, crown_boot0, NC, sda, scl, rs485_tx, rs485_rx, rs485_de,
                                crown_irq, crown_nrst, v3, gnd, v5_xiao), start=1):
         u3[str(pin)] += net
 
@@ -78,7 +80,7 @@ def build(gnd, v3, v5, vin_adc, heat_pwm, rs485_a, rs485_b):
         r[2] += bus_net
 
     # NTC_SENSE 10k pull-up + filter cap + Service Button (SW1)
-    r_ntc_pu = res("10k", src(source="10k 1% reference pull-up for reflector 10k NTC thermistor"), ref="R7")
+    r_ntc_pu = res("10k", src(source="10k service-button pull-up (SW1 shorts the pin to GND)"), ref="R7")
     r_ntc_pu[1] += v3
     r_ntc_pu[2] += ntc_sense
     c_ntc = cap("100n 50V", src(source="NTC_SENSE ADC anti-aliasing filter"), ref="C5")
@@ -140,7 +142,6 @@ def build(gnd, v3, v5, vin_adc, heat_pwm, rs485_a, rs485_b):
 
     return {
         "ntc_sense": ntc_sense,
-        "heat_pwm": heat_pwm,
         "sda": sda,
         "scl": scl,
         "crown_boot0": crown_boot0,

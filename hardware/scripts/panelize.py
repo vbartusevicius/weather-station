@@ -23,10 +23,14 @@ HOLE_Y_OFFS = (-0.9, -0.3, 0.3, 0.9)
 # Boards ordered on their own instead of in the 1.6 mm 4-layer panel (`rain_ring` is a 0.8 mm 2-layer white FR-4 ring).
 SEPARATE_BOARDS: tuple[str, ...] = ("rain_ring",)
 
+# Boards forced onto the panel rotated -90 deg: the round `dome` boards carry their only mouse-bite chord on the
+# board edge, and rotated they present it as a vertical edge that can bite a neighbouring column's long straight
+# side (RIBBON-BLADE v5: the `reflector` bridge board that held them horizontally is gone).
+FORCED_ROTATION: frozenset[str] = frozenset({"dome", "dome_legacy"})
+
 BOARD_REF_OFFSET = {
     "main": 0,
     "crown": 100,
-    "reflector": 200,
     "dome": 300,
     "probe": 400,
     "power": 500,
@@ -211,13 +215,17 @@ def pack_columns(sizes: dict[str, tuple[float, float]]) -> dict[str, tuple[float
 
 
 def place_columns(cols, dims) -> dict[str, tuple[float, float, float, float]]:
-    """Column structure -> board rectangles (x0, y0, x1, y1), columns left to right, boards stacked top down."""
+    """Column structure -> board rectangles (x0, y0, x1, y1), columns left to right, boards stacked top down.
+    Boards narrower than their column are horizontally centred: the round `dome` / `dome_legacy` boards only carry
+    one mouse-bite chord each and must centre it over the flat edge of the board below (RIBBON-BLADE v5: with the
+    `reflector` bridge board gone the two dome chords tab onto each other)."""
     out, x = {}, 0.0
     for width, members in cols:
         y = 0.0
         for n in members:
             w, h = dims[n]
-            out[n] = (round(x, 4), round(y, 4), round(x + w, 4), round(y + h, 4))
+            x0 = round(x + (width - w) / 2, 4)
+            out[n] = (x0, round(y, 4), round(x0 + w, 4), round(y + h, 4))
             y += h + SLOT_W
         x += width + SLOT_W
     return out
@@ -332,6 +340,8 @@ def build_panel(
         _x0, _y0, w, h = board_edge_bounds(pcbnew.LoadBoard(str(REPO / "hardware/layout" / variant / bname / f"{bname}.kicad_pcb")))
         sizes[bname] = (w, h)
     cols, rotated = pack_columns(sizes)
+    for n in FORCED_ROTATION & set(boards):
+        rotated[n] = not rotated[n]
 
     loaded: dict[str, tuple[pcbnew.BOARD, float, float, float, float]] = {}
     for bname in boards:
@@ -439,14 +449,45 @@ def build_panel(
     panel_checks = jp.check_board(panel, combined_parts)
     add_mouse_bite_holes(panel, mb_coords)
 
+    # Keep all panel silkscreen text >= board minimum height (0.60 mm) and clear of pads/edges/overlaps after renumbering.
+    min_silk_h = settings.m_MinSilkTextHeight
+    for drw in panel.GetDrawings():
+        if (
+            isinstance(drw, pcbnew.PCB_TEXT)
+            and drw.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS)
+            and drw.GetTextHeight() < min_silk_h
+        ):
+            drw.SetTextSize(pcbnew.VECTOR2I(min_silk_h, min_silk_h))
+
     panel_pcb_path = panel_dir / "panel.kicad_pcb"
+    drc_report = panel_dir / "drc.json"
     pcbnew.SaveBoard(str(panel_pcb_path), panel)
+    for shrink_first in (True, False):
+        subprocess.run(["kicad-cli", "pcb", "drc", "--format", "json", "--severity-all",
+                        "--output", str(drc_report), str(panel_pcb_path)], capture_output=True, check=False)
+        clashing = {
+            item["description"].split("Reference field of ")[1].split()[0]
+            for v in json.loads(drc_report.read_text())["violations"]
+            if v["type"] in ("silk_overlap", "silk_over_copper", "silk_edge_clearance")
+            for item in v["items"] if item["description"].startswith("Reference field of ")
+        }
+        if not clashing:
+            break
+        for ref_name in clashing:
+            fp = panel.FindFootprintByReference(ref_name)
+            if fp is None:
+                continue
+            ref_txt = fp.Reference()
+            if shrink_first and ref_txt.GetTextHeight() > min_silk_h:
+                ref_txt.SetTextSize(pcbnew.VECTOR2I(min_silk_h, min_silk_h))
+            else:
+                ref_txt.SetVisible(False)
+        pcbnew.SaveBoard(str(panel_pcb_path), panel)
 
     build_panel_dir = REPO / "hardware/build" / variant / "panel"
     build_panel_dir.mkdir(parents=True, exist_ok=True)
     (build_panel_dir / "parts.json").write_text(json.dumps(combined_parts, indent=2))
 
-    drc_report = panel_dir / "drc.json"
     run("kicad-cli", "pcb", "drc", "--format", "json", "--output", str(drc_report), str(panel_pcb_path))
     drc = json.loads(drc_report.read_text())
     errors = [v for v in drc["violations"] if v["severity"] == "error"]
@@ -471,16 +512,11 @@ def build_panel(
         "--layers", "B.Cu,B.Mask,B.SilkS,Edge.Cuts", "--mirror", "--exclude-drawing-sheet", "--fit-page-to-board", str(panel_pcb_path))
 
     by_ref = {p["ref"]: p for p in combined_parts}
-    groups: dict[tuple[str, str, str], list[str]] = {}
-    for p in by_ref.values():
-        if p["assembly"] == "jlc":
-            key = (p["value"], p["footprint"].split(":")[1], p["lcsc"])
-            groups.setdefault(key, []).append(p["ref"])
+    bom_rows = jp.jlc_bom_rows(by_ref.values())
     with open(panel_dir / "panel_bom_jlc.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #"])
-        for (value, footprint, lcsc), refs in sorted(groups.items()):
-            w.writerow([value, ",".join(sorted(refs)), footprint, lcsc])
+        w.writerows(bom_rows)
 
     cpl_rows = []
     check_rows = []
@@ -521,5 +557,5 @@ def build_panel(
     pw_mm = pcbnew.ToMM(pbb.GetWidth())
     ph_mm = pcbnew.ToMM(pbb.GetHeight())
     print(f"panel ({'+'.join(boards)}): released {pw_mm:.1f}x{ph_mm:.1f}mm breakaway mouse-bite panel "
-          f"(0 DRC errors, {len(groups)} consolidated BOM lines, {len(cpl_rows)} SMT placements)")
+          f"(0 DRC errors, {len(bom_rows)} consolidated BOM lines, {len(cpl_rows)} SMT placements)")
     return unplaced

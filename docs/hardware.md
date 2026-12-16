@@ -1,16 +1,16 @@
 # AeroMet V1 — Hardware Reference
 
-Sensors, the 13-part enclosure and the six PCBs in detail. Overview and pictures: [README](../README.md); ordering,
+Sensors, the 13-part enclosure and the five-board 4-layer panel (+ separate `rain_ring`) in detail. Overview and pictures: [README](../README.md); ordering,
 printing and weatherproofing: [building.md](building.md); bring-up and calibration: [CALIBRATION.md](../CALIBRATION.md).
 
 ## Measured Parameters & Hardware Architecture
 
 <details>
-<summary><b>Wind Speed & Direction</b> · 4 ultrasonic transducers, time of flight · 0–60 m/s, 0.1°</summary>
+<summary><b>Wind Speed & Direction</b> · 4 ultrasonic transducers, direct horizontal time of flight · 0–60 m/s, 0.1°</summary>
 
-- **Sensor / circuit:** 4× `40 kHz` waterproof ultrasonic transducers + crown `STM32G431` (4× `UCC27524` H-bridge, ≈ `21.8 Vpp` from `+12V_HEAT`, `BAV99` T/R isolation, `74HC4052` + `TLV9062` + PGA, 2 MSPS echo sampling, envelope + reciprocal cross-correlation timing)
+- **Sensor / circuit:** 4× `40 kHz` waterproof ultrasonic transducers (`Same Sky CUSA-TR65-065-2200-TH68` Ø 14 × 9 mm default, or optional Ø 10 × 7 mm via printed concentric adapters) + crown `STM32G431` (4× `UCC27524` H-bridge, ≈ `21.8 Vpp` 4-cycle `100 µs` bursts from `+12V_HEAT`, `BAV99` T/R isolation, `74HC4052` + `TLV9062` + PGA, 2 MSPS echo sampling, envelope + reciprocal cross-correlation timing)
 - **Range & resolution:** `0–60 m/s` (`0.01 m/s`), `0–359.9°` (`0.1°`), `4 Hz`
-- **Location & protection:** Downward-facing in `crown.stl` across a `48 mm` vertical wind gap (`D = 54 mm` span).
+- **Location & protection:** Horizontally face-to-face inside the 4 identical **RIBBON-BLADE v5** universal direct-path legs at N/E/S/W (`y = 151.0 mm`, direct face-to-face span **`D = 55.0 mm`**, `cos α = 1.0`, zero V-bounce reflector or reflector-heater PCB; `15°` convex snow/rain-shedding deck).
 
 </details>
 
@@ -46,7 +46,7 @@ printing and weatherproofing: [building.md](building.md); bring-up and calibrati
 
 - **Sensor / circuit:** `Sensirion SHT40-AD1F-R2` with factory IP67 PTFE membrane
 - **Range & resolution:** `-40..+85 °C` (`±0.2 °C`), `0–100% RH` (`±1.8%`)
-- **Location & protection:** Bottom tip of `probe` PCB between two milled thermal slots (ground plane cut on the heater side), as far from the SCD41 heater as the board allows, exposed through a `4.6 × 4.6 mm` window in `probe_sleeve_front.stl`.
+- **Location & protection:** Bottom tip of `probe` PCB below a 2-stage milled thermal-slot cascade (three milled thermal slots total, with `In1.Cu` ground plane cut across both upper slot bridges, and the heater thermostat relocated to the top of the board `35–41 mm` away), exposed through a `4.6 × 4.6 mm` window in `probe_sleeve_front.stl`.
 
 </details>
 
@@ -82,7 +82,7 @@ printing and weatherproofing: [building.md](building.md); bring-up and calibrati
 
 - **Sensor / circuit:** `Sensirion SCD41-D-R2` (rated `−10…+60 °C`) + closed-loop `−7.6 °C` backside heater (`2× 680 Ω 1206` on `+12V_HEAT`, `0.42 W`, + `LM2903` on `+12V_HEAT` with `~2.3 K` hysteresis + `TH1`; off above `−8 °C` so it cannot warm the SHT40 in the common winter range)
 - **Range & resolution:** `400–5,000 ppm`
-- **Location & protection:** Top section of `probe` PCB next to `J2`; backside pocket in `probe_sleeve_back.stl` traps warmth in winter.
+- **Location & protection:** Top section of `probe` PCB; backside pocket in `probe_sleeve_back.stl` traps warmth in winter.
 
 </details>
 
@@ -96,18 +96,9 @@ printing and weatherproofing: [building.md](building.md); bring-up and calibrati
 </details>
 
 <details>
-<summary><b>Wind-Tunnel De-Icer</b> · 4 resistors on the reflector board · 4.5 W regulated</summary>
-
-- **Sensor / circuit:** 4× `120 Ω` `2512` `2 W` parallel resistors on `+12V_HEAT` (`30 Ω`, `4.8 W` max at 12 V) + `10k` NTC `TH1` (open-NTC lockout in firmware)
-- **Range & resolution:** Constant `4.5 W` PWM on the measured rail (12 V from ≈ 13.5 V input up; on a 12 V supply the rail passes through at ≈ 10.4–11 V and the heater delivers ≈ 3.6 W), current measured by the `ADS1115`
-- **Location & protection:** Horizontal `reflector` PCB (`24 × 24 mm`) seated directly under the ultrasonic reflector cone.
-
-</details>
-
-<details>
 <summary><b>Power & Connectivity</b> · 12–32 V input, 2 bucks, ESP32-C6, RS-485 · Wi-Fi + 115 200 bps</summary>
 
-- **Sensor / circuit:** `KF250-3.5-4P` terminal (`J1`, `60 V` PTC + `SMAJ36A` TVS) + `power` board (2× `TPS54360` `60 V` buck at `743 kHz`: `+5V` electronics, `+12V_HEAT` heaters + transducer drive) + `XIAO ESP32-C6` + `SP3485EN` RS-485 (+ `SM712` surge TVS)
+- **Sensor / circuit:** `KF250-3.5-4P` terminal (`J1`, `60 V` PTC + `SMAJ36A` TVS) + `power` board (`U1` `TPS54360` `60 V` `3.5 A` `+5V` buck at `610 kHz` with `10 µH / 4.5 A` molded inductor feeding both electronics and `U2` `MT3608` `1.2 MHz` `+5V → +12V` boost rated to `0.75 A / 9 W` continuous with `0.75 A` PTC short-circuit isolation) + `XIAO ESP32-C6` + `SP3485EN` RS-485 (+ `SM712` surge TVS)
 - **Range & resolution:** `12–32 V DC`, Wi-Fi 6 (`+20.5 dBm` + U.FL dipole) + `115,200 bps` RS-485
 - **Location & protection:** All 4 wires of the roof cable (`VIN+`, `GND`, `RS485_A`, `RS485_B`) terminate in `main J1`.
 
@@ -193,37 +184,37 @@ Bolted 5-plate Stevenson radiation shield (`y = 66.9..123.9 mm`). Clamped by 4×
 </details>
 
 <details>
-<summary><b>7. wind_tunnel</b> · Compact heated conical ultrasonic reflector deck (y = 120.6..136.0 mm)</summary>
+<summary><b>7. wind_tunnel</b> · 15° convex anti-multipath snow/rain-shedding deck (y = 120.6..135.4 mm)</summary>
 
 <img src="../hardware/releases/v1/enclosure/renders/wind_tunnel.png" width="320" align="right" alt="7. wind_tunnel">
 
 **Files:** [`wind_tunnel.stl`](../hardware/releases/v1/enclosure/wind_tunnel.stl) · [`wind_tunnel.step`](../hardware/releases/v1/enclosure/wind_tunnel.step)
 
-Compact heated conical ultrasonic reflector deck (`y = 120.6..136.0 mm`). Locks onto the top of `pagoda.stl` via an 8-lug internal Push-Turn-Click bayonet whose skirt leaves a `10.4 mm` crown-cable gap above the pagoda deck, sits in flush thermal contact (`y = 130.48 mm`) with the `24 × 24 mm` `reflector` heater resistors, and routes the `45°` NE strut cable radially inward to `probe_sleeve_back`.
+Convex `15°` anti-multipath wind-tunnel floor deck (`y = 120.6..135.4 mm`, no reflector heater PCB). Locks onto `pagoda.stl` via an 8-lug internal Push-Turn-Click bayonet whose skirt leaves a `10.4 mm` service gap above the pagoda deck, deflects off-axis ultrasonic rays outward to eliminate floor multipath, sheds snow/rain naturally, and carries four keyed `M14` leg sockets at N/E/S/W (`r = 33.2 mm`, clear of the `45°` pagoda M6 bolts) so the crown cable passes straight from `probe_sleeve_back` up through the South (`270°`) universal leg.
 <br clear="right">
 
 </details>
 
 <details>
-<summary><b>8. struts</b> · Four separate Double-C split hollow threaded tubes (8 C-shaped halves, Ø 5.8–6.0 mm internal cable bore)…</summary>
+<summary><b>8. struts</b> · Four identical universal RIBBON-BLADE v5 Z=0 radial-split direct-path transducer legs (M14×1.75 hollow studs)</summary>
 
 <img src="../hardware/releases/v1/enclosure/renders/struts.png" width="320" align="right" alt="8. struts">
 
 **Files:** [`struts.stl`](../hardware/releases/v1/enclosure/struts.stl) · [`struts.step`](../hardware/releases/v1/enclosure/struts.step)
 
-Four separate **Double-C split hollow threaded tubes** (`8 C-shaped halves`, `Ø 5.8–6.0 mm` internal cable bore) with `Ø 14.0 mm` top and bottom flange stoppers (`y = 126.5` and `174.0 mm`), **`M12 × 1.75` external helical threaded ends**, and **8 printed `M12 × 1.75` hex locknuts (`15 mm` AF, `1.28 mm` wall at the flats; pockets are too small for metal ISO nuts)**.
+Four identical universal **RIBBON-BLADE v5** `Z = 0` radial-split hollow legs strictly within `Ø 96.0 mm` (`R <= 48.0 mm`), each consisting of a Left Half + Right Half clamped `360°` by top & bottom printed **`M14 × 1.75` ring locknuts (`Ø 17.8 mm` OD)** and a 1-piece mid-span **Front Clamping Collar** (`3.8 mm` axial grip over the `r = 8.65 mm` split nose spigot). Every leg contains: a `360°`-enclosed horizontal transducer pocket (`D = 55.0 mm` face-to-face, `0.75 mm` front silicone-free PU sealing trough + EPDM acoustic decoupling rings), a **`3.8 mm`-deep open rear pin & wire-bend bay**, a **`1.2 mm` solid watertight bulkhead**, a **`3.6 × 8.0 mm` (`28.8 mm²`) dry board-to-board wire raceway** (fits pre-crimped 28 AWG 12-pin JST-SH leads!), a fully enclosed continuous `Z = 0` perimeter sealing groove (`0.85 mm` inner land + `1.1 × 0.9 mm` EPDM/PU groove + `0.95 mm` unbroken outer skin at `R = 48.0 mm`), a sheltered external gravity drain weep mouth exiting above the `15°` convex `wind_tunnel` dome (`32 mm` vertical anti-blowback isolation, zero holes through the `wind_tunnel` deck), and an integral wet/dry upper `M14` bore partition (`Ø 8.0 mm` stud bore) with an `8 mm`-deep PU water-block potting well for the transducer pigtail. Three unused bottom `M14` studs seal with closed-bottom **`M14` blind cap nuts** (`ID 12 × 1.0 mm` EPDM seat); the South cable leg uses one open-bottom **`M14` pass-through ring nut**.
 <br clear="right">
 
 </details>
 
 <details>
-<summary><b>9. crown_base</b> · Lower ultrasonic transducer & crown PCB tray (y = 172.5..189.8 mm)</summary>
+<summary><b>9. crown_base</b> · Lower crown PCB tray & M14 leg socket ring (y = 171.2..189.8 mm)</summary>
 
 <img src="../hardware/releases/v1/enclosure/renders/crown_base.png" width="320" align="right" alt="9. crown_base">
 
 **Files:** [`crown_base.stl`](../hardware/releases/v1/enclosure/crown_base.stl) · [`crown_base.step`](../hardware/releases/v1/enclosure/crown_base.step)
 
-Lower ultrasonic transducer & `crown` PCB tray (`y = 172.5..189.8 mm`). Open on top so you can tighten the 4 top `M12 × 1.75` strut hex locknuts, install the 4 downward `40 kHz` transducers, and snap in the `crown` PCB before locking on `crown.stl` via the upper `Ø 88 mm` O-ring and 8-lug Push-Turn-Click bayonet (`20.5°` turn).
+Lower `crown` PCB tray (`y = 171.2..189.8 mm`) with a shallow convex anti-multipath underside (all four `29°` tilted ceiling barrels removed). Open on top so you can seat the four `ID 15 × 1.5 mm` stud face O-rings, tighten the four top `M14 × 1.75` ring locknuts (`3.0 mm` below the `crown` PCB), plug `J2..J5` and `J1` through the N/E/S/W PCB notches, and lock on `crown.stl` via the upper `Ø 88 mm` O-ring and 8-lug Push-Turn-Click bayonet (`20.5°` turn).
 <br clear="right">
 
 </details>
@@ -250,20 +241,20 @@ Four pairs of split reducer half-shells (`1 / 2 / 3 / 4 mm` wall, `31 mm` tall) 
 </details>
 
 <details>
-<summary><b>12. transducer_adapters</b> · Four slotted press-fit rings that lock the default Ø 14 × 9 mm Same Sky CUSA-TR65-065-2200-TH68…</summary>
+<summary><b>12. transducer_adapters</b> · Four concentric Ø 10 × 7 mm → Ø 14 × 9 mm adapter sleeves for optional Ø 10 mm transducers</summary>
 
 **Files:** [`transducer_adapters.stl`](../hardware/releases/v1/enclosure/transducer_adapters.stl) · [`transducer_adapters.step`](../hardware/releases/v1/enclosure/transducer_adapters.step)
 
-Four slotted press-fit rings that lock the default `Ø 14 × 9 mm` Same Sky `CUSA-TR65-065-2200-TH68` transducers into the `Ø 14.6 mm` barrels, plus four optional sleeves for `Ø 10 × 7 mm` transducers (laid out beside the station).
+Four printed concentric adapter sleeves (`Ø 14.0 × 9.0 mm` OD with `2.0 mm` rear pin shoulder) that seat optional `Ø 10 × 7 mm` transducers at the exact same `D = 55.0 mm` radiating plane as the default `Ø 14 × 9 mm` Same Sky `CUSA-TR65-065-2200-TH68` cans inside the universal RIBBON-BLADE v5 legs.
 
 </details>
 
 
 ---
 
-## 6-Board PCB Stack on One Breakaway Panel (`hardware/releases/v1/`)
+## 5-Board 4-Layer PCB Stack on One Breakaway Panel (`hardware/releases/v1/`)
 
-All six 4-layer `1.6 mm` PCBs plus the legacy `dome_legacy` are packed onto one **`120.1 × 76.1 mm` mouse-bite breakaway panel** (three columns: `crown` over the turned `probe`, `main` over `power`, and `reflector`, `dome`, `dome_legacy`; `0 DRC errors`, 96 consolidated BOM lines, 227 SMT placements, every board held by ≥ 2 tabs placed ≥ 1 mm from parts). The panel has no own rails or fiducials: order it with **"Edge rails / fiducials: added by JLCPCB"**. Each board also has its own release folder (Gerbers, BOM, CPL).
+All five 4-layer `1.6 mm` PCBs (`crown`, `main`, `probe`, `power`, `dome`) plus the legacy `dome_legacy` are packed onto one **`133.6 × 61.8 mm` mouse-bite breakaway panel** (`0 DRC errors`, 84 consolidated BOM lines, 212 SMT placements, every board held by ≥ 2 tabs placed ≥ 1 mm from parts; the `rain_ring` 0.8 mm 2-layer board is ordered separately). The panel has no own rails or fiducials: order it with **"Edge rails / fiducials: added by JLCPCB"**. Each board also has its own release folder (Gerbers, BOM, CPL).
 
 | Panel Top (`panel/renders/top.svg`) | Panel Bottom (`panel/renders/bottom.svg`) |
 | :---: | :---: |
@@ -272,52 +263,43 @@ All six 4-layer `1.6 mm` PCBs plus the legacy `dome_legacy` are packed onto one 
 <details>
 <summary><b>1. main</b> · 32.0 × 52.0 mm</summary>
 
-4-pole terminal `J1` (`12–32 V` + `RS-485 A/B`), `1.1 A` / `60 V` PTC fuse, `SMAJ36A` TVS, `SM712` RS-485 TVS, `J5` power-board cable (`VIN_PROT` out, `+5V` / `+12V_HEAT` in), `SS14` Schottky (USB back-feed block), socketed `Seeed XIAO ESP32-C6`, `SP3485EN` RS-485 transceiver (separate TX / RX / DE, `390 Ω` fail-safe bias, optional `120 Ω` terminator `R26`), `LSM6DS3TR-C` IMU, crown reset / boot / IRQ lines, `AO3400A` heater switch, `ADS1115` heater power monitor (`0.1 Ω` reflector + `1 Ω` probe heater shunts).
+4-pole terminal `J1` (`12–32 V` + `RS-485 A/B`), `1.1 A` / `60 V` PTC fuse, `SMAJ36A` TVS, `SM712` RS-485 TVS, `J5` power-board cable (`VIN_PROT` out, `+5V` / `+12V_HEAT` in), `SS14` Schottky (USB back-feed block), socketed `Seeed XIAO ESP32-C6`, `SP3485EN` RS-485 transceiver (separate TX / RX / DE, `390 Ω` fail-safe bias, optional `120 Ω` terminator `R26`), `LSM6DS3TR-C` IMU, crown reset / boot / IRQ lines, `SW1` service button on `GPIO1`, and `ADS1115` power monitor (`1 Ω` probe CO₂ heater shunt + `+12V_HEAT` / `+5V` rails).
 
 [`hardware/releases/v1/main/`](../hardware/releases/v1/main/) · [Top SVG](../hardware/releases/v1/main/renders/top.svg) · [Bottom SVG](../hardware/releases/v1/main/renders/bottom.svg) · [circuit source (SKiDL)](../hardware/circuits/variants/v1/main.py)
 
 </details>
 
 <details>
-<summary><b>2. crown</b> · 60 × 60 mm (transducer notches, NE cable chamfer)</summary>
+<summary><b>2. crown</b> · 60 × 60 mm (N/E/S/W M14 wire-access notches)</summary>
 
-`STM32G431RBT6` I²C peripheral (`0x2A`, firmware in `crown/`, reflashed by the ESP32 through the ROM I²C bootloader; SWD debug port `J12` (Tag-Connect TC2030-NL footprint, optional: a blank crown is flashed by the station)), 4× `UCC27524` H-bridge drivers + `BAV99` T/R isolation, transducer headers `J2..J5` (1 = A, 2 = B), AC-coupled receive → `74HC4052` → `TLV9062` → STM32 PGA / ADC, 4× Murata piezo headers (`J6..J9`) + charge amplifier, `AS3935` + `MA5532-AE` lightning antenna (SPI), `MMC5983MA` compass, `XC6206` 3.3 V LDO, center 4-pin B2B socket `J10` (`to dome`).
+`STM32G431RBT6` I²C peripheral (`0x2A`, firmware `0.4.0` in `crown/`, reflashed by the ESP32 through the ROM I²C bootloader; SWD debug port `J12` (Tag-Connect TC2030-NL footprint, optional: a blank crown is flashed by the station)), 4× `UCC27524` H-bridge drivers + `BAV99` T/R isolation (4-cycle `100 µs` bursts), transducer headers `J2..J5` (1 = A, 2 = B), AC-coupled receive → `74HC4052` → `TLV9062` → STM32 PGA / ADC, 4× piezo headers (`J6..J9`) + charge amplifier, `AS3935` + `MA5532-AE` lightning antenna (SPI), `MMC5983MA` compass, `XC6206` 3.3 V LDO, center 4-pin B2B socket `J10` (`to dome`).
 
 [`hardware/releases/v1/crown/`](../hardware/releases/v1/crown/) · [Top SVG](../hardware/releases/v1/crown/renders/top.svg) · [Bottom SVG](../hardware/releases/v1/crown/renders/bottom.svg) · [circuit source (SKiDL)](../hardware/circuits/variants/v1/crown.py)
 
 </details>
 
 <details>
-<summary><b>3. reflector</b> · 24.0 × 24.0 mm</summary>
+<summary><b>3. dome</b> · Ø 15.6 mm round (backup: dome_legacy, Ø 13.6 mm)</summary>
 
-Horizontal de-icing heater board under the wind-tunnel cone: 4× `120 Ω` `2512` `2 W` resistors wired in parallel on `+12V_HEAT` (`30 Ω`, `4.5 W` regulated), center `10k 1%` NTC thermistor (`TH1`), and underside 4-pin SMD male header `J1` plugging directly into `probe J2`.
-
-[`hardware/releases/v1/reflector/`](../hardware/releases/v1/reflector/) · [Top SVG](../hardware/releases/v1/reflector/renders/top.svg) · [Bottom SVG](../hardware/releases/v1/reflector/renders/bottom.svg) · [circuit source (SKiDL)](../hardware/circuits/variants/v1/reflector.py)
-
-</details>
-
-<details>
-<summary><b>4. dome</b> · Ø 15.6 mm round (backup: dome_legacy, Ø 13.6 mm)</summary>
-
-Elevated UV, visible & NIR micro-PCB under the flanged PTFE dome diffuser (lathe or CNC version; alternative: the `Ø 20.0 × 1.5 mm` uncoated double-domed sapphire crystal in `crown_sapphire`) in the crown lid: `GUVB-C21SD` (`D1`, UV-B), `TSL25911FN` (`U2`) and `GUVA-C22SD` (`D2`, UV-A) in a row on `F.Cu`, with the `TLV9062` transimpedance stage, `ADS1115` (0x49) and resistors (all below the 1.0 mm sensor tops); every ceramic capacitor and the 4-pin B2B header `J1` on `B.Cu`. The backup `dome_legacy` (Ø 13.6 mm, `LTR-390UV-01` + `TSL25911FN` + `GUVB-C31SM`) uses the same riser.
+Elevated UV, visible & NIR micro-PCB under the stock uncoated `Ø 20.0 × 1.5 mm` double-domed sapphire watch crystal in the 4-spoke spider `crown` (alternative: flanged PTFE dome diffuser in `crown_ptfe`): `GUVB-C21SD` (`D1`, UV-B), `TSL25911FN` (`U2`) and `GUVA-C22SD` (`D2`, UV-A) in a row on `F.Cu`, with the `TLV9062` transimpedance stage, `ADS1115` (0x49) and resistors (all below the 1.0 mm sensor tops); every ceramic capacitor and the 4-pin B2B header `J1` on `B.Cu`. The backup `dome_legacy` (Ø 13.6 mm, `LTR-390UV-01` + `TSL25911FN` + `GUVB-C31SM`) uses the same riser.
 
 [`hardware/releases/v1/dome/`](../hardware/releases/v1/dome/) · [Top SVG](../hardware/releases/v1/dome/renders/top.svg) · [Bottom SVG](../hardware/releases/v1/dome/renders/bottom.svg) · [circuit source (SKiDL)](../hardware/circuits/variants/v1/dome.py)
 
 </details>
 
 <details>
-<summary><b>5. probe</b> · 14.0 × 56.0 mm</summary>
+<summary><b>4. probe</b> · 14.0 × 56.0 mm</summary>
 
-Vertical pagoda stem, bottom to top: `SHT40-AD1F-R2` (`Temp/RH`) between two milled thermal slots, `SGP41-D-R4` ($\text{VOC}/\text{NO}_x$) + `BMP585` barometer, `SCD41-D-R2` ($\text{CO}_2$) with the backside `0.42 W` parallel heater (`2× 680 Ω 1206` on `+12V_HEAT`) + `LM2903`/`TH1` `−7.6 °C` thermostat; no ground plane in the heater-side slot bridges; and top right-angle 4-pin SMD socket `J2` (`to reflector`).
+Vertical pagoda stem, bottom to top: `SHT40-AD1F-R2` (`Temp/RH`) between slot 1 and slot 2, `SGP41-D-R4` ($\text{VOC}/\text{NO}_x$) + `BMP585` barometer, slot 3 (`y = 31.6..32.8 mm`), `SCD41-D-R2` ($\text{CO}_2$, `y = 39.2 mm`) with the backside `0.42 W` parallel heater (`2× 680 Ω 1206` on `+12V_HEAT`) + `TH1` NTC, and the `LM2903`/`AO3400A` `−8.1 °C` thermostat relocated into the vacated upper `J2` zone (`y = 48.5..55.3 mm`, `35–41 mm` above `SHT40`); `In1.Cu` ground plane is cut across both upper slot bridges (slots 2 and 3) to form a 2-stage thermal-isolation cascade.
 
 [`hardware/releases/v1/probe/`](../hardware/releases/v1/probe/) · [Top SVG](../hardware/releases/v1/probe/renders/top.svg) · [Bottom SVG](../hardware/releases/v1/probe/renders/bottom.svg) · [circuit source (SKiDL)](../hardware/circuits/variants/v1/probe.py)
 
 </details>
 
 <details>
-<summary><b>6. power</b> · 28.5 × 21.5 mm</summary>
+<summary><b>5. power</b> · 28.5 × 21.5 mm</summary>
 
-Two-rail supply lying flat under `main`: 2× `TPS54360` `4.5–60 V` at `743 kHz` (power stages on top, small-signal parts on the bottom): `U1` → `+5V` electronics (XIAO, sensors, PMSA003I, crown; `8.2 µH`, 2× `47 µF`) and `U2` → `+12V_HEAT` (`22 µH`, 2× `22 µF 25 V`; regulated above ≈ 13.5 V input, input − ≈ 1 V below) for the heaters, the crown transducer drivers and spare crown `J11`, so heater PWM steps and heater/cable faults never touch the electronics rail; `U3` `AP2112K-3.3` LDO → `+3V3_PROBE`, a dedicated rail for the probe sensors (SCD41 measurement peaks no longer load the XIAO regulator). 10-pin JST-SH `J1` along the top edge (half of it past `main`'s edge; plug it before fitting `main`), cabled to `main J5`; switch nodes, VIN and outputs are top-layer copper pours.
+Two-rail supply lying flat under `main` (power stages on top, small-signal parts on the bottom): `U1` `TPS54360` `4.5–60 V`, `3.5 A / 17.5 W` buck at `610 kHz` (`10 µH / 4.5 A` `FXL0630-100-M` molded inductor, 2× `47 µF`) → `+5V` (sized for both the `<= 0.8 A` electronics load and up to `2.05 A` input current for the `+12V` boost, `<= 2.85 A` total); `U2` `MT3608` `1.2 MHz`, `4 A`-switch `+5V → +12.07 V` boost (unified `10 µH` `FXL0630-100-M`, `SS36`, 2× `22 µF 25 V`, and `0.75 A / 33 V` `1812` PTC `F1`) → `+12V_HEAT` (delivers up to `0.75 A / 9.0 W` continuous for the `0.42 W` probe CO₂ heater, crown ultrasonic H-bridge drivers, and optional V2.1 face de-icers on spare crown `J11`, holds regulated `12.07 V` even down to `12.0 V` roof input, and isolates external shorts via `F1` so `+5V` electronics stay up); `U3` `AP2112K-3.3` LDO → `+3V3_PROBE`, a dedicated rail for the probe sensors (SCD41 measurement peaks no longer load the XIAO regulator). 10-pin JST-SH `J1` along the top edge (half of it past `main`'s edge; plug it before fitting `main`), cabled to `main J5`; switch nodes, VIN and outputs are top-layer copper pours.
 
 [`hardware/releases/v1/power/`](../hardware/releases/v1/power/) · [Top SVG](../hardware/releases/v1/power/renders/top.svg) · [circuit source (SKiDL)](../hardware/circuits/variants/v1/power.py)
 

@@ -77,7 +77,6 @@ installs the crown firmware on the crown. Later updates use `firmware.bin` in **
 | `+5V` | `heater.rail_logic_v` in `/api/state` | 4.9–5.1 V |
 | `+12V_HEAT` regulated | 24 V input → `heater.rail_heat_v` | 11.7–12.3 V |
 | `+12V_HEAT` pass-through | 12.0 V input → `rail_heat_v` | 10.3–11.2 V (input − ≈ 1 V) and no buck whine / ripple > 0.3 V on a scope |
-| Heater check | action `heater_check` → `heater.reflector_status` | `check-pass` (2 W pulse, 41.7 % duty at 12 V) |
 | `+3V3` (XIAO) and `+3V3_PROBE` (power-board LDO) | scope both at main J5 / J3 pin 7 while Wi-Fi transmits and the SCD41 measures (every 5 s) | each 3.2–3.4 V, dips < 100 mV |
 | Reverse polarity | swap VIN/GND at J1 briefly | nothing happens, station recovers |
 
@@ -97,7 +96,7 @@ installs the crown firmware on the crown. Later updates use `firmware.bin` in **
 4. AS3935 antenna: `crown.as3935_lco_hz` within 482 500–517 500 Hz (500 kHz ± 3.5 %) and `crown.as3935_tun_cap`
    0–15. Outside the range: check the MA5532-AE and the two 470 pF caps; nothing is adjustable in software.
 5. First board only (checklist Q1 / N1 / N6), scope on the crown: the preamp output (U8 pin 1 / PA1) idles at
-   1.65 V and PA3 sits at 1.65 V (VREF into the PGA bias input); TIM8 drives INA / INB with 8 cycles of 40 kHz and
+   1.65 V and PA3 sits at 1.65 V (VREF into the PGA bias input); TIM8 drives INA / INB with 4 cycles of 40 kHz (`100 µs`) and
    353 ns dead time, and **both** UCC27524 inputs are low again within 1 µs of the last cycle (no level held on OUTA
    during the capture). `/api/config` → crown wind blocks must not carry the `clipped` flag in still air.
 
@@ -125,7 +124,7 @@ one, otherwise the parallel bias loads the drivers below the RS-485 output spec 
 
 ## 4. Wind: still-air calibration (bench or indoors, every station)
 
-Sets `us_delay_us` (electronics + transducer + echo-timing delay, factory estimate 58 µs) and the zero-wind offsets
+Sets `us_delay_us` (electronics + transducer + 4-cycle direct-path echo-timing delay, factory estimate `40 µs`) and the zero-wind offsets
 `dt_ns_offset_us` / `dt_ew_offset_us`.
 
 1. Station fully assembled, powered ≥ 30 min indoors so the crown, transducers and air are at one temperature.
@@ -133,8 +132,8 @@ Sets `us_delay_us` (electronics + transducer + echo-timing delay, factory estima
    5 min.
 3. Press **Still-air wind calibration (60 s)** (action `wind_calibrate`). Do not move near the station for 60 s.
 4. Reload Settings: `wind_cal_status` must start with `ok`, e.g.
-   `ok: 240 quads, delay 57.84 us, dt_ns 0.412 us, dt_ew -0.207 us, spread 0.061 us`. The values are saved.
-   Refusals: `air not still` (spread > 0.25 µs → draft, retry), `delay out of range` (check transducers and SHT40),
+   `ok: 240 quads, delay 39.84 us, dt_ns 0.412 us, dt_ew -0.207 us, spread 0.061 us`. The values are saved.
+   Refusals: `air not still` (spread > 0.25 µs → draft, retry), `delay out of range` (`10–120 µs`; check transducers and SHT40),
    `no SHT40 temperature / humidity`.
 5. Verify with the box still on: `wind.speed_m_s` < 0.10 m/s for 2 min and `wind.acoustic_temp_c` within ±1.0 °C of
    the SHT40 (`environment.temp_c`) — the solver reports the virtual temperature, ≈ +0.3…1.0 °C above the true
@@ -143,12 +142,12 @@ Sets `us_delay_us` (electronics + transducer + echo-timing delay, factory estima
 
 ## 5. Wind: speed gain and direction (wind tunnel, car roof or reference mast)
 
-The solver uses the nominal V-path geometry (`kTransducerSeparationM`, `kReflectorGapM`); printing tolerances and
-the strut wakes make the real gain differ by a few percent and vary with direction.
+The solver uses the nominal direct horizontal path geometry (`kTransducerSeparationM = 0.055 m`, `cos α = 1.0`); printing tolerances and
+the universal-leg wakes along N/E/S/W make the real gain differ by a few percent and vary with direction.
 
 1. Reference: calibrated cup / sonic anemometer at the same height, ≥ 1 m away, or a wind tunnel.
-2. Record 10-min means at ≥ 3 speeds (3, 8, 15 m/s) and, in a tunnel, at 8 headings (0°, 45° … 315°; the 45° headings
-   are behind the struts).
+2. Record 10-min means at ≥ 3 speeds (3, 8, 15 m/s) and, in a tunnel, at 8 headings (0°, 45° … 315°; the cardinal 0°/90°/180°/270° headings
+   sit behind the 4 identical universal legs).
 3. `wind_speed_gain` = Σ(reference) / Σ(station) over all non-calm points (0.5–2.0 accepted). Enter it, repeat one
    point to confirm ±3 %.
 4. Note the worst-heading error in the record. If it exceeds ±5 %, a per-sector correction is needed (not

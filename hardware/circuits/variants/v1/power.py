@@ -1,9 +1,12 @@
 """V1 `power` board (28.5 x 21.5 mm, 4 layers, 1.6 mm) lying flat under `main`:
-  - U1 + L1 + D1: TPS54360 (60 V) 12-32 V -> +5V for the electronics (XIAO, sensors, PMSA003I fan, crown MCU / AFE)
-  - U2 + L2 + D2: TPS54360 (60 V) 12-32 V -> +12V_HEAT (12.0 V regulated above ~13.5 V input, VIN - ~1 V below it):
-    reflector heater 4.8 W PWM, probe heater 0.42 W, and the crown transducer H-bridge drivers (via crown J1)
-    Both switch at 743 kHz (away from the AS3935 500 kHz band) and survive the 58 V SMAJ36A surge clamp.
-    Separate rails: heater PWM steps and heater / cable faults cannot disturb or brown out the electronics.
+  - U1 + L1 + D1: TPS54360 (60 V, 3.5 A / 17.5 W) 12-32 V -> +5V with 10 uH 4.5 A molded inductor FXL0630-100-M:
+    carries BOTH the electronics (XIAO, sensors, PMSA003I fan, crown MCU / AFE <= 0.8 A peak) AND the +5V -> +12V_HEAT
+    boost input (<= 2.05 A at full 9 W +12V load -> <= 2.85 A peak, comfortably within TPS54360 3.5 A & L1 4.5 A Irms).
+    Switches at 610 kHz (clear of AS3935 500 kHz) and survives the 58 V SMAJ36A surge clamp.
+  - U2 + L2 + D2 + F1: MT3608 1.2 MHz, 4 A-switch +5V -> +12.07 V boost (unified 10 uH FXL0630-100-M + SS36 + 0.75 A
+    33 V PTC F1): delivers up to 0.75 A (9.0 W continuous) for the 0.42 W probe CO2 heater, crown ultrasonic H-bridge
+    drivers (< 60 mW avg), and optional V2.1 transducer face de-icers on crown J11. Holds regulated 12.07 V even on a
+    12.0 V roof supply and isolates cable shorts via F1 so +5V electronics stay up.
   - U3: AP2112K-3.3 600 mA LDO from +5V -> +3V3_PROBE, a dedicated rail for the probe board (SCD41 205 mA
     measurement peaks, SGP41, SHT40, BMP585) so they do not load the XIAO's 3V3 regulator during Wi-Fi TX peaks.
   - J1: 10-pin JST-SH (BM10B) along the top edge; a short cable rises past main's edge to main J5.
@@ -15,8 +18,8 @@ from skidl import Net
 
 JST_SH10 = "Connector_JST:JST_SH_BM10B-SRSS-TB_1x10-1MP_P1.00mm_Vertical"
 FP_SOT23_5 = "Package_TO_SOT_SMD:SOT-23-5"
-# 2 contacts per rail (JST-SH 1 A each): VIN_PROT <= 0.9 A at 12 V, +5V <= 0.6 A, +12V_HEAT <= 0.6 A; GND (3 contacts)
-# carries the difference between the load returns and the input return (< 1.2 A); +3V3_PROBE <= 0.25 A on one.
+# 2 contacts per rail (JST-SH 1 A each): VIN_PROT <= 1.1 A at 12 V, +5V <= 0.8 A (boost draws +5V on-board),
+# +12V_HEAT <= 0.75 A (0.375 A/pin); GND (3 contacts) carries return (< 1.2 A); +3V3_PROBE <= 0.25 A on one.
 POWER_LINK = ("VIN_PROT", "VIN_PROT", "GND", "GND", "+5V", "+5V", "+12V_HEAT", "+12V_HEAT", "GND", "+3V3_PROBE")
 
 
@@ -52,11 +55,11 @@ def build():
     c_out[2] += gnd
     power_supply.tps54360("logic", vin, v5, gnd, "U1", "L1", "D1",
                           [f"C{i}" for i in range(1, 10)], [f"R{i}" for i in range(1, 7)])
-    power_supply.tps54360("heat", vin, heat5, gnd, "U2", "L2", "D2",
-                          [f"C{i}" for i in range(10, 19)], [f"R{i}" for i in range(7, 13)], volts=12.0)
+    power_supply.mt3608_boost("heat", v5, heat5, gnd, "U2", "L2", "D2", "F1",
+                              ["C10", "C11", "C14", "C15", "C16"], ["R9", "R10"])
 
 
 NET_CLASSES = {
-    "SELV-POWER": ["GND", "VIN_PROT", "+5V", "+12V_HEAT", "+3V3_PROBE", "LOGIC_*", "HEAT_*", "Net-*"],
-    "POWER-Power": ["VIN_PROT", "+5V", "+12V_HEAT", "+3V3_PROBE", "LOGIC_SW", "HEAT_SW"],
+    "SELV-POWER": ["GND", "VIN_PROT", "+5V", "+12V_BOOST", "+12V_HEAT", "+3V3_PROBE", "LOGIC_*", "HEAT_*", "Net-*"],
+    "POWER-Power": ["VIN_PROT", "+5V", "+12V_BOOST", "+12V_HEAT", "+3V3_PROBE", "LOGIC_SW", "HEAT_SW"],
 }

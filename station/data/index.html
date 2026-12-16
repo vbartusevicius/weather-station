@@ -677,7 +677,7 @@
         <details class="card cal-proc" data-kind="level">
           <summary><span class="cal-num">4</span><span class="cal-title">Level the mast</span><span class="cal-where">mounted · 5 min</span><span class="badge cal-stamp">not run yet</span></summary>
           <div class="cal-body">
-            <div class="cal-top"><div class="cal-text"><p class="cal-why">A level station aims its wind beams at the reflector centre. Target below 1°.</p><ul class="cal-need"><li>Spirit level or a phone level app</li><li>Mast shims if needed</li></ul><ol class="cal-steps"><li>Watch <i>Tilt</i> in Station health above.</li><li>Straighten or shim the mast until it is below 1°.</li></ol></div></div>
+            <div class="cal-top"><div class="cal-text"><p class="cal-why">A level station keeps its ultrasonic wind paths horizontal. Target below 1°.</p><ul class="cal-need"><li>Spirit level or a phone level app</li><li>Mast shims if needed</li></ul><ol class="cal-steps"><li>Watch <i>Tilt</i> in Station health above.</li><li>Straighten or shim the mast until it is below 1°.</li></ol></div></div>
             
             <div class="cal-progress"><div class="cal-progress-fg"></div></div>
             <div class="cal-live"></div>
@@ -805,8 +805,8 @@
         <details class="card cal-proc" data-kind="self_tests">
           <summary><span class="cal-num">14</span><span class="cal-title">Self-tests</span><span class="cal-where">any time</span><span class="badge cal-stamp">not run yet</span></summary>
           <div class="cal-body">
-            <div class="cal-top"><div class="cal-text"><p class="cal-why">Checks for the parts that need no calibration: heater, lightning detector, vibration sensor.</p><ol class="cal-steps"><li><b>Heater check</b>: after about 10 s <i>De-icing heater</i> in Station health above shows <i>check-pass</i>.</li><li><b>Lightning antenna</b>: the crown tunes it itself at start-up; <i>Lightning</i> in Station health must show 482–518 kHz. Outside that range check the antenna coil and its two 470 pF capacitors.</li><li><b>Lightning interference</b> (no storm within 100 km): disturbers per 10 min should stay low. Press <b>Bursts off</b> for 30 min, then <b>Bursts on</b>: with bursts on, at most twice as many.</li><li><b>During a thunderstorm</b>: compare strikes and distance with the free map at lightningmaps.org. The detector estimates distance in steps (±30 %), it cannot be calibrated.</li><li><b>Vibration / seismic</b>: tap the mast firmly with a knuckle: <i>Vibration</i> in Station health jumps for a moment. The accelerometer is factory calibrated; nothing to adjust.</li></ol></div></div>
-            <div class="btn-row"><button class="btn-secondary" data-act="heater_check">Heater check</button><button class="btn-secondary" data-act="crown_bursts_off">Bursts off</button><button class="btn-secondary" data-act="crown_bursts_on">Bursts on</button></div>
+            <div class="cal-top"><div class="cal-text"><p class="cal-why">Checks for the parts that need no calibration: probe heater, lightning detector, vibration sensor.</p><ol class="cal-steps"><li><b>Probe heater</b>: <i>Probe heater</i> in Station health shows <i>heating</i> only when the probe zone is below +8 °C.</li><li><b>Lightning antenna</b>: the crown tunes it itself at start-up; <i>Lightning</i> in Station health must show 482–518 kHz. Outside that range check the antenna coil and its two 470 pF capacitors.</li><li><b>Lightning interference</b> (no storm within 100 km): disturbers per 10 min should stay low. Press <b>Bursts off</b> for 30 min, then <b>Bursts on</b>: with bursts on, at most twice as many.</li><li><b>During a thunderstorm</b>: compare strikes and distance with the free map at lightningmaps.org. The detector estimates distance in steps (±30 %), it cannot be calibrated.</li><li><b>Vibration / seismic</b>: tap the mast firmly with a knuckle: <i>Vibration</i> in Station health jumps for a moment. The accelerometer is factory calibrated; nothing to adjust.</li></ol></div></div>
+            <div class="btn-row"><button class="btn-secondary" data-act="crown_bursts_off">Bursts off</button><button class="btn-secondary" data-act="crown_bursts_on">Bursts on</button></div>
             <div class="cal-progress"><div class="cal-progress-fg"></div></div>
             <div class="cal-live"></div>
             <p class="cal-msg"></p>
@@ -991,8 +991,8 @@
               <summary>How to read it</summary>
               <p>115200 baud, 8N1, two wires: terminal 3 = A+ (white), 4 = B− (yellow). The station only answers; send one
               command per line ending in <code>\n</code>: <code>STATE?</code>, <code>PING</code>, <code>RESET_RAIN</code>,
-              <code>HEAT_CHECK</code>. With an address, prefix it: <code>7:STATE?</code>; the reply then starts
-              <code>$AM7,</code>.</p>
+              <code>HEAT_CHECK</code> (legacy no-op since the v5 redesign, still counted in the stats). With an
+              address, prefix it: <code>7:STATE?</code>; the reply then starts <code>$AM7,</code>.</p>
               <p>Reply: <code>$AM,&lt;fields&gt;*&lt;CRC&gt;</code>. The fields are in the order of the table above; an empty
               field means no valid value. CRC = CRC-16/MODBUS (4 upper-case hex digits) of everything before the <code>*</code>,
               including the <code>$</code>. Fit the 120 Ω terminator R26 only on the two stations at the ends of a long bus; with more than

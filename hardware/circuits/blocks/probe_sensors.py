@@ -1,9 +1,9 @@
-"""Pagoda Probe board circuit blocks (vertical stem of the T-assembly):
+"""Pagoda Probe board circuit blocks (vertical stem in the pagoda probe sleeve):
   - U3 (bottom intake zone, between the two milled slots): Sensirion SHT40-AD1F-R2 +/-0.2 C / +/-1.8 % RH sensor
     (I2C 0x44; same DFN-4 footprint as the SHT45), as far from the heater as the board allows
   - U2 + U5 (middle zone, just above the heater-side slot): Sensirion SGP41-D-R4 MOX VOC + NOx sensor (I2C 0x59) and
     Bosch BMP585 gel-filled barometer (I2C 0x47) in the vented probe chamber (thunder pressure-wave timing)
-  - U1 (top zone, next to J2 / the warm reflector): Sensirion SCD41-D-R2 photoacoustic true CO2 sensor (I2C 0x62)
+  - U1 (top zone, warm end of the stem): Sensirion SCD41-D-R2 photoacoustic true CO2 sensor (I2C 0x62)
   - Backside Closed-Loop Regulated 0.42 W Local Heater (B.Cu directly behind U1 SCD41 pad 21):
     * R1, R2: 2x 680R 1206 0.5 W resistors in PARALLEL on the +12V_HEAT rail (340 Ohm, 0.42 W at 12 V, 42 % of rating each);
       the heater current returns to main over CO2_HEAT_RTN through the 1 ohm monitor shunt (ADS1115 on main)

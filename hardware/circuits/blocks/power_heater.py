@@ -1,6 +1,7 @@
-"""12-32 V DC roof input protection, VIN_ADC supply monitor, and de-icing heater MOSFET driver (AO3400A).
-The two supply rails (+5V electronics, +12V_HEAT heaters / transducer drive) come from the separate `power` board
-(two 60 V TPS54360 bucks) over main J5; no 12-32 V conductor leaves the base bay. Every part on VIN is rated >= 60 V (TVS clamp 58.1 V)."""
+"""12-32 V DC roof input protection and VIN_ADC supply monitor.
+The two supply rails (+5V electronics, +12V_HEAT probe heater / transducer drive) come from the separate `power` board
+(two 60 V TPS54360 bucks) over main J5; no 12-32 V conductor leaves the base bay. Every part on VIN is rated >= 60 V (TVS clamp 58.1 V).
+RIBBON-BLADE v5: the reflector de-icing heater MOSFET driver (Q1 AO3400A + D3 flyback + gate resistors) is deleted."""
 
 from common import block, part, power_flag, src
 from skidl import Net
@@ -11,7 +12,6 @@ C1206 = "Capacitor_SMD:C_1206_3216Metric"
 D_SMA = "Diode_SMD:D_SMA"
 FUSE2920 = "Fuse:Fuse_2920_7451Metric"
 TERM_KF250_4P = "gateway_fp:TerminalBlock_Kefa_KF250-3.5-4P"
-SOT23_AO3400 = "gateway_fp:AOS_AO3400A_SOT-23"
 
 
 def res(value, fields=None, footprint=R0805, ref=None):
@@ -22,8 +22,8 @@ def cap(value, fields=None, footprint=C0805, ref=None):
     return part("Device", "C", value, footprint, fields, ref=ref)
 
 
-def build(gnd, heat_pwm):
-    """Build the 12-32 V + RS-485 terminal J1 with input protection, the VIN_ADC divider and the heater switch."""
+def build(gnd):
+    """Build the 12-32 V + RS-485 terminal J1 with input protection and the VIN_ADC divider."""
     vin_raw = Net("VIN_RAW")
     vin_fused = Net("VIN_FUSED")
     vin_prot = Net("VIN_PROT")
@@ -32,9 +32,6 @@ def build(gnd, heat_pwm):
     v5 = Net("+5V")
     heat5 = Net("+12V_HEAT")
     vin_adc = Net("VIN_ADC")
-    heat_sw = Net("HEAT_SW")
-    heat_gate = Net("HEAT_GATE")
-    heat_sense = Net("HEAT_SENSE")
     for n in (vin_raw, vin_fused, vin_prot, v5, heat5):
         power_flag(n)
 
@@ -90,36 +87,11 @@ def build(gnd, heat_pwm):
     c_vin_adc[1] += vin_adc
     c_vin_adc[2] += gnd
 
-    # --- Constant-Wattage De-Icing Heater PWM Switch (AO3400A) ---
-    block("heater_drv")
-    q1 = part("gateway", "AO3400A", "AO3400A", SOT23_AO3400,
-              src(mpn="AO3400A", mfr="Alpha & Omega Semicon", lcsc="C20917",
-                  source="30 V 5.7 A N-MOSFET low-side PWM switch for reflector de-icing heater"),
-              ref="Q1")
-    r_gate = res("330R", src(source="Heater MOSFET gate series resistor"))
-    r_gate[1] += heat_pwm
-    r_gate[2] += heat_gate
-    r_gpd = res("100k", src(source="Heater MOSFET gate pull-down (off during boot)"))
-    r_gpd[1] += heat_gate
-    r_gpd[2] += gnd
-    q1["1"] += heat_gate
-    q1["2"] += heat_sense   # source -> R16 0.1 ohm current shunt -> GND (main_sensors heater_mon block)
-    q1["3"] += heat_sw
-
-    d_fly = part("Device", "D_Schottky", "SS36", D_SMA,
-                 src(mpn="SS36", mfr="MDD", lcsc="C16015",
-                     source="Freewheeling flyback Schottky across heater cable inductance (to the +12V_HEAT rail)"),
-                 ref="D3")
-    d_fly["A"] += heat_sw
-    d_fly["K"] += heat5
-
     return {
         "vin_prot": vin_prot,
         "v5": v5,
         "heat5": heat5,
         "vin_adc": vin_adc,
-        "heat_sw": heat_sw,
-        "heat_sense": heat_sense,
         "rs485_a": rs485_a,
         "rs485_b": rs485_b,
     }

@@ -111,19 +111,28 @@ class Pad:
         return (self.x0 + self.x1) / 2, (self.y0 + self.y1) / 2
 
 
-def fit(ours, theirs, bottom, pad_map=None):
+def fit(ours, theirs, bottom, pad_map=None, kicad_rot=None):
     pad_map = pad_map or {}
     allowed = {n: set(pad_map.get(n, [n])) for n, _, _ in theirs}
     numbers = {p.number for p in ours}
-    theirs = [(n, x, -y if bottom else y) for n, x, y in theirs if allowed[n] & numbers]
+    theirs = [(n, x, y) for n, x, y in theirs if allowed[n] & numbers]
     if not theirs:
         return None
     reference = [p for p in ours if any(p.number in allowed[n] for n, _, _ in theirs)]
     ox = sum(p.centre[0] for p in reference) / len(reference)
     oy = sum(p.centre[1] for p in reference) / len(reference)
+    base = 0
+    if kicad_rot is not None:
+        r = round(kicad_rot) % 360
+        base = ((180 - r) if bottom else r) % 90
     landing = []
-    for rotation in (0, 90, 180, 270):
-        placed = [(n, *rotate(x, y, rotation)) for n, x, y in theirs]
+    for k in (0, 90, 180, 270):
+        rotation = (base + k) % 360
+        if bottom:
+            # JLCPCB mirrors Bottom components across the Y-axis (x -> -x) and rotates CCW in Bottom-view.
+            placed = [(n, -rx, ry) for n, x, y in theirs for rx, ry in (rotate(x, y, rotation),)]
+        else:
+            placed = [(n, *rotate(x, y, rotation)) for n, x, y in theirs]
         cx = ox - sum(x for _, x, _ in placed) / len(placed)
         cy = oy - sum(y for _, _, y in placed) / len(placed)
         hit = set()
@@ -135,6 +144,25 @@ def fit(ours, theirs, bottom, pad_map=None):
         if lands and hit == numbers:
             landing.append(Placement(rotation, cx, cy))
     return landing[0] if landing else None
+
+
+def jlc_bom_rows(parts):
+    """Group JLCPCB BOM strictly by LCSC Part # (one row per unique LCSC SKU)."""
+    by_lcsc = {}
+    for p in parts:
+        if p["assembly"] != "jlc":
+            continue
+        by_lcsc.setdefault(p["lcsc"], []).append(p)
+    rows = []
+    for lcsc, items in sorted(by_lcsc.items()):
+        values = {p["value"] for p in items}
+        comment = next(iter(values)) if len(values) == 1 else min(
+            (p["mpn"] or p["value"] for p in items), key=lambda s: (len(s), s),
+        )
+        footprint = min(p["footprint"].split(":")[1] for p in items)
+        refs = ",".join(sorted(p["ref"] for p in items))
+        rows.append([comment, refs, footprint, lcsc])
+    return sorted(rows, key=lambda r: (r[0], r[3]))
 
 
 SI = {"p": 1e-12, "n": 1e-9, "u": 1e-6, "µ": 1e-6, "m": 1e-3, "k": 1e3, "M": 1e6, "": 1.0}
@@ -284,7 +312,7 @@ def check_pinout(check, fp, part, pinout):
     theirs = [(n, x, y) for n, pts in pinout["pads"].items()
               for x, y in (pts if isinstance(pts[0], list) else [pts])]
     check.jlc_footprint = "pinouts.yaml"
-    check.placement = fit(our_pads(fp), theirs, fp.IsFlipped())
+    check.placement = fit(our_pads(fp), theirs, fp.IsFlipped(), kicad_rot=fp.GetOrientationDegrees())
     if check.placement is None:
         check.problems.append(f"the manufacturer pinout (pads {sorted(pinout['pads'])}) does not land pin for "
                               f"pin on our footprint: wrong package or pin mapping")
@@ -346,7 +374,7 @@ def check_board(pcb, parts, *, live=False):
                 check.problems.append(f"stock {check.stock} < {quantity[key] * ORDER_BOARDS} needed")
         pad_map = pad_maps.get(key, {}).get("map")
         ours = our_pads(fp)
-        check.placement = fit(ours, theirs, fp.IsFlipped(), pad_map)
+        check.placement = fit(ours, theirs, fp.IsFlipped(), pad_map, kicad_rot=fp.GetOrientationDegrees())
         if check.placement is None:
             check.problems.append(f"JLCPCB footprint {check.jlc_footprint} (pads "
                                   f"{sorted({n for n, _, _ in theirs})}) does not land pin for pin on ours "

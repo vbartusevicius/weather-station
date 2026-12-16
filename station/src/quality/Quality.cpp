@@ -304,15 +304,7 @@ void QualityControl::health(const core::RawState& raw, const core::StationConfig
         }
     }
 
-    // heaters
-    const char* rs = h.reflector_status;
-    const bool r_fail = std::strcmp(rs, "open") == 0 || std::strcmp(rs, "stuck-on") == 0 || std::strcmp(rs, "check-fail") == 0;
-    const HealthStatus r_st = std::strcmp(rs, "\u2014") == 0 ? HealthStatus::Fail : (r_fail ? HealthStatus::Fail : HealthStatus::Ok);
-    if (!h.reflector_c.ok) {
-        add("reflector_heater", "De-icing heater (reflector)", HealthStatus::Fail, "no NTC reading");
-    } else {
-        add("reflector_heater", "De-icing heater (reflector)", r_st, "%s", std::strcmp(rs, "ok") == 0 ? "" : rs);
-    }
+    // probe heater (the reflector de-icing heater was removed in RIBBON-BLADE v5)
     const char* ps = h.probe_status;
     add("probe_heater", "Probe heater (SCD41)",
         std::strcmp(ps, "stuck-on") == 0 || std::strcmp(ps, "not-heating") == 0 ? HealthStatus::Warn : HealthStatus::Ok, "%s",

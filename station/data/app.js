@@ -614,7 +614,7 @@ const TREND_FAMILIES = [
     { id: "strikekm", key: "lightning_km", lane: "km", label: "Closest strike", color: "#d9921c", type: "dots", dec: 0, on: true }] },
   { id: "station", label: "Station", series: [
     { id: "vin", key: "vin_v", lane: "volt", label: "Supply", color: "#4e94c8", dec: 1, on: true },
-    { id: "heater", key: "heater_w", lane: "watt", label: "Heater power", color: "#e85426", dec: 1, on: true },
+    { id: "heater", key: "heater_w", lane: "watt", label: "Probe heater power", color: "#e85426", dec: 1, on: true },
     { id: "ppv", key: "ppv_mm_s", lane: "mms", label: "Vibration (PPV)", color: "#8c8980", type: "bars", dec: 3 },
     { id: "pga", key: "pga_cm_s2", lane: "cms2", label: "Acceleration (PGA)", color: "#6b6962", type: "bars", dec: 2 }] },
 ];
@@ -1321,7 +1321,6 @@ const HEALTH_VALUES = {
     const behind = isNum(s.lux_behind_dome) ? ` · ${s.lux_behind_dome >= 1000 ? `${(s.lux_behind_dome / 1000).toFixed(1)} klx` : `${Math.round(s.lux_behind_dome)} lx`} behind the dome` : "";
     return `${lux} · UV ${fv(s.uv_index, 1)}${behind}`;
   },
-  reflector_heater: (d) => (isNum(d.heater.reflector_c) ? `${fv(conv.t(d.heater.reflector_c), 1)}${activeUnits().tUnit} · ${fv(d.heater.reflector_w, 1, " W")}` : ""),
   probe_heater: (d) => (isNum(d.heater.probe_c) ? `${fv(conv.t(d.heater.probe_c), 1)}${activeUnits().tUnit} · ${d.heater.probe_on ? "heating" : "off"}` : ""),
   wifi: (d) => (d.wifi && d.wifi.connected ? `${d.wifi.rssi_dbm} dBm` : ""),
   lightning: (d) => {

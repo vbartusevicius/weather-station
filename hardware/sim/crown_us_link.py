@@ -4,13 +4,14 @@
 
 What is modelled (one transmit / one receive pair, N -> S):
   - +12V_HEAT -> 10R -> VDRV + 22 uF; each UCC27524 output as a push-pull switch pair (0.5 ohm on, 353 ns dead time
-    ignored), OUTA / OUTB in anti-phase for 8 cycles at 40 kHz; the idle receive driver holds both outputs low.
+    ignored), OUTA / OUTB in anti-phase for 4 cycles at 40 kHz (100 us burst); the idle receive driver holds both outputs low.
   - BAV99 anti-parallel T/R isolation diodes (1N4148-class model) in every driver lead; 330R B-terminal reference.
   - Transducers: Butterworth-Van Dyke (C0 2 nF; motional 79 mH / 200 pF / 660 ohm -> 40.0 kHz, Q 30).
-  - Acoustics: the transmitter's motional current, delayed 290 us by a lossless line, drives an EMF source in the
-    receiver's motional branch. The coupling `K_ACOUSTIC` is set for ~50 mVpp open-circuit EMF at 21 Vpp drive: a
-    closed 10 mm 40 kHz part (~106 dB SPL @ 30 cm / 10 Vrms, ~-75 dB re 1 V/ubar) over the 96 mm reflected path. It
-    is an estimate - the prototype measurement replaces it; the electrical conclusions below do not depend on it.
+  - Acoustics: the transmitter's motional current, delayed 160 us by a lossless line, drives an EMF source in the
+    receiver's motional branch. The coupling `K_ACOUSTIC` is set for ~110 mVpp open-circuit EMF at 21 Vpp drive: a
+    closed 10 mm 40 kHz part (~106 dB SPL @ 30 cm / 10 Vrms, ~-75 dB re 1 V/ubar) over the 55 mm direct horizontal
+    path (RIBBON-BLADE v5: cos_alpha = 1.0, zero reflector bounce loss). It is an estimate - the prototype
+    measurement replaces it; the electrical conclusions below do not depend on it.
   - Receive: 47k + 10 nF + 1M-to-VREF per channel (the transducers stay at 0 V DC so the T/R diodes stay off),
     74HC4052 input protection diodes to 3.3 V / 0 V, 100 ohm on-resistance, TLV9062 stage (G = 7.8, 1.6 kHz high-pass,
     106 kHz low-pass) before the STM32 PGA (x2..x32), modelled at its real DC level (VREF) into the PGA at x4 in
@@ -27,7 +28,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "hardware/build/sim"
-K_ACOUSTIC = 0.0022  # V of receive EMF per mA of transmit motional current (see docstring)
+K_ACOUSTIC = 0.0050  # V of receive EMF per mA of transmit motional current (see docstring)
 
 NETLIST = f"""* crown v2 ultrasonic link
 .model DSW sw(Vt=0.5 Vh=0.1 Ron=0.5 Roff=1e9)
@@ -37,9 +38,9 @@ NETLIST = f"""* crown v2 ultrasonic link
 V12 v12 0 12
 RDRV v12 vdrv 10
 CDRV vdrv 0 22u IC=12
-* gate signals: 8 cycles of 40 kHz, A and B in anti-phase, idle low
-VPA pa 0 PULSE(0 1 0 1n 1n 12.5u 25u 8)
-VPB pb 0 PULSE(0 1 12.5u 1n 1n 12.5u 25u 8)
+* gate signals: 4 cycles of 40 kHz (100 us burst), A and B in anti-phase, idle low
+VPA pa 0 PULSE(0 1 0 1n 1n 12.5u 25u 4)
+VPB pb 0 PULSE(0 1 12.5u 1n 1n 12.5u 25u 4)
 * ---- transmit driver (N): OUTA, OUTB push-pull
 S1 vdrv outa pa 0 DSW
 S2 outa 0 na 0 DSW
@@ -67,9 +68,9 @@ DN1 rxn v33 DESD
 DN2 0 rxn DESD
 CN rxn 0 10p
 V33 v33 0 3.3
-* ---- acoustic path: transmitter motional current -> 290 us delay -> receiver EMF
+* ---- acoustic path: transmitter motional current -> 160 us delay (55 mm / 343.2 m/s) -> receiver EMF
 HAC ac 0 VSN 1000
-TAC ac 0 acd 0 Z0=50 TD=290u
+TAC ac 0 acd 0 Z0=50 TD=160u
 RTERM acd 0 50
 * ---- receive transducer (S), idle driver outputs low, isolation diodes
 S5 vdrv osa zero 0 DSW
@@ -120,25 +121,25 @@ CRXX rxxc rxx 10n
 RBX rxx vref 1Meg
 
 .ic v(rxs)=1.65 v(rxn)=1.65 v(rxx)=1.65 v(rxmux)=1.65 v(rxsc)=0 v(rxnc)=0 v(rxxc)=0
-.tran 0.1u 900u 0 0.1u UIC
+.tran 0.1u 500u 0 0.1u UIC
 .control
 run
 let vtx = v(xna) - v(xnb)
-meas tran tx_pp PP vtx from=50u to=190u
-meas tran drv_droop MIN v(vdrv) from=5u to=250u
-meas tran inj_max MAX i(V33) from=5u to=250u
-meas tran inj_min MIN i(V33) from=5u to=250u
-meas tran rx_pp PP v(rxmux) from=420u to=650u
-meas tran amp_pp PP v(ampo) from=420u to=650u
-meas tran rx_nodiode_pp PP v(rxx) from=420u to=650u
-meas tran rx_leak_pp PP v(rxmux) from=30u to=250u
-meas tran rx_quiet_pp PP v(rxmux) from=250u to=285u
-meas tran emf_pp PP v(acd) from=420u to=650u
-meas tran pgab_max MAX v(pgab) from=420u to=650u
-meas tran pgab_min MIN v(pgab) from=420u to=650u
-meas tran pgab_avg AVG v(pgab) from=420u to=650u
-meas tran pgan_avg AVG v(pgan) from=420u to=650u
-meas tran pgan_pp PP v(pgan) from=420u to=650u
+meas tran tx_pp PP vtx from=20u to=110u
+meas tran drv_droop MIN v(vdrv) from=5u to=150u
+meas tran inj_max MAX i(V33) from=5u to=150u
+meas tran inj_min MIN i(V33) from=5u to=150u
+meas tran rx_pp PP v(rxmux) from=180u to=400u
+meas tran amp_pp PP v(ampo) from=180u to=400u
+meas tran rx_nodiode_pp PP v(rxx) from=180u to=400u
+meas tran rx_leak_pp PP v(rxmux) from=20u to=115u
+meas tran rx_quiet_pp PP v(rxmux) from=125u to=155u
+meas tran emf_pp PP v(acd) from=180u to=400u
+meas tran pgab_max MAX v(pgab) from=180u to=400u
+meas tran pgab_min MIN v(pgab) from=180u to=400u
+meas tran pgab_avg AVG v(pgab) from=180u to=400u
+meas tran pgan_avg AVG v(pgan) from=180u to=400u
+meas tran pgan_pp PP v(pgan) from=180u to=400u
 .endc
 .end
 """

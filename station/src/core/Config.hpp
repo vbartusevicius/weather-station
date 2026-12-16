@@ -19,9 +19,9 @@ struct StationConfig {
     float dt_ns_offset_us{0.0F};          // ultrasonic zero-wind residual N-S
     float dt_ew_offset_us{0.0F};          // ultrasonic zero-wind residual E-W
     // transducer + AFE group delay subtracted from every ToF. The crown times the 50 % point of the echo envelope,
-    // ~58 us after the first arrival for a Q ~ 30 closed 40 kHz transducer (crown/test, 8-cycle burst): the still-air
-    // calibration (CALIBRATION.md, `wind_calibrate` action) replaces this estimate.
-    float us_delay_us{58.0F};
+    // ~40 us after the first arrival for the 4-cycle (100 us) burst on the 55 mm direct path (crown/test): the
+    // still-air calibration (CALIBRATION.md, `wind_calibrate` action) replaces this estimate.
+    float us_delay_us{40.0F};
     float pressure_wind_coef{0.22F};      // fraction of dynamic pressure q seen by the barometer port
     float rain_gain{1.0F};                // tipping-cup cross calibration of the piezo rain estimate
     std::uint8_t as3935_tun_cap{0};       // AS3935 antenna tuning capacitor (0..15, 8 pF steps)

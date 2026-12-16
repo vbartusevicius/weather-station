@@ -68,8 +68,9 @@ struct WmoWindSummary {
 
 class UltrasonicWindSolver {
 public:
-    static constexpr float kTransducerSeparationM = 0.054F;
-    static constexpr float kReflectorGapM = 0.048F;
+    // RIBBON-BLADE v5: the transducers fire face-to-face, no reflector. The acoustic path is the 55 mm separation
+    // itself and the flow projection is along the path axis (cos_alpha = 1).
+    static constexpr float kTransducerSeparationM = 0.055F;
     static constexpr float kCarrierPeriodUs = 25.0F;  // 40 kHz ultrasonic period (25.0 us)
     static constexpr float kMinDetectableSpeedMs = 0.05F;
     static constexpr float kMaxValidSpeedMs = 65.0F;

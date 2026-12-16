@@ -8,9 +8,13 @@
       and the pagoda / wind_tunnel bores, no snap features)
   6.  `pagoda.stl/.step`:             5-plate Stevenson shield with M90x1.8 bottom female thread, M90x1.8 top male thread,
                                       and an enclosed vertical cable conduit through all 5 plates at the 45-deg NE strut axis
-  7.  `wind_tunnel.stl/.step`:        Compact heated conical reflector deck with M90x1.8 bottom female thread & 4 strut bores
-  8.  `struts.stl/.step`:             4x separate Double-C split hollow threaded struts with flange stoppers, M11x1.5 threaded
-                                      ends, and 8x meshing M11x1.5 hex locknuts clamping wind_tunnel to crown_base
+  7.  `wind_tunnel.stl/.step`:        15-deg convex anti-multipath snow/rain-shedding deck dome (no reflector heater PCB)
+                                      with M90x1.8 bottom female thread, 4x M14 stud through-holes + anti-rotation
+                                      D-key flats + leg foot sockets at r = 33.2 mm (0/90/180/270 deg)
+  8.  `struts.stl/.step`:             4x identical universal RIBBON-BLADE v5 legs (each = Z = 0 split Left/Right halves
+                                      + 1-piece Front Clamping Collar + hollow M14x1.75 studs (Ø 8.0 mm bore) with
+                                      4x top open M14 ring nuts + 3x closed-bottom M14 blind cap nuts + 1x open
+                                      M14 cable nut on the 270-deg South cable leg) + M22x1.5 UV dome nut
   9.  `crown_base.stl/.step`:         Lower ultrasonic transducer & `crown` PCB tray with M90x1.8 top male thread & O-ring groove
   10. `crown.stl/.step`:              Removable top piezo rain & JGS1 UV window lid with M90x1.8 bottom female thread & M22 JGS1 collar
 """
@@ -92,14 +96,27 @@ RAIN_RING = {"seat_y": 195.2, "t": 0.8, "top_y": 196.0, "r_in": 13.6, "r_out": 4
 SPIDER_RIB = {"y0": 193.1, "y1": 194.4, "w": 3.4, "angles": (45.0, 135.0, 225.0, 315.0)}
 PIEZO_27 = {"d": 27.0, "r": 28.7, "angles": (0.0, 90.0, 180.0, 270.0), "t": 0.52}
 
-# Ultrasonic barrels (axis frame: s along the tilted barrel axis from the seat origin, face plane at s = XD_FACE_S).
-# The bore takes Ø 14 mm closed transducers directly; the printed `transducer_adapters` sleeve puts a Ø 10 mm
-# transducer on the same axis (its face 1.0 mm higher, on the sleeve's lip; same for all four paths -> us_delay_us).
-XD_FACE_S = -1.80
-XD_BORE_R = 7.30          # Ø 14.6 mm seat (Ø 14 mm cans +/- 0.2)
-XD_SHROUD_R = 8.80        # 1.5 mm barrel wall
-XD_APERTURE_R = 6.00      # Ø 12 mm opening in front of the radiating face
-XD_SLEEVE = {"r_in": 5.25, "r_out": 7.15, "lip_r": 4.45, "lip_t": 1.0, "top_s": 7.2}   # for Ø 10 mm cans
+# RIBBON-BLADE v5 universal direct-path leg radial stackup inside Ø 96.0 mm (R = 48.0) at Y_XD = 151.0 mm:
+#   27.5..36.5 mm:  transducer can (Ø 14x9 direct OR Ø 10x7 in the concentric adapter sleeve)
+#   36.5..40.3 mm:  3.8 mm open rear pin & wire-bend bay (Ø 11.8 mm cavity behind the can stop shoulder)
+#   40.3..41.5 mm:  1.2 mm solid watertight bulkhead (isolates the drained transducer bay from the dry raceway)
+#   41.5..45.1 mm:  3.6 x 8.0 mm = 28.8 mm² board-to-board wire raceway (pre-crimped 28 AWG JST-SH passes)
+#   45.1..48.0 mm:  2.9 mm solid outer PA12 wall enclosing the F1 perimeter seal groove (x = 45.95..47.05)
+#                   between a 0.85 mm inner land (45.1..45.95) and a 0.95 mm unbroken outer skin (47.05..48.0)!
+Y_XD = SPEC["envelope"]["wind_tunnel"]["transducer_y"]      # 151.0 mm design frame
+R_FACE = SPEC["envelope"]["wind_tunnel"]["transducer_radius"]  # 27.5 mm: D = 55.0 mm direct face-to-face span
+X_CAN_BACK = R_FACE + 9.0   # 36.5 mm rear of the Ø 14 x 9 mm can
+X_BAY_BACK = 40.3           # 3.8 mm deep rear pin & wire-bend bay
+X_RACE_IN = 41.5            # 1.2 mm watertight bulkhead (40.3..41.5)
+X_RACE_OUT = 45.1           # 3.6 x 8.0 mm board-to-board raceway (41.5..45.1)
+R_STUD = SPEC["envelope"]["wind_tunnel"]["strut_radius"]   # 33.2 mm M14x1.75 hollow stud centre
+BORE_R = 4.0                # Ø 8.0 mm bottom hollow bore on ALL 4 identical legs
+M14_NUT_R = 8.90            # printed M14 nut OD (33.2 + 8.9 = 42.1 < 42.5 crown_base cavity!)
+M14_NUT_BORE_R = 6.10
+# Stud face O-rings (audit F2): ID 15 x CS 1.5 mm EPDM in r 7.5..9.5 grooves, depth 1.08 mm -> 28 % squeeze, 60 % fill.
+STUD_ORING = {"r_in": 7.5, "r_out": 9.5, "depth": 1.08, "cs": 1.5, "id": 15.0}
+# Blind cap nut face O-ring seat (audit F6): ID 12 x CS 1.0 mm EPDM groove inside the closed bottom.
+CAPNUT_ORING = {"r_in": 6.0, "r_out": 7.0, "depth": 0.75, "cs": 1.0, "id": 12.0}
 LOUVER_SKIRT = (30.0, 31.4, 5.0)    # r_in, r_out, bottom above the plate below
 CLAMP_TRAVEL = 2.0        # mast clamp closing travel left between the clamp and base faces on a Ø 34 pole
 CLAMP_EAR_T = 5.0         # clamp ear thickness (bolt seats at z = -8, clear of the PMSA003I floor slits at z <= -9.8)
@@ -108,16 +125,13 @@ CLAMP_BOLT_YS = (-5.5, 7.5, 20.5)     # 3 rows x 2 M6 bolts along the 40 mm tall
 CROWN_VENT_DEGS, CROWN_VENT_R = (45, 135, 225, 315), 14.0   # crown_base floor breather grilles (dome/cavity venting)
 # crown PCB edge clips (design-frame x, z, hook direction): W, N, S, E straight edges of the 60 x 60 mm board
 CROWN_CLIPS = ((-30.75, 15.0, (1, 0)), (-15.0, 30.75, (0, -1)), (-15.0, -30.75, (0, 1)), (30.75, -15.0, (-1, 0)))
-# Printed M12x1.75 strut locknuts: the internal thread groove reaches r = 6.22 mm, so 15 mm across flats leaves a
-# 1.28 mm wall at the flats (12 mm AF cut straight through them). Corners r = 8.66 mm -> 9.0 mm pockets.
-STRUT_NUT_AF = 15.0
 # Pagoda top-piece weep grilles: 3 slits 1.2 mm wide, radial centres PAGODA_VENT_R + offsets
 PAGODA_VENT_R, PAGODA_VENT_OFFSETS, PAGODA_VENT_W = 35.5, (-2.4, 0.0, 2.4), 1.2
 # Reset button: pin r 2.15 / flange r 3.65 in bore r 2.55 / counterbore r 4.05 = 0.40 mm radial (powder-print fit)
 BTN_PIN_R, BTN_FLANGE_R, BTN_BORE_R, BTN_CBORE_R = 2.15, 3.65, 2.55, 4.05
 # Printed thread flank clearance per side (MJF / SLS PA12: ~+-0.3 mm; 0.18-0.20 mm binds in powder prints)
 THREAD_CLEARANCE = 0.30
-STRUT_NUT_POCKET_R = 9.0
+STRUT_NUT_POCKET_R = 9.2   # M14 nut (r = 8.9) clearance pocket radius in wind_tunnel / crown_base decks
 
 
 def cone_y(y0, y1, r0, r1):
@@ -144,6 +158,21 @@ def box(x0, x1, y0, y1, z0, z1):
 
 def cyl_y(x, z, y0, y1, diameter):
     return cone_y(y0, y1, diameter / 2.0, diameter / 2.0).translate((x, 0, z))
+
+
+def cyl_x(x0, x1, r0, r1=None, cy=Y_XD, cz=0.0):
+    """Solid frustum/cylinder along the radial +X axis (transducer can axis) from x0 to x1."""
+    r1 = r0 if r1 is None else r1
+    h = x1 - x0
+    if abs(r0 - r1) < 1e-4:
+        return cq.Workplane("YZ", origin=(x0, cy, cz)).circle(r0).extrude(h)
+    return (cq.Workplane("YZ", origin=(x0, cy, cz)).circle(r0)
+            .workplane(offset=h).circle(r1).loft(combine=True))
+
+
+def ring_x(x0, x1, r_in, r_out, cy=Y_XD, cz=0.0):
+    """Hollow tube along the radial +X axis."""
+    return cyl_x(x0, x1, r_out, r_out, cy, cz).cut(cyl_x(x0 - 0.05, x1 + 0.05, r_in, r_in, cy, cz))
 
 
 def hex_prism_y(y0, y1, across_flats=15.4, cx=0.0, cz=0.0):
@@ -575,14 +604,14 @@ def _build_probe_sleeve_front():
         the BMP585 gel port), plus 6 side slots in each side wall so the shield airflow crosses the chamber."""
     j1_cover_shroud = box(-9.2, 9.2, 75.0, 77.4, 0.05, 6.5)
     lower_hood = box(-9.2, 9.2, 75.0, 89.2, 0.05, 3.4)
-    upper_hood = box(-9.2, 9.2, 87.8, 114.0, 0.05, 8.8)
+    upper_hood = box(-9.2, 9.2, 87.8, 114.5, 0.05, 8.8)
     shell = j1_cover_shroud.union(lower_hood).union(upper_hood)
 
     pcb_seat = box(-7.15, 7.15, 68.0, 119.0, -0.1, 0.90)
     j1_blind_pocket = box(-7.05, 7.05, 68.0, 76.25, 0.8, 5.1)
     j2_top_clear = box(-5.5, 5.5, 111.0, 119.5, 0.8, 3.6)
     front_grease_groove = box(-7.0, 7.0, 77.2, 79.2, 0.8, 2.0)
-    upper_gas_chamber = box(-7.15, 7.15, 89.2, 113.0, 0.85, 7.7)   # flush with the PCB seat (no 0.25 mm ledge)
+    upper_gas_chamber = box(-7.15, 7.15, 89.2, 113.6, 0.85, 7.7)   # flush with the PCB seat; clears SCD41 at y_board=39.2 (y_enc 113.25)
     lower_sht_chamber = box(-7.15, 7.15, 80.2, 87.8, 0.85, 2.3)
     sht45_venturi = box(-3.8, 0.8, 80.2, 84.8, 0.85, 4.2).union(box(-9.5, 9.5, 80.5, 84.5, 1.0, 2.1))
 
@@ -739,30 +768,58 @@ def build_wind_tunnel():
     return _build_wind_tunnel().translate((0, RAISE, 0))
 
 
+def _leg_footprint_prism(y0, y1, clearance=0.3):
+    """Prism of the RIBBON-BLADE v5 universal leg foot outline (widened by `clearance`), extruded over y0..y1:
+    used to cut the leg root sockets in `wind_tunnel` (top face) and `crown_base` (underside)."""
+    c = clearance
+    pts = [(24.4 - c, -(9.116 + c)), (26.5 - c, -(12.6 + c)), (49.6, -(11.6 + c)),
+           (49.6, 11.6 + c), (26.5 - c, 12.6 + c), (24.4 - c, 9.116 + c)]
+    wp = cq.Workplane("XZ", origin=(0, y1, 0)).moveTo(*pts[0])
+    for pt in pts[1:]:
+        wp = wp.lineTo(*pt)
+    return wp.close().extrude(y1 - y0).intersect(cone_y(y0 - 0.05, y1 + 0.05, OUTER_R + c, OUTER_R + c))
+
+
+def _stud_hole(y0, y1):
+    """M14 hollow stud through-hole: Ø 14.2 mm bore (stem r 5.92 + thread crest 6.82 clears) with the
+    anti-rotation D-flat (`x < 30.5 mm`) matching the leg's D-keyed stud."""
+    return cone_y(y0, y1, 7.1, 7.1).translate((R_STUD, 0, 0)).cut(
+        box(-5.0, 30.5, y0 - 0.1, y1 + 0.1, -10.0, 10.0))
+
+
 def _build_wind_tunnel():
-    """Part 7: Compact Heated Conical Reflector Deck (`wind_tunnel.stl/.step`, y=120.1..130.0):
+    """Part 7: Anti-Multipath Convex Deck Dome (`wind_tunnel.stl/.step`, y=120.1..135.4):
       - Outer Bottom Skirt (y = 120.1..125.0) with 8-Lug Internal Push-Turn-Click Bayonet J-Slots
         locking onto `pagoda.stl` and compressing O-Ring #3 at the widest radius!
-      - Central Underside Cavity (y = 118.5..124.48) housing the 24x24 mm horizontal `reflector` heater PCB
-        plus a Radial Cable Pass-Through Channel from the 45-deg NE strut pocket to the center `probe_sleeve_back` duct!
+      - 15-deg convex snow/rain-shedding dome (y = 127.0..134.6 + cap to deck_dome_apex_y = 135.4 mm):
+        no flat reflector cone and NO reflector heater PCB (direct-path RIBBON-BLADE v5 legs)!
+      - 4x M14 stud through-holes (Ø 14.2 mm + anti-rotation D-flat), M14 ring-nut pockets, leg foot
+        sockets (flat O-ring lands at y = 127.0 mm for the ID 15 x CS 1.5 mm EPDM stud face seals, audit F2)
+        and the sheltered downward weep reservoirs under each leg's drip-brow mouth (audit F3) at
+        r = 33.2 mm on 0/90/180/270 deg!
     """
     # The bayonet skirt stays on the pagoda joint; the skirt is TOP_RAISE taller so the deck (and everything that
     # bolts onto it) sits TOP_RAISE higher, leaving a 10.4 mm crown-cable / service gap above the pagoda top deck.
+    # Unbroken 360-deg outer bayonet skirt (ZERO notches): the Crown <-> Main cable routes cleanly INSIDE the
+    # South leg's hollow M14 threaded stud bore (r = 33.2 mm, Ø 8.0 mm bore), sealed by the F2 stud face O-ring.
     outer_skirt = ring_cone_y(120.6, 125.0 + TOP_RAISE, 44.18, OUTER_R, 44.18, OUTER_R)
     outer_skirt = cut_internal_bayonet_y(outer_skirt, 120.1, r_minor=44.18, r_slot=45.40, n_lugs=8)
 
-    deck_plate = cone_y(124.48, 126.5, OUTER_R, OUTER_R)
-    reflector_cone = cone_y(126.5, 130.0, OUTER_R, 6.0)
-    upper = deck_plate.union(reflector_cone)
+    # Solid deck plate + 15-deg convex anti-multipath dome (r = 36.5 at y = 127 -> r = 8.0 at y = 134.6, cap to apex 135.4)
+    upper = (cone_y(124.5, 127.0, OUTER_R, OUTER_R)
+             .union(cone_y(127.0, 134.6, 36.5, 8.0))
+             .union(cone_y(134.6, 135.4, 8.0, 0.5)))
 
-    for st in ef.strut_centres():
-        sx, sz = st["x"], st["z"]
-        # Recessed `nut_pocket` pushed 1.5 mm deeper into the thick `wind_tunnel` deck (`up to y = 126.0 mm`)
-        # with `spot_face` at `y = 127.15 mm` so there is 3.4..5.9 mm of open vertical wire space above `pagoda` top (`y = 120.1 mm`)!
-        spot_face = cone_y(127.15, 130.5, 7.2, 7.2).translate((sx, 0, sz))
-        strut_hole = cone_y(123.0, 130.5, 6.1, 6.1).translate((sx, 0, sz))
-        nut_pocket = cone_y(118.5, 126.0, STRUT_NUT_POCKET_R, STRUT_NUT_POCKET_R).translate((sx, 0, sz))
-        upper = upper.cut(spot_face).cut(strut_hole).cut(nut_pocket)
+    # Leg foot socket: flat land at y = 127.0 mm (flushes with the leg bottom face so the F2 stud face O-ring gets
+    # its exact 1.08 mm gland). ZERO holes through the waterproof deck outside the 4x M14 stud bores (F3 weep
+    # mouths exit externally above the 15-deg convex dome so rain sheds outside, never into the pagoda cavity!).
+    foot = _leg_footprint_prism(127.0, 130.6, clearance=0.3)
+    for deg in ef.SPEC["envelope"]["wind_tunnel"]["strut_angles_deg"]:
+        cut = (_stud_hole(122.5, 133.0)
+               .union(foot)
+               .union(cone_y(121.8, 127.2, STRUT_NUT_POCKET_R, STRUT_NUT_POCKET_R).translate((R_STUD, 0, 0)))
+               .rotate((0, 0, 0), (0, 1, 0), -deg))
+        upper = upper.cut(cut, clean=False)
 
     body = outer_skirt.union(upper.translate((0, TOP_RAISE, 0)))
     return cut_lock_triangles_y(body, y_base=123.9, y_tip=121.5)
@@ -783,75 +840,289 @@ def build_struts():
     return _build_struts().translate((0, UPPER, 0))
 
 
-def _build_struts():
-    """Part 8: 4x Separate Double-C Split Hollow Threaded Struts (Standard ISO M12x1.75) + 8x M12x1.75 Hex Locknuts
-    + 1x Standard ISO M22x1.5 JGS1 Dome Hex Flange Retainer Nut (`struts.stl/.step`):
-      - Each strut (at 45, 135, 225, 315 deg, r = 35.5 mm) is split lengthwise into TWO distinct C-shaped half-shells
-        (`0.48 mm` longitudinal seam gap) with a hollow Ø 6.4 mm inner cable channel!
-      - Uses standard ISO M12x1.75 threads (`r_root = 4.92 mm, depth = 0.90 mm -> d_major = 11.64 mm, pitch = 1.75 mm`)
-        and standard ISO M22x1.5 threads on the central JGS1 dome hex retainer nut so standard off-the-shelf metal
-        M12x1.75 and M22x1.5 nuts also fit directly if desired!
+def make_m14_nut(y0, y1, ys, blind_bottom=False):
+    """Printed M14x1.75 nut (Ø 17.8 mm OD -> r = 8.9 mm; 33.2 + 8.9 = 42.1 < 42.5 crown_base cavity wall!)
+    with true meshing helical thread and a 2-slot spanner drive on the outer face.
+    `blind_bottom=True` closes the bottom (1.4 mm floor) into a waterproof cap nut for the 3 unused N/E/W bottom
+    stud bores and adds the F6 `ID 12 x CS 1.0 mm` EPDM face O-ring seat groove in that floor."""
+    n = cone_y(y0, y1, M14_NUT_R, M14_NUT_R).translate((R_STUD, 0, 0))
+    # blind-bottom floor: 2.0 mm so the spanner slot (0.9 mm deep from y0) keeps a >= 1.0 mm web to the bore
+    bore_y0 = (y0 + 2.0) if blind_bottom else (y0 - 0.1)
+    n = n.cut(cone_y(bore_y0, y1 + 0.1, M14_NUT_BORE_R, M14_NUT_BORE_R).translate((R_STUD, 0, 0)))
+    n = cut_internal_thread_y(n, ys, r_minor=M14_NUT_BORE_R, depth=0.90, half_base=0.55, half_crest=0.16,
+                              cx=R_STUD, cz=0.0)
+    if blind_bottom:   # F6: ID 12 x CS 1.0 mm EPDM face O-ring seat in the closed bottom floor
+        o = CAPNUT_ORING
+        n = n.cut(ring_cone_y(bore_y0 - 0.01, bore_y0 + o["depth"], o["r_in"], o["r_out"], o["r_in"], o["r_out"])
+                  .translate((R_STUD, 0, 0)))
+    # 2-slot spanner drive on the outer face
+    slot_y0, slot_y1 = (y0 - 0.2, y0 + 0.9) if blind_bottom else (y1 - 0.9, y1 + 0.2)
+    n = n.cut(box(R_STUD - 9.2, R_STUD + 9.2, slot_y0, slot_y1, -1.1, 1.1))
+    return n
+
+
+def _b2b_raceway(z_half=4.0):
+    """Universal board-to-board wire raceway present in ALL 4 legs: 3.6 x 8.0 mm (28.8 mm²) mid-span
+    (x = 41.5..45.1 mm) sweeping smoothly into BOTH hollow M14 stud bores — bottom Ø 8.0 mm stud bore
+    (x = 32.2..36.2 mm, >= 1.7 mm clear of the x = 30.5 anti-rotation D-flat) and upper dry 4.0 x 8.0 mm stud
+    channel (x = 32.2..36.2 mm, audit F4: >= 1.0 mm clear of the potted pigtail well)."""
+    pts = [
+        (32.2, 118.0), (32.2, 128.5), (X_RACE_IN, 139.0), (X_RACE_IN, 164.0),
+        (32.2, 172.5), (32.2, 182.5),
+        (36.2, 182.5), (36.2, 172.5), (X_RACE_OUT, 164.0), (X_RACE_OUT, 139.0),
+        (36.2, 128.5), (36.2, 118.0),
+    ]
+    wp = cq.Workplane("XY").moveTo(*pts[0])
+    for pt in pts[1:]:
+        wp = wp.lineTo(*pt)
+    return wp.close().extrude(2 * z_half).translate((0, 0, -z_half))
+
+
+def _perimeter_seal_groove(z0, z1):
+    """F1 (P0): continuous Z = 0 perimeter sealing groove (`1.1 mm` wide band) around the dry zone that holds the
+    B2B raceway and both M14 stud bosses — cut `0.45 mm` deep into each half's split face -> `0.90 mm` closed
+    pocket for Ø 1.0 mm EPDM cord or silicone-free Sikaflex-291i PU bead. Strictly enclosed inside the outer PA12
+    wall: 0.85 mm solid inner land (x = 45.1..45.95) to the B2B raceway AND 0.95 mm unbroken outer skin
+    (x = 47.05..48.00) to OUTER_R = 48.0 mm! (Where the band crosses the drained transducer bay / pin bay voids
+    the groove simply interrupts; the F5 PU rim trough seals that seam sector.)"""
+    outer = [(27.0, 123.8), (45.2, 123.8), (47.05, 128.6), (47.05, 170.0),
+             (45.2, 173.2), (27.0, 173.2), (27.4, 170.0), (27.4, 163.0),
+             (28.6, 160.5), (28.6, 134.0), (26.3, 131.0), (26.3, 128.6)]
+    inner = [(28.1, 124.9), (44.1, 124.9), (45.95, 129.3), (45.95, 169.6),
+             (44.1, 172.1), (28.1, 172.1), (28.3, 169.6), (28.3, 162.3),
+             (29.7, 159.8), (29.7, 134.7), (27.4, 131.6), (27.4, 129.3)]
+    wp = cq.Workplane("XY").moveTo(*outer[0])
+    for pt in outer[1:]:
+        wp = wp.lineTo(*pt)
+    band = wp.close().extrude(z1 - z0).translate((0, 0, z0))
+    wp = cq.Workplane("XY").moveTo(*inner[0])
+    for pt in inner[1:]:
+        wp = wp.lineTo(*pt)
+    return band.cut(wp.close().extrude(z1 - z0).translate((0, 0, z0)))
+
+
+def build_ribbon_leg():
+    """ONE universal RIBBON-BLADE v5 leg (design frame, built along +X for the 0-deg East leg; rotated -deg for
+    the other three). Returns a dict of separate bodies: `half_L` (z <= 0), `half_R` (z >= 0), `collar`,
+    `top_nut`, `bot_nut_open`, `bot_nut_cap`. ALL 5 forensic waterproofing-audit P0 fixes (F1..F6) + R1 included:
+      - F1: full-height stepped outer rain-labyrinth (y = 127..174, two stages) + continuous Z = 0 perimeter
+        sealing groove (1.1 mm x 0.45 mm per half) around the dry raceway + both M14 stud bosses
+      - F2: top & bottom stud face O-ring grooves for ID 15 x CS 1.5 mm EPDM (r 7.5..9.5, depth 1.08 -> 28 % squeeze)
+      - F3: 20-deg gravity drain sump -> downward-facing 2.0 x 1.6 mm weep mouth in the lower root shadow
+        (y = 127.5..129.5), shielded by a 1.5 mm proud drip brow; R >= 1 mm sump floor roll; >= 12 mm vertical
+        isolation from the upper wire exit
+      - F4: integral 1.0 mm partition wall inside the upper M14 bore splitting the transducer pigtail
+        (Ø 2.8 mm throat + 8 mm-deep PU potting well, y = 166..174) from the dry Crown<->Main B2B channel
+      - F5: 0.7 mm annular PU sealing trough at the front transducer rim (x = 27.5..28.5) bridging the Z = 0 seam
+      - F6: ID 12 x CS 1.0 mm EPDM face O-ring seats inside the 3x closed-bottom M14 blind cap nuts
+      - R1: 1-piece Front Clamping Collar (x = 24.8..28.6, 3.8 mm grip) with 4 internal clamping ribs at
+        45/135/225/315 deg (r = 8.655 crest on the r = 8.65 split nose spigot, r = 8.85 PU bondline pockets
+        between ribs) + 0.6 mm 45-deg rear PU sealing fillet chamfer (x = 28.0..28.6)
     """
-    all_struts = None
-    for st in ef.strut_centres():
-        sx, sz = st["x"], st["z"]
-        # Use a 2.7 mm thick wall (`r = 2.90..5.65 mm`, still inside the r = 6.1 deck / tray bores) along the central unthreaded span (`y = 128.5..172.5 mm`)
-        # so the C-shaped side walls have a deep, unmistakable 3-wall Male Tongue + Female U-Groove joint!
-        tube_ends = ring_cone_y(123.3, 178.9, 3.00, 4.92, 3.00, 4.92).translate((sx, 0, sz))
-        tube_mid = ring_cone_y(128.5, 172.5, 2.90, 5.65, 2.90, 5.65).translate((sx, 0, sz))   # 5.65: >= 0.8 mm groove walls
-        bot_stopper = ring_cone_y(127.2, 128.5, 3.00, 7.0, 3.00, 7.0).translate((sx, 0, sz))
-        top_stopper = ring_cone_y(172.5, 174.0, 3.00, 7.0, 3.00, 7.0).translate((sx, 0, sz))
-        strut = tube_ends.union(tube_mid).union(bot_stopper).union(top_stopper)
+    slices = [
+        # (y, x_inner_nose, x_outer_raw, hw_nose, hw_mid, hw_outer)
+        (127.0, 24.4, 49.6, 10.6, 12.6, 11.6),
+        (134.0, 26.2, 49.6,  9.9, 11.2, 10.6),
+        (142.0, 26.6, 49.6, 10.1, 11.0, 10.4),
+        (151.0, 26.6, 49.6, 10.2, 11.1, 10.4),
+        (160.0, 26.6, 49.6, 10.1, 11.0, 10.4),
+        (168.0, 26.2, 49.6,  9.9, 11.2, 10.6),
+        (174.0, 24.4, 49.6, 10.6, 12.6, 11.6),
+    ]
+    slices_desc = list(reversed(slices))
+    y_prev = slices_desc[0][0]
+    wp = cq.Workplane("XZ", origin=(0, y_prev, 0))
+    for i, (yl, xi, xo, hwn, hwm, hwo) in enumerate(slices_desc):
+        if i > 0:
+            wp = wp.workplane(offset=(y_prev - yl))
+            y_prev = yl
+        pts = [(xi, -hwn * 0.86), (xi + 2.4, -hwm), (xo, -hwo), (xo, hwo), (xi + 2.4, hwm), (xi, hwn * 0.86)]
+        wp = wp.polyline(pts).close()
+    full = wp.loft(combine=True, ruled=False).intersect(cone_y(126.5, 174.5, OUTER_R, OUTER_R))
 
-        # Add standard ISO M12x1.75 external male helical threads (pitch = 1.75 mm) on bottom (`recessed higher into wind_tunnel!`) and top ends
-        strut = add_external_thread_y(strut, (123.9, 125.65),
-                                      r_root=4.92, depth=0.90, half_base=0.55, half_crest=0.16, cx=sx, cz=sz)
-        strut = add_external_thread_y(strut, (176.1, 177.85),
-                                      r_root=4.92, depth=0.90, half_base=0.55, half_crest=0.16, cx=sx, cz=sz)
+    # Split circular nose spigot (r = 8.65, x = 26.2..28.8; wall = 0.85 mm over the r = 7.8 transducer bore)
+    # gripped 360-deg by the Front Clamping Collar (R1), nested in a clean annular collar-receiving recess
+    # (x = 24.8..28.8, r = 8.65..10.15) with a 0.10 mm axial gap to the collar lip (x = 26.1) -> 0.000 mm3 overlap!
+    full = full.union(cyl_x(26.2, 28.8, 8.65, 8.65), clean=False)
+    full = full.cut(ring_x(24.8, 28.8, 8.65, 10.15), clean=False)
 
-        # Split the hollow threaded tube into two hermaphroditic C-shaped half-shells (`z < sz - 0.18` and `z > sz + 0.18`):
-        #   - On the `-X` C-wall (`dx < 0`): Front C-Half has a protruding Male Tongue (`z = sz - 1.15..sz + 0.35`)
-        #     mating into a deep Female U-Groove (`z = sz - 1.45..sz - 0.10`) in the Back C-Half!
-        #   - On the `+X` C-wall (`dx > 0`): Back C-Half has a protruding Male Tongue (`z = sz - 0.35..sz + 1.15`)
-        #     mating into a deep Female U-Groove (`z = sz + 0.10..sz + 1.45`) in the Front C-Half!
-        split_slot = box(sx - 8.5, sx + 8.5, 122.8, 179.2, sz - 0.18, sz + 0.18)
-        strut = strut.cut(split_slot)
-        # -X wall: Female U-Groove in Back C-Half (`z < sz`) + Male Tongue on Front C-Half (`z > sz`)
-        fem_groove_negx = box(sx - 4.84, sx - 3.70, 128.55, 172.45, sz - 1.45, sz - 0.10)
-        male_tongue_negx = box(sx - 4.67, sx - 3.87, 128.80, 172.20, sz - 1.15, sz + 0.35)
-        # +X wall: Female U-Groove in Front C-Half (`z > sz`) + Male Tongue on Back C-Half (`z < sz`)
-        fem_groove_posx = box(sx + 3.70, sx + 4.84, 128.55, 172.45, sz + 0.10, sz + 1.45)
-        male_tongue_posx = box(sx + 3.87, sx + 4.67, 128.80, 172.20, sz - 0.35, sz + 1.15)
-        strut = (strut.cut(fem_groove_negx).cut(fem_groove_posx)
-                 .union(male_tongue_negx).union(male_tongue_posx))
+    # Top & bottom printed M14x1.75 hollow threaded studs (r_root = 5.92) with anti-rotation D-flats (x < 30.5)
+    stem_bot = cone_y(122.8, 128.4, 5.92, 5.92).translate((R_STUD, 0, 0)).cut(
+        box(-5.0, 30.5, 120.0, 132.0, -10.0, 10.0))
+    stem_top = cone_y(172.6, 178.6, 5.92, 5.92).translate((R_STUD, 0, 0)).cut(
+        box(-5.0, 30.5, 170.0, 180.0, -10.0, 10.0))
+    full = full.union(stem_bot).union(stem_top)
+    full = add_external_thread_y(full, (123.5, 125.25), r_root=5.92, depth=0.90, half_base=0.55,
+                                 half_crest=0.16, cx=R_STUD)
+    full = add_external_thread_y(full, (176.0, 177.75), r_root=5.92, depth=0.90, half_base=0.55,
+                                 half_crest=0.16, cx=R_STUD)
 
-        # Bottom & Top ISO M12x1.75 Hex Locknuts (`bot_nut` recessed up at y = 123.5..125.9 mm inside `wind_tunnel`!)
-        bot_nut = hex_prism_y(123.5, 125.9, across_flats=STRUT_NUT_AF, cx=sx, cz=sz).cut(
-            cone_y(123.3, 126.1, 5.12, 5.12).translate((sx, 0, sz)))
-        bot_nut = cut_internal_thread_y(bot_nut, (123.9, 125.65),
-                                        r_minor=5.12, depth=0.90, half_base=0.55, half_crest=0.16, cx=sx, cz=sz)
+    # 1. Transducer bore (x = 27.5..36.8, r = 7.8) + front acoustic aperture (r = 6.2) + the GENEROUS 3.8 mm deep
+    #    rear pin & wire-bend bay (x = 36.4..40.3, r = 5.9) behind the positive can stop shoulder at x = 36.8!
+    full = full.cut(cyl_x(24.5, 27.8, 6.2, 6.2), clean=False)
+    full = full.cut(cyl_x(27.5, 36.8, 7.8, 7.8), clean=False)
+    full = full.cut(cyl_x(36.4, X_BAY_BACK, 5.9, 5.9), clean=False)
+    # F5: 0.75 mm annular silicone-free PU sealing trough around the transducer can (x = 29.6..30.5, r = 7.8..8.55,
+    # keeping a 0.80 mm solid PA12 bridge behind the x = 28.8 collar step and >= 2.5 mm solid leg wall outside)
+    full = full.cut(ring_x(29.6, 30.5, 7.8, 8.55), clean=False)
 
-        top_nut = hex_prism_y(175.8, 178.4, across_flats=STRUT_NUT_AF, cx=sx, cz=sz).cut(
-            cone_y(175.6, 178.6, 5.12, 5.12).translate((sx, 0, sz)))
-        top_nut = cut_internal_thread_y(top_nut, (176.1, 177.85),
-                                        r_minor=5.12, depth=0.90, half_base=0.55, half_crest=0.16, cx=sx, cz=sz)
+    # 2. F4: upper M14 stud bore split by an integral 1.0 mm partition wall into:
+    #    - WET transducer pigtail throat Ø 2.8 mm (r = 1.4) at x = 29.7, y = 165..178.8 (the y = 166..174 section
+    #      is the 8 mm-deep PU water-block potting well killing capillary core-wicking)
+    #    - DRY Crown<->Main B2B channel (raceway top extension, x = 32.2..36.2, z = +/-4.0)
+    pigtail_throat = cone_y(165.0, 178.8, 1.4, 1.4).translate((29.3, 0, 0))
+    full = full.cut(pigtail_throat, clean=False)
+    #    relaxed upward wire chute from the rear pin bay into the pigtail throat
+    xd_wire_chute = (cq.Workplane("XY")
+                     .moveTo(28.0, 166.8).lineTo(31.0, 166.8)
+                     .lineTo(X_BAY_BACK, 158.8).lineTo(X_BAY_BACK, 153.5)
+                     .lineTo(X_CAN_BACK + 0.5, 155.5)
+                     .close().extrude(5.0).translate((0, 0, -2.5)))
+    full = full.cut(xd_wire_chute, clean=False)
 
-        assy = strut.union(bot_nut).union(top_nut)
-        all_struts = assy if all_struts is None else all_struts.union(assy)
+    # 3. F3: 20-deg gravity drain sump under the transducer chamber + pin bay (smooth R >= 1 mm floor roll)
+    #    -> sheltered external weep channel sloping downward at ~28 deg to exit strictly OUTSIDE through the
+    #    inner lower nose arch (y = 131.2..133.0 mm) right above the 15-deg convex wind_tunnel dome (y ~ 130 mm)
+    #    — ZERO holes through the waterproof wind_tunnel deck, and 32 mm vertical isolation from the upper
+    #    pigtail throat (y = 165 mm, >> 12 mm anti-blowback requirement!).
+    sump_roll = cyl_x(27.8, 36.8, 1.2, 1.2, cy=137.0, cz=0.0)          # R >= 1 mm sump floor roll
+    # External weep slot shifted +z (1.25..2.85 mm, R half only) -> >= 0.80 mm clear of the Z = 0 F1 seal groove
+    # (z <= 0.45 mm), >= 1.2 mm clear of the bottom M14 bore (x >= 29.2), and >= 3.1 mm above the bottom F2 O-ring.
+    weep_pts = [(24.5, 131.2), (24.5, 133.0), (28.8, 138.4), (28.8, 136.0), (26.2, 131.2)]
+    wp = cq.Workplane("XY").moveTo(*weep_pts[0])
+    for pt in weep_pts[1:]:
+        wp = wp.lineTo(*pt)
+    weep_channel = wp.close().extrude(1.6).translate((0, 0, 1.25))
+    drain = (cq.Workplane("XY")
+             .moveTo(X_BAY_BACK - 0.2, 148.0).lineTo(36.0, 144.8)     # top edge reaches INTO the pin bay void
+             .lineTo(27.8, 138.4).lineTo(27.8, 136.0)                 # >= 1.2 mm clear of nose skin; feeds weep chute
+             .lineTo(X_BAY_BACK - 0.2, 143.6)
+             .close().extrude(4.0).translate((0, 0, -1.6)))           # z -1.6..2.4 -> overlaps the weep channel
+    full = full.cut(drain, clean=False).cut(sump_roll, clean=False).cut(weep_channel, clean=False)
 
-    # Printable M22x1.5 UV-dome retainer nut (hex y 189.8..191.0, thread at the bottom, smooth barrel up to the dome rim
-    # around the dome board) inside `struts.stl` so the strut halves, strut locknuts and this nut print together.
-    uv_nut = uv_retainer_nut(UV_DOME_NUT_TOP)
-    # Also include 4x Printable Slotted Press-Fit Rear Retaining Rings (`for locking the 4 ultrasonic transducers
-    # into their angled barrel seats from the back!`) arranged around the central M22 dome nut at r = 18.0 mm:
-    for deg in (0, 90, 180, 270):
-        rad = math.radians(deg)
-        rx, rz = 18.0 * math.cos(rad), 18.0 * math.sin(rad)
-        ret_ring = (ring_cone_y(188.0, 189.8, 3.1, 5.2, 3.1, 5.2)
-                    .cut(box(-1.3, 1.3, 187.5, 190.5, 0.0, 6.0))
-                    .translate((rx, 0, rz)))
-        all_struts = all_struts.union(ret_ring)
-    return all_struts.union(uv_nut)
+    # 4. F2: top & bottom stud face O-ring grooves — ID 15 x CS 1.5 mm EPDM (r = 7.5..9.5, depth 1.08 mm)
+    o = STUD_ORING
+    full = full.cut(ring_cone_y(174.0 - o["depth"], 174.2, o["r_in"], o["r_out"], o["r_in"], o["r_out"])
+                    .translate((R_STUD, 0, 0)), clean=False)
+    full = full.cut(ring_cone_y(126.9, 127.0 + o["depth"], o["r_in"], o["r_out"], o["r_in"], o["r_out"])
+                    .translate((R_STUD, 0, 0)), clean=False)
+
+    # 5. Universal board-to-board raceway (all 4 legs) + bottom Ø 8.0 mm hollow M14 stud bore (cable entry / blind
+    #    cap nuts): Crown <-> Main harness enters strictly through the South M14 bore (sealed by F2 stud O-ring).
+    raceway = _b2b_raceway(z_half=4.0)
+    bot_bore = cone_y(122.0, 131.0, BORE_R, BORE_R).translate((R_STUD, 0, 0))
+    full = full.cut(bot_bore, clean=False).cut(raceway, clean=False)
+
+    # VERIFY 1: 360-deg sidewall enclosure around spigot (r = 8.2 at x = 27.8), transducer pocket & rear pin bay!
+    solid_val = full.val()
+    for d in (0, 30, 60, 90, 120, 150, 180, 210, 240, 300, 330):
+        sy, sz = Y_XD + 8.2 * math.sin(math.radians(d)), 8.2 * math.cos(math.radians(d))
+        if not solid_val.isInside(cq.Vector(27.8, sy, sz), 0.01):
+            raise AssertionError(f"Leg spigot breach at (27.8, {sy:.1f}, {sz:.1f}) deg={d}!")
+        py = Y_XD + 9.3 * math.sin(math.radians(d))
+        pz = 9.3 * math.cos(math.radians(d))
+        for px in (29.2, 31.5, 34.5, 36.4, 39.0):
+            if d == 90 and px < 39.0:
+                continue   # open wire chute sector (upward pigtail path)
+            if d == 270 and 32.0 <= px <= 38.0:
+                continue   # sheltered gravity-drain void sector (weep channel)
+            if not solid_val.isInside(cq.Vector(px, py, pz), 0.01):
+                raise AssertionError(f"Leg sidewall breach at ({px:.1f}, {py:.1f}, {pz:.1f}) deg={d}!")
+    # VERIFY 2: rear pin-bay depth >= 3.8 mm open cavity right behind the transducer can
+    for px in (37.2, 38.5, 39.8, 40.0):
+        if solid_val.isInside(cq.Vector(px, Y_XD, 0.0), 0.01):
+            raise AssertionError(f"Rear pin bay blocked at x={px:.1f}!")
+    if not solid_val.isInside(cq.Vector(40.9, Y_XD, 0.0), 0.01):
+        raise AssertionError("Watertight rear bulkhead missing at x=40.9!")
+
+    # SLICE along the radial Z = 0 plane -> Left Half (z <= 0) & Right Half (z >= 0)
+    half_L = full.intersect(box(-60.0, 60.0, 120.0, 182.0, -25.0, 0.0), clean=False)
+    half_R = full.intersect(box(-60.0, 60.0, 120.0, 182.0, 0.0, 25.0), clean=False)
+
+    def _drop_slivers(wp, min_vol=1.0):
+        """Cutting can detach microscopic fragments (<= 1 mm3) at seam/thread/groove boundaries — drop them so
+        each half is one clean, printable solid."""
+        sols = [s for s in wp.val().Solids() if s.Volume() > min_vol]
+        return cq.Workplane(obj=sols[0] if len(sols) == 1 else cq.Compound.makeCompound(sols))
+
+    # Alignment pins in solid outer corners (x = 42.8, y = 171.2 & 129.8) — >= 1.5 mm clear of BOTH raceway and F1!
+    pin_top = cq.Workplane("XY", origin=(42.8, 171.2, -0.5)).circle(1.4).extrude(2.9)
+    pin_bot = cq.Workplane("XY", origin=(42.8, 129.8, -0.5)).circle(1.4).extrude(2.9)
+    sock_top = cq.Workplane("XY", origin=(42.8, 171.2, -0.2)).circle(1.65).extrude(2.9)
+    sock_bot = cq.Workplane("XY", origin=(42.8, 129.8, -0.2)).circle(1.65).extrude(2.9)
+    all_voids = raceway.union(xd_wire_chute).union(pigtail_throat).union(bot_bore).union(drain)
+    for name, p_solid in (("pin_top", sock_top), ("pin_bot", sock_bot)):
+        overlap = p_solid.intersect(all_voids).val().Volume()
+        if overlap > 1e-4:
+            raise AssertionError(f"{name} collides with wire/drain path (overlap={overlap:.3f} mm3)!")
+
+    # F1: continuous 1.1 mm x 0.90 mm closed perimeter seal groove strictly inside the 2.9 mm outer wall
+    # (0.85 mm inner land to raceway, 0.95 mm unbroken outer skin to R = 48.0 mm — zero breach to air or raceway!).
+    seal_L = _perimeter_seal_groove(-0.45, 0.10)
+    seal_R = _perimeter_seal_groove(-0.10, 0.45)
+    half_L = _drop_slivers(half_L.union(pin_top, clean=False).union(pin_bot, clean=False)
+              .cut(seal_L, clean=False))
+    half_R = _drop_slivers(half_R.cut(sock_top, clean=False).cut(sock_bot, clean=False)
+              .cut(seal_R, clean=False))
+
+    # R1: 1-piece Front Clamping Collar (x = 24.8..28.6 grip, 3.8 mm axial length, OD r = 9.90 mm -> >= 1.05 mm wall,
+    # 0.000 mm3 CAD overlap with the r = 8.65 split nose spigot and r = 10.15 receiving pocket):
+    #   - Base internal bore r = 8.85 mm (0.20 mm radial silicone-free Sikaflex-291i PU bondline pocket)
+    #   - 4 internal axial clamping ribs at 45/135/225/315 deg (45 deg off the Z = 0 split seam so both halves clamp
+    #     evenly inward; r = 8.655 mm crest = line-to-line 0.005 mm CAD fit -> positive MJF +/-0.15 mm 4-point clamp,
+    #     with lead-in ramp x = 28.0..28.4)
+    #   - 0.60 x 0.60 mm 45-deg rear PU sealing fillet chamfer (x = 28.0..28.6, r = 8.85 -> 9.45 mm)
+    #   - 1.3 mm front acoustic lip (x = 24.8..26.1, 0.5 mm entry bevel leaving >= 0.80 mm flat lip behind)
+    collar = (cyl_x(24.8, 28.6, 9.90, 9.90)
+              .cut(cyl_x(24.6, 26.3, 6.15, 6.15))
+              .cut(cyl_x(26.1, 28.8, 8.85, 8.85))
+              .cut(cyl_x(24.7, 25.3, 6.65, 6.15))      # 0.5 mm front acoustic entry bevel
+              .cut(cyl_x(28.0, 28.65, 8.85, 9.50)))    # 0.6 mm 45-deg rear PU sealing fillet chamfer
+    for rib_deg in (45.0, 135.0, 225.0, 315.0):
+        # 18-deg wedge rib spanning r = 8.655..9.05 from x = 26.1..28.0 with a 0.35 mm lead-in ramp to x = 28.35
+        a0, a1 = math.radians(rib_deg - 9.0), math.radians(rib_deg + 9.0)
+        am = math.radians(rib_deg)
+        r_in, r_out = 8.655, 9.10
+        # Workplane("YZ") at x = 26.1: local (X, Y) = global (Y, Z) centered at (Y_XD, 0)
+        rib_pts = [
+            (Y_XD + r_in * math.sin(a0), r_in * math.cos(a0)),
+            (Y_XD + r_in * math.sin(am), r_in * math.cos(am)),
+            (Y_XD + r_in * math.sin(a1), r_in * math.cos(a1)),
+            (Y_XD + r_out * math.sin(a1), r_out * math.cos(a1)),
+            (Y_XD + r_out * math.sin(a0), r_out * math.cos(a0)),
+        ]
+        rib = cq.Workplane("YZ", origin=(26.1, 0, 0)).polyline(rib_pts).close().extrude(1.9)
+        collar = collar.union(rib, clean=False)
+    collar = collar.cut(cyl_x(24.7, 28.7, 8.655, 8.655), clean=False)   # exact circular r = 8.655 rib crest ID
+
+    top_nut = make_m14_nut(175.6, 179.0, (176.0, 177.75), blind_bottom=False)
+    bot_nut_open = make_m14_nut(123.1, 126.5, (123.5, 125.25), blind_bottom=False)
+    bot_nut_cap = make_m14_nut(122.3, 126.5, (123.5, 125.25), blind_bottom=True)
+
+    return {"half_L": half_L, "half_R": half_R, "collar": collar,
+            "top_nut": top_nut, "bot_nut_open": bot_nut_open, "bot_nut_cap": bot_nut_cap}
+
+
+def _build_struts():
+    """Part 8: 4x IDENTICAL Universal RIBBON-BLADE v5 legs (`struts.stl/.step`), each = Z = 0 split Left/Right
+    halves + 1-piece Front Clamping Collar + 1x top open M14x1.75 ring nut + 1x bottom M14 nut
+    (open cable nut ONLY on the 270-deg South cable leg; closed-bottom waterproof blind cap nuts on N/E/W)
+    + the printable M22x1.5 UV-dome retainer nut (used with the alternative `crown_ptfe` top)."""
+    leg = build_ribbon_leg()
+    cable_deg = ef.SPEC["envelope"]["wind_tunnel"]["cable_conduit_strut_deg"]
+    bodies = []
+    for deg in ef.SPEC["envelope"]["wind_tunnel"]["strut_angles_deg"]:
+        bot = leg["bot_nut_open"] if deg == cable_deg else leg["bot_nut_cap"]
+        for key in ("half_L", "half_R", "collar", "top_nut"):
+            bodies.append(leg[key].rotate((0, 0, 0), (0, 1, 0), -deg).val())
+        bodies.append(bot.rotate((0, 0, 0), (0, 1, 0), -deg).val())
+
+    # Printable M22x1.5 UV-dome retainer nut (hex y 189.8..191.0, thread at the bottom, smooth barrel up to the
+    # dome rim around the dome board) inside `struts.stl` so the leg halves, M14 nuts and this nut print together.
+    bodies.append(uv_retainer_nut(UV_DOME_NUT_TOP).val())
+    # A COMPOUND (not a boolean union!): the two half-shells share the Z = 0 split plane and the nuts sit
+    # thread-meshed on the studs — a fuse would glue them into unprintable single bodies.
+    return cq.Workplane(obj=cq.Compound.makeCompound(bodies))
 
 
 def build_crown_base():
@@ -859,17 +1130,23 @@ def build_crown_base():
 
 
 def _build_crown_base():
-    """Part 9: Lower Ultrasonic Transducer & Diagonal `crown` PCB Tray (`crown_base.stl/.step`, y=172.5..189.8):
-      - 4x Strut Holes (`r = 32.5 mm` at 45/135/225/315 deg — a full 10.0 mm inside the r = 42.5 mm wall so the
-        ISO M12x1.75 hex locknuts have >3.0 mm of open wrench clearance all around!)
-      - 4x Ultrasonic Transducer Collars (`r = 26.5 mm` at 0/90/180/270 deg — 100% aligned with XD_N, XD_E, XD_S, XD_W!)
-      - Diagonal (45-deg rotated) `crown` PCB Standoffs (`y = 175.8..182.5 mm` at r = 17.5..18.5 mm, raising `crown` PCB
-        2.0 mm above the top of the transducer cans and leaving the 45-deg NE cable strut and all 4 M12 nuts unobstructed!)
+    """Part 9: Smooth Anti-Multipath Crown PCB Tray (`crown_base.stl/.step`, y=171.2..189.8) — notch-free,
+    NO tilted transducer barrels (the RIBBON-BLADE v5 legs hold the transducers horizontally at y = 151 mm):
+      - 4x M14 stud through-holes (Ø 14.2 mm + anti-rotation D-flat) at r = 33.2 mm on 0/90/180/270 deg
+      - 4x M14 top ring-nut seat pockets in the cavity floor + leg top-face sockets (flat lands at
+        y = 174.02 mm for the F2 ID 15 x CS 1.5 mm EPDM stud face O-rings)
+      - Diagonal (45-deg rotated) `crown` PCB Standoffs (posts at r = 16 mm clear the M14 nuts at r = 24.3..42.1 mm!)
     """
     shroud = cone_y(174.0, 186.0, OUTER_R, OUTER_R).union(cone_y(186.0, 189.8, 44.0, 44.0))
-    crown_drip = ring_cone_y(172.5, 174.5, OUTER_R - 1.2, OUTER_R + 0.6, OUTER_R - 1.2, OUTER_R)
     oring_groove = ring_cone_y(ORING_FLOOR_BELOW_SEAT + 186.5, 186.0, 43.9, OUTER_R - 0.8, 43.9, OUTER_R - 0.8)
-    body = shroud.union(crown_drip).cut(oring_groove)
+    # Smooth convex anti-multipath underside boss (r = 10 -> 33 mm, dips 2.6 mm into the gap): the universal
+    # leg top faces sit flush at y = 174 mm, so the boss is clipped clear of every leg footprint (0.4 mm
+    # clearance) and only protrudes into the four DIAGONAL sectors between the legs.
+    boss = cone_y(171.5, 174.1, 10.0, 33.0)
+    for deg in ef.SPEC["envelope"]["wind_tunnel"]["strut_angles_deg"]:
+        boss = boss.cut(_leg_footprint_prism(170.0, 174.4, clearance=0.4)
+                        .rotate((0, 0, 0), (0, 1, 0), -deg), clean=False)
+    body = shroud.union(boss).cut(oring_groove)
     body = add_external_bayonet_y(body, 186.0, r_root=44.0, r_lug=45.15, n_lugs=8)
     body = cut_lock_triangles_y(body, y_base=181.6, y_tip=184.0)
 
@@ -877,45 +1154,16 @@ def _build_crown_base():
     body = body.cut(cavity)
 
     crown_bot_y = SPEC["boards"]["crown"]["y"] - SPEC["boards"]["crown"]["thickness"]
-    tilt_deg = SPEC["envelope"]["wind_tunnel"].get("transducer_tilt_deg", 29.0)
-    for tp in ef.transducer_pockets():
-        tx, tz = tp["x"], tp["z"]
-        # Full-Length Inward-Looking (`29.0 deg` V-Beam) Ultrasonic Barrel Seat matching the exact two-segment bottom profile:
-        #   1. Left/inward angled face (`barrel_angled`, starting at `s = -2.80 mm` — parallel to and 1.00 mm below the
-        #      sensor's bottom face at `s = -1.80 mm`)
-        #   2. Right/outward horizontal face (`barrel_above_floor`, clipped flat at the `y = 174.00 mm` underside floor
-        #      of `crown_base.stl` so nothing hangs below `y = 174.00 mm` on the right side while filling the barrel above `y = 174.00 mm`!)
-        axis = (tz, 0, -tx) if (tx != 0 or tz != 0) else (1, 0, 0)
-        barrel_angled = (cone_y(XD_FACE_S - 1.0, 4.2, XD_SHROUD_R, XD_SHROUD_R)
-                         .rotate((0, 0, 0), (0, 1, 0), 23.0)
-                         .rotate((0, 0, 0), axis, tilt_deg)
-                         .translate((tx, 176.2, tz)))
-        barrel_above_floor = (cone_y(-7.5, 4.2, XD_SHROUD_R, XD_SHROUD_R)
-                              .rotate((0, 0, 0), (0, 1, 0), 23.0)
-                              .rotate((0, 0, 0), axis, tilt_deg)
-                              .translate((tx, 176.2, tz))
-                              .intersect(box(-42.0, 42.0, 174.0, 185.0, -42.0, 42.0)))
-        # nothing of the barrel rises into the crown PCB plane (its notches clear the cans, not the shroud)
-        barrel_shroud = barrel_angled.union(barrel_above_floor).cut(box(-45.0, 45.0, crown_bot_y - 0.3, 190.0, -45.0, 45.0))
-        upper_seat_cup = (cone_y(XD_FACE_S, 9.5, XD_BORE_R, XD_BORE_R)
-                          .rotate((0, 0, 0), (0, 1, 0), 23.0)
-                          .rotate((0, 0, 0), axis, tilt_deg)
-                          .translate((tx, 176.2, tz)))
-        lower_aperture = (cone_y(-9.0, 8.0, XD_APERTURE_R, XD_APERTURE_R)
-                          .rotate((0, 0, 0), (0, 1, 0), 23.0)
-                          .rotate((0, 0, 0), axis, tilt_deg)
-                          .translate((tx, 176.2, tz)))
-        body = body.union(barrel_shroud).cut(upper_seat_cup).cut(lower_aperture)
-    # Trim the sharp lowest barrel corner horizontally 1.0 mm below the deepest corner of a Ø 14 mm can face
-    # (face centre 1.8 mm below the seat origin along the 29-deg axis, rim 7.0 mm further down the tilt).
-    face_low_y = 176.2 + XD_FACE_S * math.cos(math.radians(tilt_deg)) - 7.0 * math.sin(math.radians(tilt_deg))
-    body = body.cut(box(-45.0, 45.0, 160.0, face_low_y - 1.0, -45.0, 45.0))
-
-    for st in ef.strut_centres():
-        sx, sz = st["x"], st["z"]
-        strut_hole = cone_y(173.8, 176.2, 6.1, 6.1).translate((sx, 0, sz))
-        nut_pocket = cone_y(175.8, 179.0, STRUT_NUT_POCKET_R, STRUT_NUT_POCKET_R).translate((sx, 0, sz))
-        body = body.cut(strut_hole).cut(nut_pocket)
+    top_socket = _leg_footprint_prism(173.9, 174.02, clearance=0.3)
+    for deg in ef.SPEC["envelope"]["wind_tunnel"]["strut_angles_deg"]:
+        cut = (_stud_hole(170.0, 176.5)
+               .union(cone_y(175.2, 176.4, STRUT_NUT_POCKET_R, STRUT_NUT_POCKET_R).translate((R_STUD, 0, 0)))
+               # rim slot: the pocket's outer edge (33.2 + 9.2 = 42.4) nearly touches the cavity wall (r = 42.5);
+               # vent the pocket rim into the cavity so no ~0.2 mm sliver web is left between them
+               .union(box(41.6, 44.5, 175.0, 176.6, -2.0, 2.0))
+               .union(top_socket)
+               .rotate((0, 0, 0), (0, 1, 0), -deg))
+        body = body.cut(cut, clean=False)
 
     for st in ef.standoffs("crown"):
         post = cone_y(175.8, crown_bot_y, 1.7, 1.7).translate((st["x"], 0, st["z"]))
@@ -1016,7 +1264,7 @@ def _build_crown(cover="sapphire_spider"):
         body = body.union(pad_boss).union(pad_rim)
 
     d = UV_DOME
-    collar = (cone_y(190.4, d["top_y"] - 0.5, 13.0, 13.0).union(cone_y(d["top_y"] - 0.5, d["top_y"], 13.0, 11.5))
+    collar = (cone_y(191.05, d["top_y"] - 0.5, 13.0, 13.0).union(cone_y(d["top_y"] - 0.5, d["top_y"], 13.0, 11.5))
               .translate(at))
     cut = cone_y(190.0, d["gland_y"], d["bore_r"], d["bore_r"]).union(
         cone_y(d["gland_y"] - 0.01, d["top_y"] + 0.5, d["lip_r"], d["lip_r"]))
@@ -1146,51 +1394,47 @@ def build_orings():
 
     ring_base = bayonet_ring(66.9)
     ring_probe_bot = ring_cone_y(73.5, 74.35, 10.6, 13.1, 10.6, 13.1)
-    ring_refl = bayonet_ring(120.6)
+    ring_wt = bayonet_ring(120.6)
     ring_crown = bayonet_ring(186.5).translate((0, TOP_RAISE, 0))
     ring_dome = uv_dome_oring().translate((0, -RAISE, 0))
-    return (ring_base.union(ring_probe_bot).union(ring_refl).union(ring_crown).union(ring_dome)
-            .translate((0, RAISE, 0)))
+    # F2: 8x ID 15 x CS 1.5 mm EPDM stud face O-rings (top & bottom of each of the 4 M14 legs), uncompressed on
+    # their groove floors (groove floor = land + 1.08 mm gland -> 28 % squeeze, 60 % fill)
+    stud_rings = None
+    for deg in ef.SPEC["envelope"]["wind_tunnel"]["strut_angles_deg"]:
+        for y_c in (126.98 + STUD_ORING["depth"] - STUD_ORING["cs"] / 2.0,
+                    174.02 - STUD_ORING["depth"] + STUD_ORING["cs"] / 2.0):
+            ring = cq.Workplane(obj=cq.Solid.makeTorus((STUD_ORING["id"] + STUD_ORING["cs"]) / 2.0,
+                                                       STUD_ORING["cs"] / 2.0,
+                                                       cq.Vector(R_STUD, y_c + TOP_RAISE, 0), cq.Vector(0, 1, 0)))
+            ring = ring.rotate((0, 0, 0), (0, 1, 0), -deg)
+            stud_rings = ring if stud_rings is None else stud_rings.union(ring)
+    return (ring_base.union(ring_probe_bot).union(ring_wt).union(ring_crown).union(ring_dome)
+            .union(stud_rings).translate((0, RAISE, 0)))
+
+
+def adapter_sleeve():
+    """Ø 10 x 7 mm -> Ø 14 x 9 mm concentric adapter sleeve (design frame, +X leg axis): the optional
+    Ø 10 x 7 mm transducer drops onto the same D = 55.0 mm face plane inside the universal leg bore.
+    Includes R2-R6 waterproofing & CTE provisions for silicone-free Sikaflex-291i elastic PU bonding:
+      - Outer PU seal trough (x = 29.6..30.5, r = 6.50..7.00 mm) mating with the leg's F5 annular PU trough
+      - Inner front 45-deg PU sealing chamfer (x = 27.5..28.3, r = 5.15 -> 5.95 mm)
+      - Inner mid-length elastic PU CTE cushion groove (x = 30.8..33.3, r = 5.15 -> 5.50 mm; 0.35 mm radial
+        bondline absorbs 0.08 mm Al/PA12 CTE differential over ΔT = 90 K at 23 % strain; wall >= 1.35 mm)."""
+    return (cyl_x(R_FACE, X_CAN_BACK, 7.0, 7.0)
+            .cut(cyl_x(R_FACE - 0.1, R_FACE + 7.3, 5.15, 5.15))
+            .cut(cyl_x(R_FACE + 7.2, X_CAN_BACK + 0.2, 3.6, 3.6))    # rear pigtail guide r3.6 from 34.7; Ø10x7 ends 34.5
+            .cut(ring_x(29.6, 30.5, 6.50, 7.05))                     # outer PU trough matching leg F5 (x = 29.6..30.5)
+            .cut(cyl_x(R_FACE - 0.05, R_FACE + 0.80, 5.95, 5.15))    # inner front 45-deg PU bond chamfer
+            .cut(ring_x(30.8, 33.3, 5.10, 5.50)))                    # inner elastic PU CTE cushion groove (wall >= 1.35)
 
 
 def build_transducer_adapters():
-    return _build_transducer_adapters().translate((0, UPPER, 0))
-
-
-def transducer_sleeves_in_barrels():
-    """The 4 optional Ø 10 mm transducer sleeves in their barrels (fit check; V1 default is the Ø 14 x 9 mm Same Sky
-    CUSA-TR65-065-2200-TH68 straight in the barrel, so the printed sleeves are laid out beside the station)."""
-    tilt_deg = SPEC["envelope"]["wind_tunnel"].get("transducer_tilt_deg", 29.0)
-    sl = XD_SLEEVE
+    """Part 12: 4x concentric Ø 10 x 7 mm -> Ø 14 x 9 mm adapter sleeves in assembled coordinates inside
+    the 4 universal legs (y = 151.0 + UPPER, r = 27.5..36.5 mm) — only needed with Ø 10 mm transducers."""
     out = None
-    for tp in ef.transducer_pockets():
-        tx, tz = tp["x"], tp["z"]
-        axis = (tz, 0, -tx) if (tx != 0 or tz != 0) else (1, 0, 0)
-        sleeve = (ring_cone_y(XD_FACE_S, sl["top_s"], sl["r_in"], sl["r_out"], sl["r_in"], sl["r_out"])
-                  .union(ring_cone_y(XD_FACE_S, XD_FACE_S + sl["lip_t"], sl["lip_r"], sl["r_out"], sl["lip_r"],
-                                     sl["r_out"]))
-                  .rotate((0, 0, 0), (0, 1, 0), 23.0)
-                  .rotate((0, 0, 0), axis, tilt_deg)
-                  .translate((tx, 176.2, tz)))
+    for deg in ef.SPEC["envelope"]["wind_tunnel"]["strut_angles_deg"]:
+        sleeve = adapter_sleeve().rotate((0, 0, 0), (0, 1, 0), -deg).translate((0, UPPER, 0))
         out = sleeve if out is None else out.union(sleeve)
-    return out
-
-
-def _build_transducer_adapters():
-    """Part 12: 4x slotted press-fit retaining rings for the default Ø 14 mm transducers + 4x optional Ø 10 mm
-    transducer sleeves (only for Ø 10 mm parts), all laid out beside the station like the mast shims."""
-    out = None
-    sl = XD_SLEEVE
-    for k in range(4):
-        sleeve = (ring_cone_y(0.0, sl["top_s"] - XD_FACE_S, sl["r_in"], sl["r_out"], sl["r_in"], sl["r_out"])
-                  .union(ring_cone_y(0.0, sl["lip_t"], sl["lip_r"], sl["r_out"], sl["lip_r"], sl["r_out"]))
-                  .translate((60.0 + 18.0 * k, 156.0, 0.0)))
-        out = sleeve if out is None else out.union(sleeve)
-    for k in range(4):
-        ring = (ring_cone_y(0.0, 1.8, 5.1, XD_BORE_R - 0.05, 5.1, XD_BORE_R - 0.05)
-                .cut(box(-1.3, 1.3, -0.5, 2.5, 0.0, 9.0))
-                .translate((60.0 + 18.0 * k, 176.0, 0.0)))
-        out = out.union(ring)
     return out
 
 

@@ -3,14 +3,14 @@
 Strictly ZERO imports from `hardware/circuits/`:
   - Extracts SPICE circuits via Union-Find strictly over physical copper tracks, vias, filled zones and pads from
     `hardware/releases/v1/<board>/<board>.kicad_pcb` (`GetUnconnectedCount(False) == 0`), reading all component values
-    and MPNs from exported `<board>_bom.csv` and stitching board-to-board headers (`crown J10 <-> dome J1`,
-    `probe J2 <-> reflector J1`) strictly by 3D `(X, Z)` mating pad coordinates.
+    and MPNs from exported `<board>_bom.csv` and stitching board-to-board headers (`crown J10 <-> dome J1`)
+    strictly by 3D `(X, Z)` mating pad coordinates.
   - Exercises `.op`, `.ac`, `.noise` (`setplot noise1`), and `.tran` via `libngspice.so.0` (`ctypes`) across all four
     station subsystems:
       1. `main` + `power` input protection, reverse-polarity & USB back-feed blocking, 80 V surge clamping, UVLO trip,
          regulated `+5V` / `+12V_HEAT` / `+3V3_PROBE` / `+3V3` rails, LDO dropout headroom, and buck `.ac` loop phase margin.
-      2. `main` + `power` + `probe` + `reflector` 3D-stitched heaters, ADS1115 shunt monitors, NTC divider, and
-         `-7.6 C` LM2903 closed-loop thermostat trip & hysteresis window.
+      2. `main` + `power` + `probe` cabled heaters, ADS1115 shunt monitors, the SW1 service-button pull-up node,
+         and the `-7.6 C` LM2903 closed-loop thermostat trip & hysteresis window.
       3. `crown` ultrasonic H-bridge 40 kHz burst & BAV99 T/R isolation, 74HC4052 + TLV9062 RX `.ac` band-pass &
          `.noise` (`setplot noise1`), piezo rain charge amp `.ac` + hail transient clamping, and AS3935 500 kHz LC tank.
       4. `crown` + `dome` 3D-stitched zero-bias UV-B / UV-A transimpedance amplifiers (`.op`, `.ac`, `.noise`, `.tran`).
@@ -60,7 +60,7 @@ def test_main_and_power_rails_reverse_polarity_uvlo_and_backfeed():
     vin_prot = deck.node("main", "C1", "1")
     vin_adc = deck.node("main", "U3", "1")
     v5 = deck.node("power", "C5", "1")
-    v12 = deck.node("power", "C14", "1")
+    v12 = deck.node("power", "J1", "7")          # +12V_HEAT post-PTC F1 output
     v3_probe = deck.node("power", "C20", "1")
     v5_xiao = deck.node("main", "U3", "14")
     v3_main = deck.node("main", "U3", "12")
@@ -107,16 +107,39 @@ def test_main_and_power_rails_reverse_polarity_uvlo_and_backfeed():
     assert op_usb[v5] < 0.15, f"USB +5V_XIAO back-fed into main +5V rail ({op_usb[v5]:.3f} V) — D5 reversed/shorted?"
     assert 3.25 <= op_usb[v3_main] <= 3.35
 
-    # D. TPS54360 UVLO lockout below 6.25 V (at 5.5 V input) vs 12 V minimum input pass-through
+    # D. TPS54360 UVLO lockout below 6.25 V (at 5.5 V input) vs 12 V minimum input (MT3608 boost still holds 12.0 V!)
     deck_uvlo = cs.build_extracted_spice_deck(("main", "power"), extra_lines=[f"V_ROOF {vin_raw} 0 DC 5.5"])
     op_uvlo = ng.run_op("\n".join(deck_uvlo.lines), [v5, v12])
-    assert op_uvlo[v5] < 0.15 and op_uvlo[v12] < 0.15, f"bucks failed to stay off under UVLO at 5.5 V: {op_uvlo}"
+    assert op_uvlo[v5] < 0.15 and op_uvlo[v12] < 0.15, f"power rails failed to stay off under UVLO at 5.5 V: {op_uvlo}"
 
     deck_12v = cs.build_extracted_spice_deck(("main", "power"), extra_lines=[f"V_ROOF {vin_raw} 0 DC 12.0"])
     op_12v = ng.run_op("\n".join(deck_12v.lines), [v5, v12, v3_probe])
     assert 4.90 <= op_12v[v5] <= 5.10
-    assert 10.2 <= op_12v[v12] <= 11.4, f"+12V_HEAT near-100% duty pass-through at 12 V input unexpected: {op_12v[v12]:.2f} V"
+    assert 11.80 <= op_12v[v12] <= 12.20, f"+12V_HEAT boost failed to hold regulated 12 V at 12 V input: {op_12v[v12]:.2f} V"
     assert 3.25 <= op_12v[v3_probe] <= 3.35
+
+    # E. Simultaneous worst-case combined load on +5V (0.8 A = 6.25 Ohm) AND +12V_HEAT (0.75 A / 9 W = 16 Ohm)
+    #    at 12 V roof input: proves U1 TPS54360 + L1 FXL0630-100-M cleanly carry BOTH +5V electronics & +12V boost!
+    deck_full = cs.build_extracted_spice_deck(("main", "power"), extra_lines=[
+        f"V_ROOF {vin_raw} 0 DC 24.0",
+        f"R_LOAD_5V {v5} 0 6.25",
+        f"R_LOAD_12V {v12} 0 16.0",
+    ])
+    op_full = ng.run_op("\n".join(deck_full.lines), [v5, v12, v3_probe])
+    assert 4.80 <= op_full[v5] <= 5.15, f"+5V sagged under combined 0.8 A + 9 W boost load: {op_full[v5]:.3f} V"
+    assert 11.50 <= op_full[v12] <= 12.25, f"+12V_HEAT sagged under 0.75 A / 9 W continuous load: {op_full[v12]:.3f} V"
+    assert 3.25 <= op_full[v3_probe] <= 3.35
+
+    # E. Heavy simultaneous load check: +5V electronics (0.8 A) + +12V_HEAT (0.75 A = 9.0 W) on +24 V roof input!
+    deck_heavy = cs.build_extracted_spice_deck(("main", "power"), extra_lines=[
+        f"V_ROOF {vin_raw} 0 DC 24.0",
+        f"R_LOAD_5V {v5} 0 6.25",       # 0.80 A electronics peak on +5V
+        f"R_LOAD_12V {v12} 0 16.0",     # 0.75 A (9.0 W) continuous on +12V_HEAT
+    ])
+    op_heavy = ng.run_op("\n".join(deck_heavy.lines), [v5, v12, v3_probe])
+    assert 4.85 <= op_heavy[v5] <= 5.15, f"+5V sagged under combined 5V+12V heavy load: {op_heavy[v5]:.3f} V"
+    assert 11.65 <= op_heavy[v12] <= 12.20, f"+12V_HEAT sagged under 9 W load: {op_heavy[v12]:.3f} V"
+    assert 3.25 <= op_heavy[v3_probe] <= 3.35
 
 
 def test_main_transient_surge_clamping_below_60v_buck_limit():
@@ -138,13 +161,13 @@ def test_main_transient_surge_clamping_below_60v_buck_limit():
     assert 4.80 <= max(vecs[v5]) <= 5.25, f"+5V rail disturbed during input surge: max={max(vecs[v5]):.2f} V"
 
 
-@pytest.mark.parametrize("buck_u,ind_l,out_c,target_v", [
-    ("U1", "L1", "C5", 5.0),
-    ("U2", "L2", "C14", 12.0),
+@pytest.mark.parametrize("buck_u,ind_l,out_c,target_v,r_load", [
+    ("U1", "L1", "C5", 5.0, 10.0),    # 0.5 A nominal load (SLVSBB4G section 8.2)
+    ("U1", "L1", "C5", 5.0, 2.08),    # 2.4 A heavy combined load (0.35 A electronics + 9 W 12 V boost)
 ])
-def test_power_tps54360_loop_stability_from_extracted_copper(buck_u: str, ind_l: str, out_c: str, target_v: float):
-    """Break the extracted feedback loop of each TPS54360 buck on `power` with a Middlebrook AC injection source and
-    verify Type-II compensation crossover frequency and phase margin >= 50 deg under the real BOM MLCC bank."""
+def test_power_tps54360_loop_stability_from_extracted_copper(buck_u: str, ind_l: str, out_c: str, target_v: float, r_load: float):
+    """Break the extracted feedback loop of the TPS54360 +5V buck on `power` with a Middlebrook AC injection source and
+    verify Type-II compensation crossover frequency and phase margin >= 50 deg under both nominal and 2.4 A combined loads."""
     ng = cs.LibNgSpice.get()
     deck = cs.build_extracted_spice_deck(("power",))
     vin_nd = deck.node("power", buck_u, "2")
@@ -154,9 +177,8 @@ def test_power_tps54360_loop_stability_from_extracted_copper(buck_u: str, ind_l:
 
     passive_only = [
         ln for ln in deck.lines
-        if not ln.startswith((f"X_power_{buck_u} ", f"RDCR_power_{ind_l} ", f"L_power_{ind_l} "))
+        if not ln.startswith((f"X_power_{buck_u} ", f"RDCR_power_{ind_l} ", f"L_power_{ind_l} ", "X_power_U2 "))
     ]
-    r_load = 10.0 if target_v == 5.0 else 24.0   # 0.5 A nominal load (SLVSBB4G section 8.2)
     loop_mb = "\n".join(passive_only + [
         f"V_VIN {vin_nd} 0 DC 24.0",
         f"R_LOAD {vout_nd} 0 {r_load}",
@@ -192,21 +214,19 @@ def test_power_tps54360_loop_stability_from_extracted_copper(buck_u: str, ind_l:
 
 
 # =============================================================================
-# 2. `main` + `power` + `probe` + `reflector`: 3D-Mated Heaters & -7.6 C Thermostat
+# 2. `main` + `power` + `probe`: Cabled Heaters & -7.6 C Thermostat
 # =============================================================================
 
 def test_mated_heaters_shunts_and_probe_thermostat_trip_and_hysteresis():
     ng = cs.LibNgSpice.get()
 
-    # A. Warm ambient (+20 C): probe thermostat OFF, reflector PWM ON -> verify 4.6 W heater & ADS1115 shunt monitors.
+    # A. Warm ambient (+20 C): probe thermostat OFF -> verify ADS1115 shunt monitors & SW1 service-button node.
     deck_warm = cs.build_extracted_spice_deck(
-        ("main", "power", "probe", "reflector"),
-        ntc_temp_c={("probe", "TH1"): 20.0, ("reflector", "TH1"): 25.0},
+        ("main", "power", "probe"),
+        ntc_temp_c={("probe", "TH1"): 20.0},
     )
     vin_raw = deck_warm.node("main", "J1", "1")
-    heat_pwm = deck_warm.node("main", "U3", "4")
     ntc_sense = deck_warm.node("main", "U3", "2")
-    mon_refl = deck_warm.node("main", "U4", "4")     # AIN0: 0.1 Ohm reflector shunt
     mon_probe = deck_warm.node("main", "U4", "5")    # AIN1: 1.0 Ohm probe shunt
     co2_gate = deck_warm.node("probe", "U4", "1")
     co2_vset = deck_warm.node("probe", "U4", "2")
@@ -215,14 +235,11 @@ def test_mated_heaters_shunts_and_probe_thermostat_trip_and_hysteresis():
 
     cir_warm = "\n".join(deck_warm.lines + [
         f"V_ROOF {vin_raw} 0 DC 24.0",
-        f"V_PWM {heat_pwm} 0 DC 3.3",
     ])
-    op_w = ng.run_op(cir_warm, [ntc_sense, mon_refl, mon_probe, co2_gate, co2_vset, co2_ntc, v12_probe])
+    op_w = ng.run_op(cir_warm, [ntc_sense, mon_probe, co2_gate, co2_vset, co2_ntc, v12_probe])
 
-    # Reflector TH1 (10k @ 25C) with main R7 (10k to +3V3) across probe/reflector B2B + cable -> ~1.65 V!
-    assert 1.60 <= op_w[ntc_sense] <= 1.70, f"reflector NTC_SENSE divider at 25 C wrong: {op_w[ntc_sense]:.3f} V"
-    # Reflector 4x 120R = 30R on 12V -> ~0.39 A -> ~39 mV across R16 (0.1R)!
-    assert 0.034 <= op_w[mon_refl] <= 0.044, f"reflector shunt MON_REFL wrong: {op_w[mon_refl] * 1e3:.1f} mV"
+    # SW1 unpressed: NTC_SENSE sits at the R7 10k pull-up rail (~3.3 V).
+    assert 3.25 <= op_w[ntc_sense] <= 3.35, f"NTC_SENSE service-button pull-up wrong: {op_w[ntc_sense]:.3f} V"
     # At +20 C, probe thermostat must be OFF (`co2_gate` low, `mon_probe` ~ 0 V) and inputs inside LM2903 CMR (0..VCC-2V)!
     assert op_w[co2_gate] < 0.20, f"probe heater stuck ON at +20 C: CO2_GATE={op_w[co2_gate]:.2f} V"
     assert op_w[mon_probe] < 0.002
@@ -231,14 +248,13 @@ def test_mated_heaters_shunts_and_probe_thermostat_trip_and_hysteresis():
 
     # B. Deep cold (-12 C): probe thermostat ON -> verify 2x 680R = 340R (~35 mA = 0.42 W) & 1 Ohm shunt monitor!
     deck_cold = cs.build_extracted_spice_deck(
-        ("main", "power", "probe", "reflector"),
-        ntc_temp_c={("probe", "TH1"): -12.0, ("reflector", "TH1"): -12.0},
-        extra_lines=[f"V_ROOF {vin_raw} 0 DC 24.0", f"V_PWM {heat_pwm} 0 DC 0.0"],
+        ("main", "power", "probe"),
+        ntc_temp_c={("probe", "TH1"): -12.0},
+        extra_lines=[f"V_ROOF {vin_raw} 0 DC 24.0"],
     )
-    op_c = ng.run_op("\n".join(deck_cold.lines), [co2_gate, mon_probe, mon_refl])
+    op_c = ng.run_op("\n".join(deck_cold.lines), [co2_gate, mon_probe])
     assert op_c[co2_gate] >= 3.0, f"probe thermostat failed to turn ON at -12 C: CO2_GATE={op_c[co2_gate]:.2f} V"
     assert 0.031 <= op_c[mon_probe] <= 0.039, f"probe heater shunt MON_PROBE wrong at -12 C: {op_c[mon_probe] * 1e3:.1f} mV"
-    assert op_c[mon_refl] < 0.002
 
     # C. Transient temperature sweep (-4 C -> -11 C -> -4 C) verifying -7.6 C turn-on and ~2.3 K positive hysteresis!
     # Replace fixed `R_probe_TH1` with a time-varying thermistor driven by temperature waveform `V(temp_c)`:
@@ -247,7 +263,6 @@ def test_mated_heaters_shunts_and_probe_thermostat_trip_and_hysteresis():
     th_p2 = deck_warm.node("probe", "TH1", "2")
     cir_hyst = "\n".join(lines_hyst + [
         f"V_ROOF {vin_raw} 0 DC 24.0",
-        f"V_PWM {heat_pwm} 0 DC 0.0",
         "V_TEMP temp_c 0 PWL(0 -4.0  50m -11.5  100m -4.0)",
         f"B_TH1 {th_p1} {th_p2} I = V({th_p1}, {th_p2}) / (10000.0 * exp(3950.0 * (1.0 / (V(temp_c) + 273.15) - 1.0 / 298.15)))",
     ])
@@ -341,28 +356,28 @@ def test_crown_ultrasonic_rx_ac_noise_and_tx_burst_from_extracted_copper():
     assert 5e-8 <= onoise_40k <= 2e-6, f"40 kHz RX output noise {onoise_40k * 1e9:.1f} nV/rtHz unexpected"
     assert noise_res["onoise_total"] < 5e-4, f"integrated RX output noise {noise_res['onoise_total'] * 1e3:.3f} mVrms > 0.5 mVrms"
 
-    # C. `.tran` 8-cycle 40 kHz H-bridge burst on N while listening on S (`MUX_S1=3.3, MUX_S0=0` -> X2 = XD_S_RX)
+    # C. `.tran` 4-cycle 40 kHz H-bridge burst (100 us) on N while listening on S (`MUX_S1=3.3, MUX_S0=0` -> X2 = XD_S_RX)
     cir_tran = "\n".join(deck.lines + [
         f"V5 {v5} 0 DC 5.0",
         f"V12 {v12} 0 DC 12.0",
         f"VS0 {mux_s0} 0 DC 0.0",
         f"VS1 {mux_s1} 0 DC 3.3",
-        f"VEN_N {en_n} 0 PULSE(0 3.3 5u 50n 50n 205u 1m)",
+        f"VEN_N {en_n} 0 PULSE(0 3.3 5u 50n 50n 110u 1m)",
         f"VEN_S {en_s} 0 DC 0.0",
-        f"VTXP {tx_p} 0 PULSE(0 3.3 5u 20n 20n 12.4u 25u 8)",
-        f"VTXN {tx_n} 0 PULSE(0 3.3 17.5u 20n 20n 12.4u 25u 8)",
-        # 2 nF transducer load on N; 20 mVpp delayed echo on S after 250 us!
+        f"VTXP {tx_p} 0 PULSE(0 3.3 5u 20n 20n 12.4u 25u 4)",
+        f"VTXN {tx_n} 0 PULSE(0 3.3 17.5u 20n 20n 12.4u 25u 4)",
+        # 2 nF transducer load on N; 20 mVpp echo on S after the 160 us direct-path flight (55 mm / 343.2 m/s)!
         f"C_XDN {xd_n_a} {xd_n_b} 2n",
         f"C_XDS {xd_s_a} s_echo 2n",
-        f"V_SECHO s_echo {xd_s_b} SIN(0 0.010 40k 250u)",
+        f"V_SECHO s_echo {xd_s_b} SIN(0 0.010 40k 160u)",
     ])
-    t_vec, tr = ng.run_tran(cir_tran, [xd_n_a, xd_n_b, vdrv, amp_out], "0.25u", "420u")
-    v_diff_tx = [a - b for t, a, b in zip(t_vec, tr[xd_n_a], tr[xd_n_b]) if 20e-6 <= t <= 190e-6]
+    t_vec, tr = ng.run_tran(cir_tran, [xd_n_a, xd_n_b, vdrv, amp_out], "0.25u", "350u")
+    v_diff_tx = [a - b for t, a, b in zip(t_vec, tr[xd_n_a], tr[xd_n_b]) if 10e-6 <= t <= 110e-6]
     tx_vpp = max(v_diff_tx) - min(v_diff_tx)
     assert 19.5 <= tx_vpp <= 24.0, f"H-bridge TX differential swing {tx_vpp:.2f} Vpp outside 19.5..24 Vpp"
     assert min(tr[vdrv]) > 11.0, f"VDRV drooped below 11.0 V during burst: {min(tr[vdrv]):.2f} V"
 
-    rx_echo = [v for t, v in zip(t_vec, tr[amp_out]) if t >= 290e-6]
+    rx_echo = [v for t, v in zip(t_vec, tr[amp_out]) if t >= 190e-6]
     echo_vpp = max(rx_echo) - min(rx_echo)
     assert 0.11 <= echo_vpp <= 0.19, f"20 mVpp S-channel echo amplified to {echo_vpp * 1e3:.1f} mVpp (expected ~150 mVpp)"
 

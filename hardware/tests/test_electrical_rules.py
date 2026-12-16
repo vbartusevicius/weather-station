@@ -31,10 +31,11 @@ DATASHEET_MIN_C = {
     "AS3935-BQFT": -40,       # ScioSense AS3935 datasheet: -40..+85 C
     "SHT40-AD1F-R2": -40,     # Sensirion SHT4x: -40..+125 C
     "SRN6045TA-220M": -55,    # Bourns SRN6045TA datasheet: -55..+125 C
+    "FXL0630-100-M": -55,     # CJiang FXL0630 series datasheet: -55..+125 C (incl. self-heating)
     "ANR6045T8R2M": -45,      # APV ANR6045 datasheet: -45..+125 C incl. self heating
     "MA5532-AEB": -40,        # Coilcraft MA5532-AE: -40..+85 C
     "XIAO-ESP32-C6": -40,     # Seeed XIAO ESP32-C6 product brief (Digi-Key 102010574): working -40..+85 C
-    "HX PM2.54-1x4P WT": -40, # PBT header, reflector <-> probe (heated zone)
+    "HX PM2.54-1x4P WT": -40, # PBT header (heated zone)
 }
 # MLCC temperature characteristic -> lower limit (EIA): X7R / X5R / C0G (NP0) are all -55 C.
 MLCC_CODE = {"X7R": -55, "X5R": -55, "C0G": -55, "NP0": -55}
@@ -107,9 +108,6 @@ LEVELS = [
     ("SP3485 RO -> ESP32 high", 3.3 - 0.4, 0.75 * 3.3, "high"),
     # probe: LM2903 open-collector output pulled to +3V3 drives the AO3400A gate (VGS(th) <= 1.45 V, RDS(on) spec at 2.5 V)
     ("LM2903 -> AO3400A gate (10k pull-up, no static gate load)", 3.3 - 0.1, 2.5, "high"),
-    # main: ESP32 GPIO -> 330R -> AO3400A gate with 100k pull-down. The gate draws no static current, so the CMOS
-    # output sits within ~0.1 V of VDD (the 0.8 VDD datasheet VOH is at full IOH); RDS(on) is specified at 2.5 V
-    ("ESP32 -> AO3400A heater gate", (3.3 - 0.1) * 100 / (100 + 0.33), 2.5, "high"),
 ]
 
 # (description, input node voltage, allowed input range low, high) for comparators / op-amps

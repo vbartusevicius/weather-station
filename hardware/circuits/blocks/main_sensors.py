@@ -1,6 +1,7 @@
 """Main-board sensors (the BMP585 barometer lives on the probe, the AS3935 lightning detector on the crown):
-  - U4: TI ADS1115 16-bit I2C ADC (0x48) measuring both heaters: reflector heater current (R16 0.1 ohm),
-    probe heater current (R17 1 ohm in its CO2_HEAT_RTN return), the +12V_HEAT heater rail (1:4) and the +5V rail (1:2)
+  - U4: TI ADS1115 16-bit I2C ADC (0x48) measuring the probe heater current (R17 1 ohm in its CO2_HEAT_RTN
+    return), the +12V_HEAT heater rail (1:4) and the +5V rail (1:2); AIN0 is parked at GND (RIBBON-BLADE v5: the
+    reflector heater channel is gone)
   - U5: ST LSM6DS3TR-C 6-axis IMU for mast tilt compensation & rain vibration filtering (I2C 0x6A)
   - J4: 6-pin JST-ZH connector (B6B-ZR-SM4-TF) for the Plantower PMSA003I PM1.0/2.5/10 module (harness)
 """
@@ -11,7 +12,6 @@ from common import block, part, src
 from skidl import Net
 
 R0805 = "Resistor_SMD:R_0805_2012Metric"   # 0805: hand soldering
-R1206 = "Resistor_SMD:R_1206_3216Metric"
 C0805 = "Capacitor_SMD:C_0805_2012Metric"   # 0805: hand soldering
 FP_LSM6DS3 = "gateway_fp:ST_LSM6DS3TR-C_LGA-14"
 FP_B6B_ZR = "gateway_fp:JST_B6B-ZR-SM4-TF"
@@ -26,7 +26,7 @@ def cap(value, fields=None, footprint=C0805, ref=None):
     return part("Device", "C", value, footprint, fields, ref=ref)
 
 
-def build(gnd, v3, v5, sda, scl, heat_sense, co2_heat_rtn, heat5):
+def build(gnd, v3, v5, sda, scl, co2_heat_rtn, heat5):
     # --- U5: ST LSM6DS3TR-C 6-Axis IMU (I2C 0x6A: SA0=GND, CS=VDDIO) ---
     block("imu")
     u5 = part("gateway", "LSM6DS3", "LSM6DS3TR-C", FP_LSM6DS3,
@@ -70,19 +70,19 @@ def build(gnd, v3, v5, sda, scl, heat_sense, co2_heat_rtn, heat5):
     c_sen[2] += gnd
 
     # --- U4: TI ADS1115 heater power monitor (I2C 0x48: ADDR=GND) ---
-    # AIN0: reflector heater shunt R16 (0.1 ohm, PWM current averaged by R18/C19 and the ADC's integrating conversion)
+    # AIN0: parked at GND (RIBBON-BLADE v5: the reflector heater shunt channel is gone)
     # AIN1: probe heater shunt R17 (1 ohm in the CO2_HEAT_RTN return from the probe), filtered by R19/C20
     # AIN2: +12V_HEAT heater rail via R20/R21 (30k/10k, 1:4)  AIN3: +5V electronics rail via R24/R25 (1:2)
     block("heater_mon")
-    mon_refl, mon_probe, mon_5v, mon_5v_logic = Net("MON_REFL"), Net("MON_PROBE"), Net("MON_5V"), Net("MON_5V_LOGIC")
+    mon_probe, mon_5v, mon_5v_logic = Net("MON_PROBE"), Net("MON_5V"), Net("MON_5V_LOGIC")
     u4 = part("gateway", "ADS1115", "ADS1115IDGSR", FP_MSOP10,
               src(mpn="ADS1115IDGSR", mfr="Texas Instruments", lcsc="C37593",
-                  source="16-bit 4-channel I2C ADC measuring reflector + probe heater current and the +5V rail (I2C 0x48)"),
+                  source="16-bit 4-channel I2C ADC measuring probe heater current and the +5V / +12V_HEAT rails (I2C 0x48)"),
               ref="U4")
     u4["1"] += gnd        # ADDR -> 0x48
     u4["2"] += NC         # ALERT/RDY (polled)
     u4["3"] += gnd
-    u4["4"] += mon_refl   # AIN0
+    u4["4"] += gnd        # AIN0 parked at GND (reflector heater channel removed)
     u4["5"] += mon_probe  # AIN1
     u4["6"] += mon_5v     # AIN2
     u4["7"] += mon_5v_logic  # AIN3
@@ -92,20 +92,15 @@ def build(gnd, v3, v5, sda, scl, heat_sense, co2_heat_rtn, heat5):
     c_mon = cap("100n 50V", src(source="ADS1115 VDD decoupling"), ref="C21")
     c_mon[1] += v3
     c_mon[2] += gnd
-    r_refl = res("0R1", src(source="Reflector heater current shunt (Q1 source to GND, 0.25 W, <= 16 mW at 0.4 A)"),
-                 footprint=R1206, ref="R16")
-    r_refl[1] += heat_sense
-    r_refl[2] += gnd
     r_probe = res("1R", src(source="Probe heater current shunt (CO2_HEAT_RTN to GND, 1.2 mW at 35 mA)"), ref="R17")
     r_probe[1] += co2_heat_rtn
     r_probe[2] += gnd
-    for ref_r, ref_c, node, out in (("R18", "C19", heat_sense, mon_refl), ("R19", "C20", co2_heat_rtn, mon_probe)):
-        r_f = res("1k", src(source="Heater shunt anti-alias filter"), ref=ref_r)
-        r_f[1] += node
-        r_f[2] += out
-        c_f = cap("1u 50V", src(source="Heater shunt anti-alias filter"), ref=ref_c)
-        c_f[1] += out
-        c_f[2] += gnd
+    r_f = res("1k", src(source="Heater shunt anti-alias filter"), ref="R19")
+    r_f[1] += co2_heat_rtn
+    r_f[2] += mon_probe
+    c_f = cap("1u 50V", src(source="Heater shunt anti-alias filter"), ref="C20")
+    c_f[1] += mon_probe
+    c_f[2] += gnd
     r_top = res("30k", src(source="+12V_HEAT monitor divider top (1:4 -> 3.0 V at 12 V)"), ref="R20")
     r_top[1] += heat5
     r_top[2] += mon_5v

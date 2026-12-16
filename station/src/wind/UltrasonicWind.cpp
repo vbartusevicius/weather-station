@@ -88,15 +88,15 @@ WindSample UltrasonicWindSolver::solve(const TofQuad& tof,
     const float t_ew = resolve_cycle_slip(tof.t_ew_us, tof.env_ew_us) - 0.5F * cal.dt_ew_offset_us;
     const float t_we = resolve_cycle_slip(tof.t_we_us, tof.env_we_us) + 0.5F * cal.dt_ew_offset_us;
 
-    if (t_ns < 150.0F || t_sn < 150.0F || t_ew < 150.0F || t_we < 150.0F ||
-        t_ns > 600.0F || t_sn > 600.0F || t_ew > 600.0F || t_we > 600.0F) {
+    // 55 mm direct path: ~131 us at +50 C / 60 m/s head wind, ~200 us at -40 C. The 105..320 us band leaves
+    // headroom on both sides while rejecting ring-down (early) and spurious late arrivals.
+    if (t_ns < 105.0F || t_sn < 105.0F || t_ew < 105.0F || t_we < 105.0F ||
+        t_ns > 320.0F || t_sn > 320.0F || t_ew > 320.0F || t_we > 320.0F) {
         return out;
     }
 
-    const float half_d = 0.5F * kTransducerSeparationM;
-    const float leg = std::sqrt(half_d * half_d + kReflectorGapM * kReflectorGapM);
-    const float l_eff = 2.0F * leg;
-    const float cos_alpha = half_d / leg;
+    const float l_eff = kTransducerSeparationM;   // direct path: acoustic length = separation
+    const float cos_alpha = 1.0F;                  // the flow is measured along the transducer axis
 
     const float inv_ns = 1e6F / t_ns;
     const float inv_sn = 1e6F / t_sn;

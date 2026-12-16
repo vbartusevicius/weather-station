@@ -377,12 +377,10 @@ private:
         raw_.crown.as3935_lco_hz.set(500600U, now);   // crown diagnostics: tuned lightning antenna
         raw_.imu.gravity_g.set({0.0F, 0.0066F, 1.0F}, now);
 
-        // ---- power / heater ----
+        // ---- power / heater (reflector de-icing heater removed in RIBBON-BLADE v5) ----
         raw_.power.vin_v.set(24.1F, now);
-        raw_.power.reflector_c.set(static_cast<float>(temp + (derived_.heater.power_w > 0.0F ? 5.0 : 1.0)), now);
         raw_.power.rain_adc_ok = true;
-        // Heater power monitor (ADS1115): reflector mean current = duty x 11.95 V / 30 ohm; probe heater 35 mA below +8 C
-        raw_.power.refl_heater_a.set(static_cast<float>(derived_.heater.duty_pct / 100.0 * 11.95 / 30.0), now);
+        // Power monitor (ADS1115): probe heater draws 35 mA below its +8 C analog setpoint; rails monitored
         raw_.power.probe_heater_a.set(temp < 8.0 ? 0.0351F : 0.0F, now);
         raw_.power.rail_heat.set(11.95F, now);
         raw_.power.rail_5v_logic.set(5.01F, now);

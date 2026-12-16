@@ -192,7 +192,7 @@ def test_post_placement_180_uncrossing_alignment_and_polarized_guard():
     assert placed["C9"][2] == 180, "Polarized CP_Elec cap must never be 180-deg flipped!"
 
 
-@pytest.mark.parametrize("board", ("main", "power", "probe", "dome", "dome_legacy", "reflector"))
+@pytest.mark.parametrize("board", ("main", "power", "probe", "dome", "dome_legacy"))
 def test_cpsat_boards_have_zero_upside_down_symmetric_passives(board: str):
     """After CP-SAT placement, no unlocked symmetric 2-pin passive on the 6 CP-SAT boards may have a strictly
     cheaper 180-deg flip (including crossing penalty) against its shared parent / nearest same-net pins."""

@@ -33,7 +33,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 RELEASE_ROOT = REPO / "hardware/releases/v1"
-BOARDS = ("main", "crown", "reflector", "dome", "dome_legacy", "probe", "power", "rain_ring")
+BOARDS = ("main", "crown", "dome", "dome_legacy", "probe", "power", "rain_ring")
 
 # Board-only footprints excluded from BOM (copper debug pads and SMD piezo wire-solder pads).
 BOARD_ONLY_REFS = {
@@ -82,6 +82,17 @@ DATASHEET_MPN_RULES: dict[str, dict] = {
             "9": {"GND"},
         },
     },
+    # AeroSemi MT3608 (SOT-23-6): 1.2 MHz 4 A-switch +5V -> +12V boost converter
+    "MT3608": {
+        "pins": {
+            "1": {"HEAT_SW"},      # SW
+            "2": {"GND"},          # GND
+            "3": {"HEAT_FB"},      # FB (VREF = 0.6 V)
+            "4": {"+5V"},          # EN
+            "5": {"+5V"},          # IN
+            "6": _is_nc,           # NC
+        },
+    },
     # Diodes Inc AP2112K-3.3TRG1 (DS37425, SOT-23-5): 600 mA 3.3 V LDO
     "AP2112K-3.3TRG1": {
         "pins": {
@@ -106,7 +117,7 @@ DATASHEET_MPN_RULES: dict[str, dict] = {
             "1": {"VIN_ADC"},       # D0 / GPIO0 ADC1_CH0
             "2": {"NTC_SENSE"},     # D1 / GPIO1 ADC1_CH1
             "3": {"CROWN_BOOT0"},   # D2 / GPIO2
-            "4": {"HEAT_PWM"},      # D3 / GPIO21
+            "4": _is_nc,            # D3 / GPIO21 (HEAT_PWM reflector drive removed in RIBBON-BLADE v5)
             "5": {"I2C_SDA"},       # D4 / GPIO22
             "6": {"I2C_SCL"},       # D5 / GPIO23
             "7": {"RS485_TX"},      # D6 / GPIO16 UART1 TX
@@ -138,7 +149,7 @@ DATASHEET_MPN_RULES: dict[str, dict] = {
             "1": {"GND", "+3V3"},   # ADDR strap (GND=0x48, VDD=0x49)
             "2": _is_nc,            # ALERT/RDY unused (polled)
             "3": {"GND"},
-            "4": _non_power_signal, # AIN0
+            "4": lambda n: not _is_nc(n) and not n.startswith("+"),  # AIN0 (signal or GND; main parks it at GND)
             "5": _non_power_signal, # AIN1
             "6": lambda n: not _is_nc(n) and not n.startswith("+"),  # AIN2 (signal or GND)
             "7": _non_power_signal, # AIN3
@@ -411,8 +422,8 @@ DATASHEET_MPN_RULES: dict[str, dict] = {
     "AO3400A": {
         "pins": {
             "1": lambda n: n.endswith("_GATE"),
-            "2": {"HEAT_SENSE", "CO2_HEAT_RTN"},   # low-side source to current shunt
-            "3": {"HEAT_SW", "CO2_HEAT_SW"},       # switched drain load
+            "2": {"CO2_HEAT_RTN"},   # low-side source to current shunt
+            "3": {"CO2_HEAT_SW"},    # switched drain load
         },
         "custom": lambda pads: (
             [] if len({pads["1"], pads["2"], pads["3"]}) == 3 else ["G/S/D shorted"]
@@ -674,16 +685,16 @@ DIODE_POLARITY_RULES: dict[tuple[str, str], dict] = {
     ("main", "D1"): {"kind": "2pin", "anode_pad": "2", "cathode_pad": "1", "anode": "GND", "cathode": "VIN_PROT"},
     # D2 SS16 reverse-polarity series Schottky: Anode(2)=VIN_FUSED -> Cathode(1)=VIN_PROT (forward biased)
     ("main", "D2"): {"kind": "2pin", "anode_pad": "2", "cathode_pad": "1", "anode": "VIN_FUSED", "cathode": "VIN_PROT"},
-    # D3 SS16 heater flyback Schottky: Anode(2)=HEAT_SW -> Cathode(1)=+12V_HEAT (reverse biased when off/on, clamps flyback)
-    ("main", "D3"): {"kind": "2pin", "anode_pad": "2", "cathode_pad": "1", "anode": "HEAT_SW", "cathode": "+12V_HEAT"},
+    # (D3 heater flyback Schottky deleted in RIBBON-BLADE v5 together with the reflector heater driver)
     # D4 PSM712 SOT-23 asymmetric RS-485 surge TVS: 1=RS485_A, 2=RS485_B, 3=GND common anode
     ("main", "D4"): {"kind": "sot23_tvs", "pins": {"1": "RS485_A", "2": "RS485_B", "3": "GND"}},
     # D5 SS14 USB back-feed block Schottky: Anode(2)=+5V -> Cathode(1)=+5V_XIAO
     ("main", "D5"): {"kind": "2pin", "anode_pad": "2", "cathode_pad": "1", "anode": "+5V", "cathode": "+5V_XIAO"},
     # Power board:
-    # D1, D2 B360A buck catch Schottkys: Anode(2)=GND -> Cathode(1)=SW (reverse biased when high-side FET conducts)
+    # D1 SS36 buck catch Schottky: Anode(2)=GND -> Cathode(1)=LOGIC_SW
+    # D2 SS36 boost rectifier Schottky: Anode(2)=HEAT_SW -> Cathode(1)=+12V_BOOST
     ("power", "D1"): {"kind": "2pin", "anode_pad": "2", "cathode_pad": "1", "anode": "GND", "cathode": "LOGIC_SW"},
-    ("power", "D2"): {"kind": "2pin", "anode_pad": "2", "cathode_pad": "1", "anode": "GND", "cathode": "HEAT_SW"},
+    ("power", "D2"): {"kind": "2pin", "anode_pad": "2", "cathode_pad": "1", "anode": "HEAT_SW", "cathode": "+12V_BOOST"},
     # Dome board:
     # D1 GUVB-C21SD & D2 GUVA-C22SD zero-bias photodiodes (COB2418: pad 1=Anode on UV_VB, pad 2=Cathode on TIA IN-)
     ("dome", "D1"): {"kind": "2pin", "anode_pad": "1", "cathode_pad": "2", "anode": "UV_VB", "cathode": "UVB_IN"},
@@ -867,7 +878,6 @@ def test_non_swapped_buses_and_unique_i2c_addresses(dome_board: str):
         ("main", "J3", "probe", "J1"),
         ("main", "J5", "power", "J1"),
         ("crown", "J10", dome_board, "J1"),
-        ("probe", "J2", "reflector", "J1"),
     )
     for b_a, r_a, b_b, r_b in mated_pairs:
         fp_a = load_routed_pcb(b_a).FindFootprintByReference(r_a)

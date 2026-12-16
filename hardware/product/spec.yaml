@@ -17,12 +17,12 @@ envelope:
   outer_diameter: 96.0
   outer_radius: 48.0
   total_height: 235.2          # y = -12 (bottom of the 40 mm mast clamp) .. 223.2 (PTFE dome top, lathe version; CNC 226.1)
-  # Everything above the base (pagoda, probe, reflector, struts, crown, dome) is designed in the original frame and
+  # Everything above the base (pagoda, probe, legs, crown, dome) is designed in the original frame and
   # placed `above_base_raise` higher: the base bay grew by 15 mm (taller power/PM/main stack, more airflow room).
   above_base_raise: 15.0
-  # The wind_tunnel deck and everything above it (struts, crown_base, crown, reflector/crown/dome boards) sit a further
-  # `above_pagoda_raise` higher: a 10.4 mm (was 4.4 mm) cable/service gap between the pagoda top and the wind_tunnel deck
-  # for the crown cable; the probe board is 6 mm longer so its J2 still carries the reflector board under the deck.
+  # The wind_tunnel deck and everything above it (universal direct-path legs, crown_base, crown, crown/dome boards)
+  # sit a further `above_pagoda_raise` higher: a 10.4 mm cable/service gap between the pagoda top and wind_tunnel deck
+  # for the crown cable (routed straight from the South rear probe conduit up through the South universal leg).
   above_pagoda_raise: 6.0
   wall: 2.0
   mast_socket:
@@ -48,14 +48,16 @@ envelope:
     y_start: 126.0
     y_end: 174.0
     acoustic_gap_mm: 48.0
-    reflector_apex_y: 130.0
-    strut_angles_deg: [45, 135, 225, 315]
-    strut_radius: 31.0
-    strut_chord: 9.0
-    strut_thickness: 5.5
-    cable_conduit_strut_deg: 45
-    transducer_radius: 25.5
-    transducer_tilt_deg: 29.0
+    deck_dome_apex_y: 135.4      # 15 deg convex snow/rain-shedding anti-multipath dome (no reflector heater PCB)
+    strut_angles_deg: [0, 90, 180, 270]   # RIBBON-BLADE v5 universal direct-path legs at E/N/W/S (clear of 45 deg pagoda M6 bolts)
+    strut_radius: 33.2           # M14x1.75 hollow threaded stud centre (33.2 + 8.9 ring nut = 42.1 < 42.5 crown_base cavity)
+    strut_chord: 22.0
+    strut_thickness: 22.0
+    cable_conduit_strut_deg: 270 # South leg (straight from probe_sleeve rear conduit; all 4 legs are identical universal SKUs)
+    transducer_radius: 27.5      # direct horizontal face-to-face span D = 55.0 mm (cos_alpha = 1.0)
+    transducer_y: 151.0          # transducer acoustic centre height in design frame (midplane of wind tunnel)
+    transducer_tilt_deg: 0.0     # direct horizontal path (no V-bounce)
+    acoustic_path_mm: 55.0
     transducer_angles_deg: { N: 90, E: 0, S: 270, W: 180 }
   top_crown:
     y_start: 174.0
@@ -75,7 +77,7 @@ enclosure:
 variants:
   v1:
     description: "Monolithic solid-state ultrasonic, haptic-rain & multi-gas air-quality roof weather station (12-32V wired)"
-    boards: [main, crown, reflector, dome, probe, power, rain_ring]
+    boards: [main, crown, dome, probe, power, rain_ring]
     # Built, routed, released and tested like the others, but not in the enclosure model, the panel or the order files:
     # alternatives that fit the same place (dome_legacy = the LTR-390UV + GUVB-C31SM dome, same riser and outline).
     legacy_boards: [dome_legacy]
@@ -90,7 +92,7 @@ boards:
     domains:
       SELV-MAIN: all
   crown:
-    plane: horizontal-xz     # 60 x 60 mm crown v2 at y = 182.8 mm: N/E/S/W notches for the transducer barrels, NE corner clear of the cable column (outline in layout_crown.yaml)
+    plane: horizontal-xz     # 60 x 60 mm crown v2 at y = 182.8 mm: N/E/S/W notches give wire/nut access to the 4 universal M14 leg bores (outline in layout_crown.yaml)
     thickness: 1.6
     y: 182.8
     max_outline: { width: 60.0, height: 60.0 }
@@ -105,13 +107,6 @@ boards:
     max_outline: { width: 28.5, height: 21.5 }
     domains:
       SELV-POWER: all
-  reflector:
-    plane: horizontal-xz     # compact 24x24 mm horizontal T-cap directly under the wind-tunnel reflector apex (y = 123.8)
-    thickness: 1.6
-    y: 123.8                 # board top face y (bottom face at 122.6); 4x 2512 parallel heater array
-    max_outline: { width: 24.0, height: 24.0 }
-    domains:
-      SELV-REFLECTOR: all
   dome:
     plane: horizontal-xz     # round Ø 15.6 mm UV-A / UV-B / light micro-PCB (PTFE dome bore Ø 16.2) raised on 4-pin vertical B2B riser right under the Ø 20 x 2 mm JGS1 window in the crown lid boss
     shape: circle
@@ -133,11 +128,11 @@ boards:
     domains:
       SELV-DOME: all
   probe:
-    plane: vertical-xy       # vertical stem of the T inside the 5-plate pagoda (y = 69.0..125.0)
+    plane: vertical-xy       # vertical stem inside the 5-plate pagoda (y = 69.0..125.0)
     thickness: 1.6
     y_start: 69.0
     z: 0.8                   # front face at +0.8, back face at -0.8 (1.6 mm board)
-    max_outline: { width: 14.0, height: 56.0 }   # 6 mm longer (above_pagoda_raise) so J2 reaches the raised reflector
+    max_outline: { width: 14.0, height: 56.0 }   # fits probe_sleeve; J2 reflector header removed (direct-path wind legs)
     domains:
       SELV-PROBE: all
   rain_ring:
@@ -171,7 +166,7 @@ boards:
       cable_length_mm: 28.0
     - from: main
       to: probe
-      signals: [+12V_HEAT, +12V_HEAT, HEAT_SW, HEAT_SW, GND, NTC_SENSE, +3V3_PROBE, CO2_HEAT_RTN, I2C_SDA, I2C_SCL]
+      signals: [+12V_HEAT, +12V_HEAT, GND, GND, GND, GND, +3V3_PROBE, CO2_HEAT_RTN, I2C_SDA, I2C_SCL]
       refs: { main: J3, probe: J1 }
       domain: SELV-MAIN
       type: cable
@@ -187,15 +182,6 @@ boards:
       pins: 10
       connector_pitch: 1.0
       cable_length_mm: 60.0
-    - from: probe
-      to: reflector
-      signals: [+12V_HEAT, HEAT_SW, NTC_SENSE, GND]
-      refs: { probe: J2, reflector: J1 }
-      domain: SELV-PROBE
-      type: b2b_header
-      pins: 4
-      connector_pitch: 2.54
-      cable_length_mm: 20.0
     - from: crown
       to: rain_ring
       signals: [PIEZO_IN, GND]
@@ -234,15 +220,11 @@ derived:
     ntc_sense:
       pin: D1/GPIO1
       net: NTC_SENSE
-      note: 'ADC1_CH1: reflector NTC thermistor + service button'
+      note: 'ADC1_CH1: service button'
     crown_boot0:
       pin: D2/GPIO2
       net: CROWN_BOOT0
       note: Crown STM32 BOOT0 (high + reset = ROM I2C bootloader)
-    heat_pwm:
-      pin: D3/GPIO21
-      net: HEAT_PWM
-      note: 'LEDC PWM: constant-wattage de-icing heater MOSFET drive'
     i2c_sda:
       pin: D4/GPIO22
       net: I2C_SDA
@@ -281,8 +263,6 @@ derived:
       - +5V_XIAO
       - VIN_ADC
       - NTC_SENSE
-      - HEAT_PWM
-      - HEAT_GATE
       - I2C_SDA
       - I2C_SCL
       - CROWN_IRQ
@@ -294,9 +274,7 @@ derived:
       - RS485_A
       - RS485_B
       - +12V_HEAT
-      - HEAT_SENSE
       - CO2_HEAT_RTN
-      - MON_REFL
       - MON_PROBE
       - MON_5V
       - MON_5V_LOGIC
@@ -305,8 +283,6 @@ derived:
       - VIN_RAW
       - VIN_FUSED
       - VIN_PROT
-      - HEAT_SW
-      - HEAT_SENSE
       - CO2_HEAT_RTN
       - +5V
       - +12V_HEAT
@@ -342,16 +318,6 @@ derived:
       - +12V_HEAT
       - +3V3
       - VDRV
-    reflector:
-      SELV-REFLECTOR:
-      - GND
-      - +12V_HEAT
-      - HEAT_SW
-      - NTC_SENSE
-      - Net-*
-      REFLECTOR-Power:
-      - +12V_HEAT
-      - HEAT_SW
     dome:
       SELV-DOME:
       - GND
@@ -371,18 +337,15 @@ derived:
       - GND
       - +3V3_PROBE
       - +12V_HEAT
-      - HEAT_SW
       - CO2_HEAT_SW
       - CO2_HEAT_RTN
       - CO2_NTC
       - CO2_VSET
       - CO2_GATE
-      - NTC_SENSE
       - I2C_SDA
       - I2C_SCL
       - Net-*
       PROBE-Power:
-      - HEAT_SW
       - CO2_HEAT_SW
       - CO2_HEAT_RTN
       - +12V_HEAT
@@ -392,6 +355,7 @@ derived:
       - GND
       - VIN_PROT
       - +5V
+      - +12V_BOOST
       - +12V_HEAT
       - +3V3_PROBE
       - LOGIC_*
@@ -400,6 +364,7 @@ derived:
       POWER-Power:
       - VIN_PROT
       - +5V
+      - +12V_BOOST
       - +12V_HEAT
       - +3V3_PROBE
       - LOGIC_SW

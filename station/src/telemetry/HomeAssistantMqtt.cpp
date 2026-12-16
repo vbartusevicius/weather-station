@@ -72,8 +72,6 @@ constexpr HaSensor kHaSensors[] = {
     {"lightning_distance", "Lightning Distance", "km", "distance", "measurement", "{{ value_json.lightning.distance_km }}"},
     {"lightning_strikes", "Lightning Strikes", "", "", "total_increasing", "{{ value_json.lightning.strikes_total }}"},
     {"vibration", "Ground Vibration", "mm/s", "", "measurement", "{{ value_json.seismic.ppv_mm_s }}"},
-    {"reflector_heater_power", "Reflector Heater Power", "W", "power", "measurement", "{{ value_json.heater.reflector_w }}"},
-    {"reflector_heater_temp", "Reflector Heater Temperature", "°C", "temperature", "measurement", "{{ value_json.heater.reflector_c }}"},
     {"probe_heater_power", "Probe Heater Power", "W", "power", "measurement", "{{ value_json.heater.probe_w }}"},
     {"probe_heater_temp", "Probe Heater Zone Temperature", "°C", "temperature", "measurement", "{{ value_json.heater.probe_c }}"},
 };
@@ -338,19 +336,13 @@ std::string TelemetryFormatter::build_state_json(const core::DerivedState& d, co
 
     const core::HeaterDerived& h = d.heater;
     JsonObject ht = doc["heater"].to<JsonObject>();
-    ht["state"] = h.state;
     put(ht, "vin_v", h.vin_v, 2);
     put(ht, "rail_heat_v", h.rail_heat_v, 2);
     put(ht, "rail_logic_v", h.rail_logic_v, 2);
-    put(ht, "reflector_c", h.reflector_c, 1);
-    putf(ht, "duty_pct", h.duty_pct, 1);
-    putf(ht, "power_w", h.power_w, 2);
     put(ht, "probe_c", h.probe_c, 1);
     put(ht, "probe_rise_k", h.probe_rise_k, 1);
-    put(ht, "reflector_w", h.reflector_w, 2);
     put(ht, "probe_w", h.probe_w, 2);
     ht["probe_on"] = h.probe_on;
-    ht["reflector_status"] = h.reflector_status;
     ht["probe_status"] = h.probe_status;
 
     // Data quality flags (supplement, never alter, the values above) and the station health list

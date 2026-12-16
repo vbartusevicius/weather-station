@@ -67,15 +67,31 @@ Echo analyze(const std::int16_t* x, std::size_t n, const EchoParams& p, float* s
     if (k_min < 16 || k_max <= k_min + period) {
         return e;
     }
-    double nsum = 0.0;
-    const std::size_t k_noise_end = k_min - k_min / 8;
-    for (std::size_t k = 0; k < k_noise_end; ++k) {
-        nsum += static_cast<double>(sig[k]) * sig[k];
+    // Noise floor on the post-echo tail: the direct-path burst (4 x 25 us = 100 us) and its ring-down occupy the
+    // start of the capture, so a pre-window estimate would measure the transmit leakage, not the noise. The tail
+    // still carries the echo's decaying 40 kHz ring-down, so its in-band power (env^2 / 2) is subtracted back out;
+    // what remains is the wideband noise floor.
+    std::size_t k_noise_beg = 0;
+    std::size_t k_noise_end = k_min - k_min / 8;   // fallback for a capture too short for a post-echo tail
+    if (n > k_max + 40) {
+        k_noise_beg = k_max + 20;
+        k_noise_end = n;
     }
-    e.noise_rms = static_cast<float>(std::sqrt(nsum / static_cast<double>(std::max<std::size_t>(1, k_noise_end))));
+    double nsum = 0.0, esum = 0.0;
+    for (std::size_t k = k_noise_beg; k < k_noise_end; ++k) {
+        nsum += static_cast<double>(sig[k]) * sig[k];
+        esum += static_cast<double>(env[k]) * env[k];
+    }
+    const double noise_var =
+        (nsum - 0.5 * esum) / static_cast<double>(std::max<std::size_t>(1, k_noise_end - k_noise_beg));
+    e.noise_rms = static_cast<float>(std::sqrt(std::max(0.0, noise_var)));
 
+    // Peak search extends past k_max: the 4-cycle burst keeps the envelope rising for ~100 us after the acoustic
+    // arrival, so an echo at the 280 us bound only peaks near the end of the capture. min/max_tof bound the rising
+    // edge (the 50 % point), not the peak.
+    const std::size_t k_peak_max = std::min(k_max + 2 * period + 60, n - 1);
     std::size_t kp = k_min;
-    for (std::size_t k = k_min; k <= k_max; ++k) {
+    for (std::size_t k = k_min; k <= k_peak_max; ++k) {
         if (env[k] > env[kp]) {
             kp = k;
         }
@@ -98,8 +114,8 @@ Echo analyze(const std::int16_t* x, std::size_t n, const EchoParams& p, float* s
     };
     const std::size_t k25 = first_below(0.25F * e.peak);
     const std::size_t k75 = first_below(0.75F * e.peak);
-    if (k25 == k_min || k75 <= k25 + 2) {
-        return e;   // the echo is already high at the window start: direct-path leak / ringing (kPathEarly)
+    if (k25 == k_min || k25 > k_max || k75 <= k25 + 2) {
+        return e;   // edge outside the window: direct-path leak / ringing (kPathEarly) or a late echo (kPathLate)
     }
     double sx = 0.0, sy = 0.0, sxx = 0.0, sxy = 0.0;
     const double m = static_cast<double>(k75 - k25 + 1);

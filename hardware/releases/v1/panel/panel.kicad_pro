@@ -395,7 +395,7 @@
         "line_style": 0,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
-        "name": "REFLECTOR-Power",
+        "name": "RAIN-Power",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 1,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
@@ -509,7 +509,7 @@
         "line_style": 0,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
-        "name": "SELV-REFLECTOR",
+        "name": "SELV-RAIN",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 2,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
@@ -568,22 +568,6 @@
       },
       {
         "netclass": "SELV-MAIN",
-        "pattern": "HEAT_GATE"
-      },
-      {
-        "netclass": "SELV-MAIN",
-        "pattern": "HEAT_PWM"
-      },
-      {
-        "netclass": "MAIN-Power",
-        "pattern": "HEAT_SENSE"
-      },
-      {
-        "netclass": "MAIN-Power",
-        "pattern": "HEAT_SW"
-      },
-      {
-        "netclass": "SELV-MAIN",
         "pattern": "I2C_SCL"
       },
       {
@@ -601,10 +585,6 @@
       {
         "netclass": "SELV-MAIN",
         "pattern": "MON_PROBE"
-      },
-      {
-        "netclass": "SELV-MAIN",
-        "pattern": "MON_REFL"
       },
       {
         "netclass": "SELV-MAIN",

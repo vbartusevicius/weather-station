@@ -11,3 +11,6 @@ hardware/build/
 mechanical/build/
 station/.pio/
 station/managed_components/
+build/
+skidl.erc
+skidl.log

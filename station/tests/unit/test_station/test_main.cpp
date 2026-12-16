@@ -62,9 +62,6 @@ using station::core::RawState;
 using station::core::StationConfig;
 using station::environment::EnvLongevityManager;
 using station::environment::MetCalculator;
-using station::heater::DeIcingHeaterController;
-using station::heater::HeaterSensorInput;
-using station::heater::HeaterState;
 using station::history::Metric;
 using station::history::Tier;
 using station::history::TieredHistory;
@@ -120,7 +117,6 @@ void fill_steady(RawState& r, std::uint32_t now_ms) {
     r.air.sgp_sraw_nox.set(16000, now_ms);
     r.air.co2_ppm.set(420.0F, now_ms);
     r.power.vin_v.set(24.0F, now_ms);
-    r.power.reflector_c.set(18.0F, now_ms);
     r.power.rain_adc_ok = true;
     station::core::VibrationSecond v{};
     v.pga_mg = 0.5F;
@@ -137,8 +133,8 @@ JsonDocument parse(const std::string& s) {
 }  // namespace
 
 void test_ultrasonic_zero_wind_and_virtual_temp(void) {
-    // D=54 mm, H=48 mm => L_eff = 110.15 mm => calm ToF at 20 C (343.2 m/s) is 320.95 us
-    const TofQuad calm{320.95F, 320.95F, 320.95F, 320.95F};
+    // RIBBON-BLADE v5 direct path: D = 55 mm => calm ToF at 20 C (343.2 m/s) is 160.32 us
+    const TofQuad calm{160.32F, 160.32F, 160.32F, 160.32F};
     const auto s = UltrasonicWindSolver::solve(calm);
     TEST_ASSERT_TRUE(s.valid);
     TEST_ASSERT_FLOAT_WITHIN(0.01F, 0.0F, s.speed_m_s);
@@ -147,22 +143,22 @@ void test_ultrasonic_zero_wind_and_virtual_temp(void) {
 }
 
 void test_ultrasonic_soft_wind_and_cycle_slip_lock_up_to_60ms(void) {
-    // 1. Soft wind: 0.08 m/s (Δt = 73 ns => t_NS = 320.9135 us, t_SN = 320.9865 us)
-    const TofQuad soft_breeze{320.9135F, 320.9865F, 320.95F, 320.95F};
+    // 1. Soft wind: 0.08 m/s (Δt = 74 ns => t_NS = 160.284 us, t_SN = 160.358 us)
+    const TofQuad soft_breeze{160.284F, 160.358F, 160.32F, 160.32F};
     const auto soft = UltrasonicWindSolver::solve(soft_breeze);
     TEST_ASSERT_TRUE(soft.valid);
     TEST_ASSERT_FLOAT_WITHIN(0.015F, 0.08F, soft.speed_m_s);
     TEST_ASSERT_FLOAT_WITHIN(1.0F, 0.0F, soft.direction_deg);
 
-    // 2. Storm / Hurricane wind: ~45 m/s where Δt = 41.3 us (> 1.6x 25.0 us carrier period!)
+    // 2. Storm / Hurricane wind: ~45 m/s where Δt = 42.8 us (> 1.7x 25.0 us carrier period!)
     // Without U4B envelope lock, zero-crossing alone would slip by 25.0 us; with env_*_us it locks cleanly:
     TofQuad storm{};
-    storm.t_ns_us = 301.5F + 25.0F;  // Slipped by +1 carrier period (25 us)
-    storm.env_ns_us = 301.5F;        // Comparator B envelope gate identifies the true 301.5 us cycle
-    storm.t_sn_us = 342.8F - 25.0F;  // Slipped by -1 carrier period (-25 us)
-    storm.env_sn_us = 342.8F;        // Comparator B envelope gate identifies the true 342.8 us cycle
-    storm.t_ew_us = 320.95F;
-    storm.t_we_us = 320.95F;
+    storm.t_ns_us = 141.7F + 25.0F;  // Slipped by +1 carrier period (25 us)
+    storm.env_ns_us = 141.7F;        // Comparator B envelope gate identifies the true 141.7 us cycle
+    storm.t_sn_us = 184.5F - 25.0F;  // Slipped by -1 carrier period (-25 us)
+    storm.env_sn_us = 184.5F;        // Comparator B envelope gate identifies the true 184.5 us cycle
+    storm.t_ew_us = 160.32F;
+    storm.t_we_us = 160.32F;
     const auto locked = UltrasonicWindSolver::solve(storm);
     TEST_ASSERT_TRUE(locked.valid);
     TEST_ASSERT_FLOAT_WITHIN(1.5F, 44.8F, locked.speed_m_s);
@@ -171,25 +167,30 @@ void test_ultrasonic_soft_wind_and_cycle_slip_lock_up_to_60ms(void) {
 
 void test_ultrasonic_cardinal_directions_and_sound_cancellation(void) {
     // Wind blowing FROM North TO South (v_north < 0 => t_NS shorter, t_SN longer)
-    const TofQuad north_wind{301.0F, 309.0F, 305.0F, 305.0F};
+    const TofQuad north_wind{152.0F, 168.6F, 160.3F, 160.3F};
     const auto n = UltrasonicWindSolver::solve(north_wind);
     TEST_ASSERT_TRUE(n.valid);
     TEST_ASSERT_TRUE(n.speed_m_s > 5.0F);
     TEST_ASSERT_FLOAT_WITHIN(1.0F, 0.0F, n.direction_deg);
 
     // Wind blowing FROM East TO West (v_east < 0 => t_EW shorter, t_WE longer)
-    const TofQuad east_wind{305.0F, 305.0F, 302.0F, 308.0F};
+    const TofQuad east_wind{160.3F, 160.3F, 152.0F, 168.6F};
     const auto e = UltrasonicWindSolver::solve(east_wind);
     TEST_ASSERT_TRUE(e.valid);
     TEST_ASSERT_FLOAT_WITHIN(1.0F, 90.0F, e.direction_deg);
 
-    // Out-of-bounds ToF rejected as invalid
-    const TofQuad invalid{50.0F, 305.0F, 305.0F, 305.0F};
+    // Out-of-bounds ToF rejected as invalid (105..320 us window for the 55 mm direct path)
+    const TofQuad invalid{50.0F, 160.3F, 160.3F, 160.3F};
     TEST_ASSERT_FALSE(UltrasonicWindSolver::solve(invalid).valid);
+    const TofQuad invalid2{160.3F, 160.3F, 340.0F, 160.3F};
+    TEST_ASSERT_FALSE(UltrasonicWindSolver::solve(invalid2).valid);
+    // +50 C / 60 m/s head wind arrival (~131 us) is still inside the window
+    const TofQuad hot_storm{131.0F, 160.3F, 160.3F, 160.3F};
+    TEST_ASSERT_TRUE(UltrasonicWindSolver::solve(hot_storm).valid);
 }
 
 void test_ultrasonic_auto_north_and_tilt_compensation(void) {
-    const TofQuad north_rel{301.0F, 309.0F, 305.0F, 305.0F};
+    const TofQuad north_rel{152.0F, 168.6F, 160.3F, 160.3F};
     ImuCompassReading imu{};
     imu.mag_x_ut = 20.0F;
     imu.mag_y_ut = 0.0F;  // Rotated +90 deg East
@@ -701,36 +702,13 @@ void test_pipeline_daytime_cloud_cover_rain_lightning_and_thunder(void) {
     TEST_ASSERT_FLOAT_WITHIN(1.5F, 49.0F, d.lightning.last_strike_age_s.v);
 }
 
-void test_constant_wattage_heater_on_regulated_5v_rail(void) {
-    // Freezing outdoor air (-4 C), reflector at 0 C (NTC ~32.6k -> ~2525 mV); heater on the +12V_HEAT rail
-    // (lo = pass-through on a 12 V supply, nom = regulated 12 V, hi = regulator tolerance)
-    HeaterSensorInput lo{10.4F, 2525, -4.0F, true};
-    HeaterSensorInput nom{12.0F, 2525, -4.0F, true};
-    HeaterSensorInput hi{12.3F, 2525, -4.0F, true};
-    const auto out_lo = DeIcingHeaterController::update(lo);
-    const auto out_nom = DeIcingHeaterController::update(nom);
-    const auto out_hi = DeIcingHeaterController::update(hi);
-    TEST_ASSERT_EQUAL(HeaterState::Heating, out_nom.state);
-    // Constant 4.5 W across the rail range: 4x 120 ohm (30 ohm) gives 4.80 W at 12.0 V, 3.61 W at 10.4 V
-    TEST_ASSERT_FLOAT_WITHIN(0.05F, 4.5F, out_nom.actual_power_w);
-    TEST_ASSERT_FLOAT_WITHIN(0.05F, 4.5F, out_hi.actual_power_w);
-    TEST_ASSERT_FLOAT_WITHIN(0.05F, 3.61F, out_lo.actual_power_w);   // 100 % duty: all the rail can give
-    TEST_ASSERT_FLOAT_WITHIN(0.1F, 100.0F, out_lo.pwm_duty_percent);
-    TEST_ASSERT_TRUE(out_hi.pwm_duty_percent < out_nom.pwm_duty_percent);
-    // A sagging rail (input far below 12 V / buck overloaded) locks the heater out
-    HeaterSensorInput sag{8.5F, 2525, -4.0F, true};
-    TEST_ASSERT_EQUAL(HeaterState::UndervoltageLockout, DeIcingHeaterController::update(sag).state);
-    // Service button press decoded when NTC_SENSE pulled below 150 mV
-    HeaterSensorInput btn{12.0F, 40, 18.0F, false};
-    TEST_ASSERT_TRUE(DeIcingHeaterController::update(btn).service_button_pressed);
-    // An open reflector NTC (NTC_SENSE at the 3.3 V pull-up) must never heat blind, even in icing conditions
-    HeaterSensorInput open_ntc{12.0F, 3300, -10.0F, true};
-    const auto out_open = DeIcingHeaterController::update(open_ntc);
-    TEST_ASSERT_EQUAL(HeaterState::SensorFault, out_open.state);
-    TEST_ASSERT_EQUAL_FLOAT(0.0F, out_open.pwm_duty_percent);
-    // -40 C (3220 mV) is still a valid reading and heats
-    HeaterSensorInput deep_cold{12.0F, 3220, -40.0F, true};
-    TEST_ASSERT_EQUAL(HeaterState::Heating, DeIcingHeaterController::update(deep_cold).state);
+void test_supply_decode_and_service_button_threshold(void) {
+    // VIN through the 100k / 10k divider on ADC1_CH0: 2182 mV -> 24.0 V, 1650 mV -> 18.15 V
+    TEST_ASSERT_FLOAT_WITHIN(0.01F, 24.0F, station::heater::decode_supply_voltage_v(2182));
+    TEST_ASSERT_FLOAT_WITHIN(0.01F, 18.15F, station::heater::decode_supply_voltage_v(1650));
+    // SW1 pulls the SVC_SENSE node (GPIO1) near 0 V: the threshold is 150 mV
+    TEST_ASSERT_TRUE(40 < station::heater::kServiceBtnThresholdMv);
+    TEST_ASSERT_FALSE(160 < station::heater::kServiceBtnThresholdMv);
 }
 
 void test_longevity_sht45_bakeout_and_scd41_extreme_cold_guard(void) {
@@ -945,15 +923,14 @@ void test_mmc5983_output_decoding(void) {
     TEST_ASSERT_FLOAT_WITHIN(1e-4F, 3.0F / 16384.0F * 100.0F, f.z);
 }
 
-void test_heater_power_monitor_and_heat_check(void) {
+void test_heater_power_monitor_and_heat_check_noop(void) {
     Pipeline p;
     RawState raw{};
     EventQueues ev{};
     StationConfig cfg{};
     DerivedState d{};
-    auto feed = [&](std::uint32_t t, float refl_a, float probe_a, float scd_c) {
+    auto feed = [&](std::uint32_t t, float probe_a, float scd_c) {
         fill_steady(raw, t);
-        raw.power.refl_heater_a.set(refl_a, t);
         raw.power.probe_heater_a.set(probe_a, t);
         raw.power.rail_heat.set(12.0F, t);
         raw.power.rail_5v_logic.set(5.02F, t);
@@ -961,40 +938,41 @@ void test_heater_power_monitor_and_heat_check(void) {
         p.step(raw, ev, cfg, d);
     };
     // Probe heater on (35 mA from +12V_HEAT) holding the SCD41 zone at its +8 C setpoint
-    feed(1000, 0.0F, 0.0353F, 8.1F);
+    feed(1000, 0.0353F, 8.1F);
     TEST_ASSERT_TRUE(d.heater.probe_on);
     TEST_ASSERT_FLOAT_WITHIN(0.01F, 0.4236F, d.heater.probe_w.v);
     TEST_ASSERT_EQUAL_STRING("heating", d.heater.probe_status);
     TEST_ASSERT_FLOAT_WITHIN(0.01F, 8.1F, d.heater.probe_c.v);
     // Cold zone but no current: the probe heater is not heating
-    feed(2000, 0.0F, 0.0F, 2.0F);
+    feed(2000, 0.0F, 2.0F);
     TEST_ASSERT_EQUAL_STRING("not-heating", d.heater.probe_status);
-    // Reflector idle (warm, dry) and no current: ok; current without a duty: stuck-on
-    TEST_ASSERT_EQUAL_STRING("ok", d.heater.reflector_status);
-    feed(3000, 0.2F, 0.0F, 9.0F);
-    TEST_ASSERT_EQUAL_STRING("stuck-on", d.heater.reflector_status);
+    // Zone well above the +8 C setpoint while current flows: stuck-on
+    feed(3000, 0.0353F, 15.0F);
+    TEST_ASSERT_EQUAL_STRING("stuck-on", d.heater.probe_status);
 
-    // HEAT_CHECK: 10 s fixed 2 W pulse; at 12.0 V the duty is 2 x 30 / 12^2 = 41.7 % -> 0.167 A mean current
+    // HEAT_CHECK (legacy RS-485 command): accepted as a documented no-op since the reflector heater was
+    // removed; it must not drive anything or disturb the probe-heater monitor
     p.request_heater_check();
-    std::uint32_t t = 4000;
-    for (int s = 0; s < Pipeline::kHeaterCheckS; ++s, t += 1000) {
-        feed(t, 0.1667F, 0.0F, 9.0F);
-        TEST_ASSERT_TRUE(s == Pipeline::kHeaterCheckS - 1 || d.controls.heater_check);
-    }
-    TEST_ASSERT_FLOAT_WITHIN(0.1F, 41.7F, d.heater.duty_pct);
-    TEST_ASSERT_FLOAT_WITHIN(0.05F, 2.0F, d.heater.reflector_w.v);
-    TEST_ASSERT_EQUAL_STRING("check-pass", d.heater.reflector_status);
-    // An open heater (no current during the pulse) fails the check
-    p.request_heater_check();
-    for (int s = 0; s < Pipeline::kHeaterCheckS; ++s, t += 1000) {
-        feed(t, 0.0F, 0.0F, 9.0F);
-    }
-    TEST_ASSERT_EQUAL_STRING("check-fail", d.heater.reflector_status);
+    feed(4000, 0.0353F, 8.1F);
+    TEST_ASSERT_TRUE(d.heater.probe_on);
+    TEST_ASSERT_EQUAL_STRING("heating", d.heater.probe_status);
+    // RS-485 still parses the legacy command and counts it in the bus stats
+    TEST_ASSERT_TRUE(station::rs485::Rs485Protocol::parse_command_frame("HEAT_CHECK\n", 11) == CommandType::ForceHeaterCheck);
+    station::rs485::BusStats bus{};
+    bus.note(CommandType::ForceHeaterCheck, "HEAT_CHECK\n", 11, 9999);
+    TEST_ASSERT_EQUAL_UINT32(1, bus.heat_checks);
+
     const auto doc = parse(TelemetryFormatter::build_state_json(d, "t", WifiInfo{}));
-    TEST_ASSERT_EQUAL_STRING("check-fail", doc["heater"]["reflector_status"].as<const char*>());
-    TEST_ASSERT_FLOAT_WITHIN(0.01F, 9.0F, doc["heater"]["probe_c"].as<float>());
+    TEST_ASSERT_TRUE(doc["heater"]["reflector_c"].isNull());   // never synthesised
+    TEST_ASSERT_TRUE(doc["heater"]["duty_pct"].isNull());      // no heater PWM any more
+    TEST_ASSERT_EQUAL_STRING("heating", doc["heater"]["probe_status"].as<const char*>());
+    TEST_ASSERT_FLOAT_WITHIN(0.01F, 8.1F, doc["heater"]["probe_c"].as<float>());
     TEST_ASSERT_FLOAT_WITHIN(0.01F, 5.02F, doc["heater"]["rail_logic_v"].as<float>());
     TEST_ASSERT_FLOAT_WITHIN(0.01F, 12.0F, doc["heater"]["rail_heat_v"].as<float>());
+    // no reflector heater entries in the station health list
+    for (JsonObjectConst o : doc["health"].as<JsonArrayConst>()) {
+        TEST_ASSERT_FALSE(std::strstr(o["id"] | "", "reflector") != nullptr);
+    }
 }
 
 // ---------------------------------------------------------------- crown link (STM32 crown v2)
@@ -1187,9 +1165,10 @@ void test_crown_rom_bootloader_flashes_and_verifies(void) {
 void test_still_air_wind_calibration(void) {
     using station::wind::StillAirCalibrator;
     using station::wind::TofQuad;
-    // 18 C, 60 % RH, 1005 hPa; true crown delay 57.3 us, reciprocal asymmetries +0.8 us (N-S) / -0.3 us (E-W)
+    // 18 C, 60 % RH, 1005 hPa; true crown delay 40.3 us (4-cycle burst, 55 mm direct path), reciprocal
+    // asymmetries +0.8 us (N-S) / -0.3 us (E-W)
     const float c = StillAirCalibrator::sound_speed_m_s(18.0F, 60.0F, 1005.0F);
-    const float t0 = StillAirCalibrator::path_length_m() / c * 1e6F + 57.3F;
+    const float t0 = StillAirCalibrator::path_length_m() / c * 1e6F + 40.3F;
     StillAirCalibrator cal;
     for (int i = 0; i < 200; ++i) {
         const float jitter = 0.05F * std::sin(static_cast<float>(i) * 1.3F);   // still air: tiny scatter
@@ -1202,7 +1181,7 @@ void test_still_air_wind_calibration(void) {
     }
     const auto r = cal.result(18.0F, 60.0F, 1005.0F);
     TEST_ASSERT_TRUE(r.ok);
-    TEST_ASSERT_FLOAT_WITHIN(0.02F, 57.3F, r.us_delay_us);
+    TEST_ASSERT_FLOAT_WITHIN(0.02F, 40.3F, r.us_delay_us);
     TEST_ASSERT_FLOAT_WITHIN(0.01F, 0.8F, r.zero.dt_ns_offset_us);
     TEST_ASSERT_FLOAT_WITHIN(0.01F, -0.3F, r.zero.dt_ew_offset_us);
     // applying the result: still air reads 0 m/s and the acoustic temperature is the virtual temperature
@@ -1716,7 +1695,7 @@ int main(void) {
     RUN_TEST(test_haptic_rain_rolling_rate_event_and_daily);
     RUN_TEST(test_meteorological_formulas);
     RUN_TEST(test_air_quality_pm_only_aqi_nowcast_and_eaqi);
-    RUN_TEST(test_constant_wattage_heater_on_regulated_5v_rail);
+    RUN_TEST(test_supply_decode_and_service_button_threshold);
     RUN_TEST(test_longevity_sht45_bakeout_and_scd41_extreme_cold_guard);
     RUN_TEST(test_rs485_command_parsing);
     RUN_TEST(test_reboot_and_factory_reset_button_controller);
@@ -1732,7 +1711,7 @@ int main(void) {
     RUN_TEST(test_uv_photodiode_dome_conversions);
     RUN_TEST(test_mmc5983_output_decoding);
     RUN_TEST(test_pipeline_photodiode_dome_uv_and_lux_fallback);
-    RUN_TEST(test_heater_power_monitor_and_heat_check);
+    RUN_TEST(test_heater_power_monitor_and_heat_check_noop);
     RUN_TEST(test_crown_blocks_decode_into_pipeline_types);
     RUN_TEST(test_crown_rom_bootloader_flashes_and_verifies);
     RUN_TEST(test_still_air_wind_calibration);

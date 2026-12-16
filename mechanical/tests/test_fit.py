@@ -42,18 +42,32 @@ def test_probe_board_parts_fit_inside_pagoda_height():
     assert not bad, f"probe vertical collisions: {bad}"
 
 
-def test_reflector_board_parts_fit_under_reflector_deck():
-    bad = [(b["ref"], b["y0"], b["y1"]) for b in ef.part_boxes()
-           if b["board"] == "reflector" and (b["y0"] < 114.0 + ef.UPPER or b["y1"] > 125.0 + ef.UPPER)]
-    assert not bad, f"reflector vertical collisions: {bad}"
-
-
-def test_ultrasonic_transducers_clear_diagonal_airfoil_struts():
-    struts = ef.strut_centres()
+def test_transducer_cans_fit_the_leg_bore_band():
+    """RIBBON-BLADE v5: horizontal transducers live INSIDE the universal legs (Ø 14 x 9 mm direct or
+    Ø 10 x 7 mm on the adapter): centre y = 151.0 + UPPER, face radius = 27.5 mm, can back <= 36.5 mm,
+    vertical span within the leg corpus (y = 127..174 local)."""
+    wt = ef.SPEC["envelope"]["wind_tunnel"]
+    y_xd = wt["transducer_y"] + ef.UPPER
+    assert abs(wt["transducer_tilt_deg"]) < 1e-9, "direct-path legs require 0 deg transducer tilt"
+    assert abs(wt["acoustic_path_mm"] - 2 * wt["transducer_radius"]) < 1e-9
+    bad = []
     for tp in ef.transducer_pockets():
-        for st in struts:
-            dist = math.hypot(tp["x"] - st["x"], tp["z"] - st["z"])
-            assert dist >= 15.0, f"transducer {tp['name']} too close to strut {st['deg']}: {dist:.1f} mm"
+        if tp.get("y") is not None and abs(tp["y"] - y_xd) > 0.5:
+            bad.append((tp["name"], "y", tp["y"]))
+        r0 = math.hypot(tp["x"], tp["z"])
+        if abs(r0 - wt["transducer_radius"]) > 6.0:
+            bad.append((tp["name"], "r", r0))
+    assert not bad, f"transducer pocket placements off the universal-leg bore: {bad}"
+
+
+def test_ultrasonic_transducers_sit_inboard_of_the_leg_studs():
+    """Each horizontal transducer is coaxial with its own leg's stud direction: pocket azimuth must equal one of the
+    strut angles, and the face (r = 27.5 mm) stays inboard of the stud ring (r = 33.2 mm)."""
+    strut_degs = {s["deg"] for s in ef.strut_centres()}
+    for tp in ef.transducer_pockets():
+        deg = round(math.degrees(math.atan2(tp["z"], tp["x"]))) % 360
+        assert deg in strut_degs, f"transducer {tp['name']} at {deg} deg not aligned with a universal leg"
+        assert math.hypot(tp["x"], tp["z"]) <= ef.SPEC["envelope"]["wind_tunnel"]["transducer_radius"] + 9.0
 
 
 def test_cables_reach_between_boards_with_slack():

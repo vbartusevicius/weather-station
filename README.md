@@ -6,6 +6,8 @@
   </picture>
 </p>
 
+<h1 align="center">AeroMet V1</h1>
+
 <p align="center">
   <strong>A solid-state rooftop weather &amp; air-quality station with zero moving parts — wind, rain, hail, UV, lightning, PM2.5, VOC &amp; CO₂.</strong>
 </p>
@@ -97,8 +99,8 @@ flowchart LR
 
 | Cutaway | Exploded (`13` Printed Parts) | All Boards on One Breakaway Panel |
 | :---: | :---: | :---: |
-| <img src="hardware/releases/v1/enclosure/renders/section.png" alt="AeroMet V1 cutaway showing radiation shield, probe cartridge and base bay"> | <img src="hardware/releases/v1/enclosure/renders/exploded.png" alt="AeroMet V1 exploded view of 13 printed parts with bayonet and threaded joints"> | <img src="docs/images/pcb_panel.png" alt="KiCad 3D render of the 120.1 x 76.1 mm 4-layer breakaway panel"> |
-| Radiation shield, probe cartridge, base bay | `Ø 96 × 235 mm` ASA/PA12, bayonet seals | `crown`, `main`, `probe`, `power`, `dome`, `reflector` (`120.1 × 76.1 mm`) |
+| <img src="hardware/releases/v1/enclosure/renders/section.png" alt="AeroMet V1 cutaway showing radiation shield, probe cartridge and base bay"> | <img src="hardware/releases/v1/enclosure/renders/exploded.png" alt="AeroMet V1 exploded view of 13 printed parts with bayonet and threaded joints"> | <img src="docs/images/pcb_panel.png" alt="KiCad 3D render of the 133.6 x 61.8 mm 4-layer breakaway panel"> |
+| Radiation shield, probe cartridge, base bay | `Ø 96 × 235 mm` ASA/PA12, bayonet & M14 seals | `crown`, `main`, `probe`, `power`, `dome` (`133.6 × 61.8 mm`) + `rain_ring` |
 
 <details>
 <summary><strong>Web UI gallery</strong>: Trends, Calibration &amp; Setup tabs</summary>
@@ -124,7 +126,7 @@ flowchart LR
 | **Crown base** | **Crown lid** | **Struts** | **Probe sleeve** |
 | ![Crown base](hardware/releases/v1/enclosure/renders/crown_base.png) | ![Crown lid](hardware/releases/v1/enclosure/renders/crown.png) | ![Struts](hardware/releases/v1/enclosure/renders/struts.png) | ![Probe sleeve](hardware/releases/v1/enclosure/renders/probe_sleeve_front.png) |
 
-Board plots: [crown](hardware/releases/v1/crown/renders/top.svg) · [main](hardware/releases/v1/main/renders/top.svg) · [probe](hardware/releases/v1/probe/renders/top.svg) · [power](hardware/releases/v1/power/renders/top.svg) · [dome](hardware/releases/v1/dome/renders/top.svg) · [reflector](hardware/releases/v1/reflector/renders/top.svg) · [panel](hardware/releases/v1/panel/renders/top.svg)
+Board plots: [crown](hardware/releases/v1/crown/renders/top.svg) · [main](hardware/releases/v1/main/renders/top.svg) · [probe](hardware/releases/v1/probe/renders/top.svg) · [power](hardware/releases/v1/power/renders/top.svg) · [dome](hardware/releases/v1/dome/renders/top.svg) · [rain_ring](hardware/releases/v1/rain_ring/renders/top.svg) · [panel](hardware/releases/v1/panel/renders/top.svg)
 
 </details>
 

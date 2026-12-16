@@ -101,7 +101,6 @@ def keepout_zone(board, x0, y0, x1, y1, layers):
 POWER_CLASS = {
     "SELV-MAIN": "MAIN-Power",
     "SELV-CROWN": "CROWN-Power",
-    "SELV-REFLECTOR": "REFLECTOR-Power",
     "SELV-DOME": "DOME-Power",
     "SELV-PROBE": "PROBE-Power",
     "SELV-POWER": "POWER-Power",
@@ -383,7 +382,7 @@ DRU_4LAYER = """\
   (constraint hole_size (min 0.2mm)))
 (rule power_track_width
   (constraint track_width (min 0.22mm))
-  (condition "A.hasNetclass('MAIN-Power') || A.hasNetclass('CROWN-Power') || A.hasNetclass('REFLECTOR-Power') || A.hasNetclass('DOME-Power') || A.hasNetclass('PROBE-Power')"))
+  (condition "A.hasNetclass('MAIN-Power') || A.hasNetclass('CROWN-Power') || A.hasNetclass('DOME-Power') || A.hasNetclass('PROBE-Power')"))
 """
 
 
@@ -393,7 +392,7 @@ def neck_down_rule(refs):
     courtyards = " || ".join(f"A.intersectsCourtyard('{r}')" for r in refs)
     return ("(rule power_neck_down_at_fine_pitch_pins\n"
             "  (constraint track_width (min 0.15mm))\n"
-            f"  (condition \"(A.hasNetclass('MAIN-Power') || A.hasNetclass('CROWN-Power') || A.hasNetclass('REFLECTOR-Power') || A.hasNetclass('DOME-Power') || A.hasNetclass('PROBE-Power')) && ({courtyards})\"))\n"
+            f"  (condition \"(A.hasNetclass('MAIN-Power') || A.hasNetclass('CROWN-Power') || A.hasNetclass('DOME-Power') || A.hasNetclass('PROBE-Power')) && ({courtyards})\"))\n"
             "(rule neck_down_at_fine_pitch_pins\n"
             "  (constraint track_width (min 0.1mm))\n"
             f"  (condition \"{courtyards}\"))\n")
@@ -610,7 +609,7 @@ def place_references_inside(board, frame):
         if fp is None:
             continue
         back = fp.IsFlipped()
-        for size in (SILK_TEXT_MM, 0.55):
+        for size in (SILK_TEXT_MM, 0.60):
             txt = pcbnew.PCB_TEXT(board)
             txt.SetLayer(pcbnew.B_SilkS if back else pcbnew.F_SilkS)
             txt.SetText(str(label))

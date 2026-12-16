@@ -2,7 +2,6 @@
   - J1: KF250-3.5-4P push-in roof terminal (12-32 V + RS-485) + 60 V PTC + SMAJ36A TVS + SS16 Schottky + 100 V MLCC
   - J5: 10-pin JST-SH to the `power` board (VIN_PROT out, +5V / +12V_HEAT from two TPS54360 bucks, +3V3_PROBE from
     its LDO straight through to the probe connector J3)
-  - Q1: AO3400A low-side PWM de-icing heater MOSFET switch + SS16 flyback diode
   - D5, U3: SS14 Schottky (back-feed block) + Seeed XIAO ESP32-C6 on 5 mm female headers + SW1 service button
   - U7/D4: SP3485 RS-485 (UART1 TX / RX + RTS-driven DE), 390R fail-safe bias, SM712 surge TVS, optional 120R (R26)
   - U4: ADS1115 heater monitor, U5: LSM6DS3TR-C IMU (the AS3935 lightning detector moved to the crown board)
@@ -22,11 +21,11 @@ JST_SH12 = "Connector_JST:JST_SH_BM12B-SRSS-TB_1x12-1MP_P1.00mm_Vertical"
 # contacts between the 12 V burst pair and the bus, and the STM32 reset / boot-mode / interrupt lines.
 CROWN_LINK = ("+12V_HEAT", "+12V_HEAT", "GND", "GND", "+5V", "GND", "I2C_SDA", "GND", "I2C_SCL",
               "CROWN_IRQ", "CROWN_NRST", "CROWN_BOOT0")
-# Both heaters run from +12V_HEAT (12 V regulated, never the raw 12-32 V input): 2 contacts each for +12V_HEAT and
-# HEAT_SW (reflector heater 0.4 A), the probe heater (35 mA) returns over CO2_HEAT_RTN to the main-board shunt, and
-# logic GND needs only one contact (heater currents return over HEAT_SW / CO2_HEAT_RTN).
+# The probe heater runs from +12V_HEAT (12 V regulated, never the raw 12-32 V input) on 2 contacts, returns over
+# CO2_HEAT_RTN to the main-board 1 ohm shunt, and 4 GND contacts carry the logic / heater returns (RIBBON-BLADE v5:
+# the reflector heater board and its HEAT_SW / NTC_SENSE pair are gone).
 # The probe sensors run from the dedicated +3V3_PROBE LDO on the power board (not the XIAO 3V3 regulator).
-PROBE_LINK = ("+12V_HEAT", "+12V_HEAT", "HEAT_SW", "HEAT_SW", "GND", "NTC_SENSE", "+3V3_PROBE", "CO2_HEAT_RTN", "I2C_SDA", "I2C_SCL")
+PROBE_LINK = ("+12V_HEAT", "+12V_HEAT", "GND", "GND", "GND", "GND", "+3V3_PROBE", "CO2_HEAT_RTN", "I2C_SDA", "I2C_SCL")
 
 
 def jst_sh12(value, ref, source):
@@ -49,22 +48,21 @@ def build():
     v3 = power("+3V3")
     power_flag(gnd)
     power_flag(v3)
-    heat_pwm = Net("HEAT_PWM")
 
-    pwr = power_heater.build(gnd, heat_pwm)
-    vin_prot, v5, vin_adc, heat_sw = pwr["vin_prot"], pwr["v5"], pwr["vin_adc"], pwr["heat_sw"]
+    pwr = power_heater.build(gnd)
+    vin_prot, v5, vin_adc = pwr["vin_prot"], pwr["v5"], pwr["vin_adc"]
     rs485_a, rs485_b = pwr["rs485_a"], pwr["rs485_b"]
 
-    mcu = mcu_xiao.build(gnd, v3, v5, vin_adc, heat_pwm, rs485_a, rs485_b)
+    mcu = mcu_xiao.build(gnd, v3, v5, vin_adc, rs485_a, rs485_b)
     ntc_sense = mcu["ntc_sense"]
     sda, scl = mcu["sda"], mcu["scl"]
 
     co2_heat_rtn = Net("CO2_HEAT_RTN")
-    main_sensors.build(gnd, v3, v5, sda, scl, pwr["heat_sense"], co2_heat_rtn, pwr["heat5"])
+    main_sensors.build(gnd, v3, v5, sda, scl, co2_heat_rtn, pwr["heat5"])
 
     nets = {
         "GND": gnd, "+3V3": v3, "+5V": v5, "+12V_HEAT": pwr["heat5"],
-        "VIN_PROT": vin_prot, "HEAT_SW": heat_sw, "CO2_HEAT_RTN": co2_heat_rtn,
+        "VIN_PROT": vin_prot, "CO2_HEAT_RTN": co2_heat_rtn,
         "NTC_SENSE": ntc_sense, "+3V3_PROBE": Net("+3V3_PROBE"),
         "I2C_SDA": sda, "I2C_SCL": scl,
         "CROWN_IRQ": mcu["crown_irq"], "CROWN_NRST": mcu["crown_nrst"], "CROWN_BOOT0": mcu["crown_boot0"],
@@ -83,9 +81,9 @@ def build():
 NET_CLASSES = {
     "SELV-MAIN": [
         "GND", "+3V3", "+3V3_PROBE", "+5V", "+5V_XIAO", "VIN_ADC", "NTC_SENSE",
-        "HEAT_PWM", "HEAT_GATE", "I2C_SDA", "I2C_SCL", "CROWN_IRQ", "CROWN_NRST", "CROWN_BOOT0",
+        "I2C_SDA", "I2C_SCL", "CROWN_IRQ", "CROWN_NRST", "CROWN_BOOT0",
         "RS485_TX", "RS485_RX", "RS485_DE", "RS485_A", "RS485_B",
-        "+12V_HEAT", "HEAT_SENSE", "CO2_HEAT_RTN", "MON_REFL", "MON_PROBE", "MON_5V", "MON_5V_LOGIC", "Net-*",
+        "+12V_HEAT", "CO2_HEAT_RTN", "MON_PROBE", "MON_5V", "MON_5V_LOGIC", "Net-*",
     ],
-    "MAIN-Power": ["VIN_RAW", "VIN_FUSED", "VIN_PROT", "HEAT_SW", "HEAT_SENSE", "CO2_HEAT_RTN", "+5V", "+12V_HEAT", "+5V_XIAO"],
+    "MAIN-Power": ["VIN_RAW", "VIN_FUSED", "VIN_PROT", "CO2_HEAT_RTN", "+5V", "+12V_HEAT", "+5V_XIAO"],
 }

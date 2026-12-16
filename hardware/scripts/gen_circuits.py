@@ -179,7 +179,7 @@ def collect_assembly_parts(variant, spec):
         "item": "Waterproof 40 kHz Ultrasonic Transceivers (IP68) + 2-Pin JST-SH Pigtails",
         "qty": 4,
         "part": "Same Sky CUSA-TR65-065-2200-TH68 (Ø 14 x 9 mm aluminium, IP68, transceiver, 40 kHz, 150 Vp-p, -40..+80 C, 2200 pF, beam 120 x 65 deg at -6 dB: mount all four with the same pin orientation so the narrow 65 deg axis lies the same way) straight in the Ø 14.6 mm barrels + 4x 2-pin JST-SH pigtails (pin 1 = A, pin 2 = B; driven differentially). Not suitable: PUI UTR-1440K-TT-R (IP65 only); 10 mm EU10AIF40H07T/R (split transmitter / receiver pair, no drive or temperature rating)",
-        "description": "4 inward-angled (29.0 deg V-beam) transceivers seated in the N/E/S/W covered barrels of crown_base.stl, locked from the back by the 4 slotted press-fit rings in transducer_adapters.stl, plugged into crown J2..J5 (BM02B-SRSS-TB, LCSC C160388). Drive is ~22 Vp-p H-bridge bursts from +12V_HEAT (15 % of the 150 Vp-p rating). All four must be the same type; re-run the still-air calibration (us_delay_us) after changing it",
+        "description": "4 horizontal transceivers in a direct horizontal path (D = 55.0 mm, cos_alpha = 1.0, no reflector), seated in the N/E/S/W covered barrels of crown_base.stl, locked from the back by the 4 slotted press-fit rings in transducer_adapters.stl, plugged into crown J2..J5 (BM02B-SRSS-TB, LCSC C160388). Drive is ~22 Vp-p H-bridge bursts from +12V_HEAT (15 % of the 150 Vp-p rating). All four must be the same type; re-run the still-air calibration (us_delay_us) after changing it",
         "source": "Digi-Key 2223-CUSA-TR65-065-2200-TH68-ND (350 in stock, checked 2026-10-29)",
     })
     items.append({
@@ -220,8 +220,8 @@ def collect_assembly_parts(variant, spec):
     items.append({
         "item": "Crown cable (12-pin JST-SH) + probe jumper (10-pin JST-SH)",
         "qty": 2,
-        "part": "260 mm 12-conductor 30 AWG cable, OD <= 3.2 mm (or 12 loose 30 AWG wires with insulation OD <= 0.6 mm, UL10064 / UL1571, in a thin PTFE sleeve; common pre-crimped 28 AWG SH leads are 0.8-1.0 mm OD and bundle to ~4 mm, which does NOT fit), SHR-12V-S-B plug on both ends wired pin 1 <-> pin 1 (main J2 <-> crown J1, ~202 mm routed path + service loop) + 60 mm 10-wire SHR-10V-S-B jumper, pin 1 <-> pin 1 (main J3 <-> probe J1). Crimping the crown end after threading needs SSH-003T-P0.2 contacts and an SH-capable crimper (JST WC-240, or an Engineer PA-09 / IWISS SN-01BM class tool)",
-        "description": "main J2 and crown J1 are 12-pin BM12B-SRSS-TB. The crown cable passes the 13x11 mm umbrella cutout, the 4.1 mm deep rear conduit of probe_sleeve_back (tested with a Ø 3.2 mm cable on a 10 mm bend radius; a Ø 4.2 mm cable does NOT fit) and the 45-deg NE split-C strut; crimp one end after threading it through the strut nut",
+        "part": "260 mm 12-conductor 30 AWG cable, OD <= 3.2 mm (or 12 loose 30 AWG wires with insulation OD <= 0.6 mm, UL10064 / UL1571, in a thin PTFE sleeve; pre-crimped 28 AWG SH leads at 0.8-1.0 mm OD also fit the South universal leg), SHR-12V-S-B plug on both ends wired pin 1 <-> pin 1 (main J2 <-> crown J1, ~202 mm routed path + service loop) + 60 mm 10-wire SHR-10V-S-B jumper, pin 1 <-> pin 1 (main J3 <-> probe J1). Crimping the crown end after threading needs SSH-003T-P0.2 contacts and an SH-capable crimper (JST WC-240, or an Engineer PA-09 / IWISS SN-01BM class tool)",
+        "description": "main J2 and crown J1 are 12-pin BM12B-SRSS-TB. The crown cable passes the 13x11 mm umbrella cutout, the 4.1 mm deep rear conduit of probe_sleeve_back (tested with a Ø 3.2 mm cable on a 10 mm bend radius; a Ø 4.2 mm cable does NOT fit) and the South 270 deg universal leg; crimp one end after threading it through the leg's ring nut",
         "source": "Digi-Key / Mouser / LCSC / AliExpress",
     })
     for item, qty, part in (
@@ -237,7 +237,7 @@ def collect_assembly_parts(variant, spec):
     items.append({
         "item": "Stainless Steel M6 Fastener Set (Pagoda Through-Bolts & Mast Clamp Bolts)",
         "qty": 1,
-        "part": "4x M6x55 DIN 7984 LOW-HEAD socket cap screws (head 10 x 3.5 mm; a standard ISO 4762 head hits the reflector board) + 4x ISO 4032 M6 nuts (pagoda stack) + 6x M6x35 hex bolts + 12x M6 washers (ISO 7089, Ø 12 mm: the 3 bolt rows are only 13 mm apart) + 6x M6 locknuts (40 mm tall mast clamp, 31 mm pole engagement)",
+        "part": "4x M6x55 DIN 7984 LOW-HEAD socket cap screws (head 10 x 3.5 mm; a standard ISO 4762 head hits the probe board) + 4x ISO 4032 M6 nuts (pagoda stack) + 6x M6x35 hex bolts + 12x M6 washers (ISO 7089, Ø 12 mm: the 3 bolt rows are only 13 mm apart) + 6x M6 locknuts (40 mm tall mast clamp, 31 mm pole engagement)",
         "description": "A4-70 / 316 stainless steel fasteners clamping the 5-plate pagoda stack (through the Ø 6.2 mm column bores) and clamping the mast saddle: direct grip on Ø 32-34 mm poles, Ø 24-32 mm poles with the printed mast_shims (4 sizes, 31 mm tall)",
         "source": "Local hardware / McMaster-Carr / Mouser",
     })
@@ -247,13 +247,6 @@ def collect_assembly_parts(variant, spec):
         "part": "3x 88 x 2.0 mm EPDM/NBR 70A O-rings (base<->pagoda, pagoda<->wind_tunnel, crown_base<->crown: glands sized for 2.0 mm, a 1.5 mm ring does not seal) + 1x 21 x 1.5 mm O-ring (probe_sleeve bottom) + 1x 18 x 1.0 mm O-ring (alternative crown_ptfe PTFE dome flange; default spider crown uses a 0.4 mm watch L-gasket + flexible silicone-free PU sealant Sikaflex-291i/221)",
         "description": "Standard metric EPDM/nitrile O-rings (or 3D-printed in TPU 95A from orings.stl) sealing all 3 bayonet joints, the bottom pagoda bulkhead, and the optional PTFE dome flange",
         "source": "Local hardware / McMaster-Carr / TPU 95A print",
-    })
-    items.append({
-        "item": "Silicone-free thermal gap filler (reflector heater -> wind_tunnel deck)",
-        "qty": 1,
-        "part": "Silicone-free (acrylic / non-silicone) thermal gap putty or 0.25-0.5 mm soft thermal pad, >= 1 W/mK, 24 x 24 mm",
-        "description": "Fills the nominal 0.08 mm (stack-up +/-0.3 mm) gap between the 4 reflector heater resistors and the underside of the wind_tunnel deck so the de-icing heat reaches the cone regardless of print tolerance. Must be silicone-free: siloxane vapour permanently poisons the SGP41 gas sensor",
-        "source": "Mouser / Digi-Key / Farnell (non-silicone gap filler)",
     })
     items.append({
         "item": "IP68 Waterproof Compression Cable Gland (M12x1.5 / PG7)",
@@ -291,7 +284,7 @@ def collect_assembly_parts(variant, spec):
 
 # General-purpose hardware and materials (bought locally / anywhere): listed in assembly_parts.csv only, never in the
 # order files. Everything else off-board is electronics: LCSC order when it names an LCSC number, else order_elsewhere.
-UTILITY_ITEMS = ("Stainless Steel M6", "Elastomeric O-Ring", "Silicone-free thermal", "IP68 Waterproof Compression Cable Gland",
+UTILITY_ITEMS = ("Stainless Steel M6", "Elastomeric O-Ring", "IP68 Waterproof Compression Cable Gland",
                  "Non-siloxane", "Flanged PTFE dome", "JGS1 Fused Silica", "Crown cable")
 
 

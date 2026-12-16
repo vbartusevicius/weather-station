@@ -48,7 +48,7 @@ Severity: **B** = blocker (board/part will not work or cannot be assembled) · *
 - [x] **E10 (H) AS3935 over I²C is known-unreliable** (vendor/breakout notes). Consider SPI (needs pins — see E1) or verify on prototype.
   - **Status:** DONE (Phase 2): AS3935 on the crown STM32 SPI1 (SI = GND), automatic TUN_CAP tuning by counting LCO/16; AS3935 + MA5532 removed from main.
 - [x] **E11 (B) Input surge protection cannot protect SCT2430 (40 V max).** SMAJ33A clamps at 53.3 V; PTC rated 33 V.
-  - **Status:** DONE (Phase 1): 12-32 V kept; power board = 2x TPS54360 (60 V), SMAJ36A (58.1 V clamp), 2920L110/60V PTC, 100 V input MLCCs on main and power.
+  - **Status:** DONE (Phase 1, updated 2026-12-16): 12–32 V kept; power board = `U1` TPS54360 (60 V, `+5V` buck) + `U2` MT3608 (`+5V → +12.07 V` boost behind `0.75 A` PTC `F1`), SMAJ36A (58.1 V clamp), 2920L110/60V PTC, 100 V input MLCCs on main and power.
   - Fix: 60 V-class regulators (e.g. LMR36015/TPS54560 class) or lower the input spec (e.g. 12–24 V) with a matching TVS; consider SMBJ/SMCJ size for a roof cable.
 - [x] **E12 (H) No surge/ESD protection on RS485_A/B** (outdoor cable, lightning region). Add SM712-type TVS + optional series PTC/resistors.
   - **Status:** DONE (Phase 1): D4 = PSM712 (C32677, basic part) at J1.
@@ -58,8 +58,7 @@ Severity: **B** = blocker (board/part will not work or cannot be assembled) · *
 - [x] **E14 (M) I²C rise time.** 4k7 pull-ups on ≈ 200 pF (12 devices + 260 mm + 60 mm + 100 mm cables) → ≈ 0.8 µs > 300 ns (400 kHz).
   - **Status:** DONE (Phase 1): I2C pull-ups 2.2k (C4190, basic). 2026-10-23 (N11): ~180 pF with 2.2k still rises in ~335 ns (> 300 ns fast-mode), so every device now runs at 100 kHz.
   - Fix: 2.2 kΩ (check all sink currents) and/or 100 kHz bus; keep US_TX away from SDA/SCL in the 12-pin cable pin order.
-- [x] **E15 (M) Reflector heater resistors at 93 % of rating** (4× 27 Ω 2512 1 W at 5 V) touching the plastic deck (0.08 mm). Use 2 W parts or more resistors; add firmware over-temperature cut-off on TH1.
-  - **Status:** DONE (Phase 1): reflector resistors 27R 2512 2 W HP12 (C2791259) = 46 % of rating; firmware open-NTC SensorFault lockout (unit-tested).
+- [x] **E15 (M) Reflector heater resistors at 93 % of rating** — **SUPERSEDED (2026-12-16, RIBBON-BLADE v5):** `reflector` PCB and reflector-heater circuit deleted after moving transducers to direct horizontal path (`D = 55.0 mm`) in the 4 universal legs.
 - [x] **E16 (M) 3V3 budget from the XIAO LDO** (≈ 550 mA peaks: ESP32-C6 TX + SCD41 + sensors; Seeed rates 600–700 mA). Measure on prototype or add a dedicated 3V3 regulator.
   - **Status:** DONE: dedicated `+3V3_PROBE` rail: AP2112K-3.3 (C51118, 600 mA, -40..+85 C) on the power board from +5V, through power J1 / main J5 (now 10-pin, 3 GND contacts) straight to probe J3 pin 7. The XIAO 3V3 regulator now carries only the ESP32-C6 (354 mA TX peak) + main-board sensors / pull-ups / RS-485 bias (≈ 25 mA) ≈ 380 mA vs its 700 mA rating; the probe rail peaks ≈ 215 mA (SCD41 205 mA) vs 600 mA. OPEN: confirm on the prototype (CALIBRATION.md step 1).
 
@@ -106,8 +105,7 @@ Severity: **B** = blocker (board/part will not work or cannot be assembled) · *
   - **Status:** DONE (Phase 1): louver blades 1.6 mm normal thickness (lower surface moved down).
 - [x] **M9 (H) Radiation shield leaks:** 64/256 horizontal and 124/204 upward (−10°) rays reach the probe core. Fix: overlapping louvers that block lines of sight both from sky and from roof (classic double-louver Stevenson profile).
   - **Status:** DONE: labyrinth = upturned rim on each blade's inner edge (r 24.2–25.8, +7.0 mm) + down-skirt under the blade / top deck above (r 30.0–31.4, to +5.0 mm). `test_radiation_labyrinth_blocks_every_line_of_sight_to_the_probe`: 0 of 2 × 2 480 rays aimed at the shielded zone (y 76–115.5) (−75…+75°) reach the probe core (92 per section without it). Cost: the narrowest air passage drops from ≈ 9.4 mm to ≈ 3.3 mm (rim-to-skirt channel), so expect more self-heating error in still air — check against an aspirated reference (S3).
-- [x] **M10 (M) Reflector deck "thermal contact" relies on a 0.08 mm gap** with stack-up tolerance ±0.3 mm. Add a compliant thermal pad or define a hard stop.
-  - **Status:** DONE (BOM + README): silicone-free thermal gap filler between the heater resistors and the deck covers the 0.08 mm (+/-0.3) gap; silicone excluded because it poisons the SGP41.
+- [x] **M10 (M) Reflector deck "thermal contact"** — **SUPERSEDED (2026-12-16, RIBBON-BLADE v5):** `reflector` PCB and thermal gap filler deleted; `wind_tunnel` is now an unheated `15°` convex snow/rain-shedding anti-multipath dome.
 - [x] **M11 (M) No U.FL antenna cradle in CAD** (claimed in README/BOM). Add it or remove the claim.
   - **Status:** DONE (Phase 1, docs): no cradle in V1; BOM/README say adhesive-mount the dipole on the inner wall.
 - [x] **M12 (M) Reset-button bore is an open hole** (no O-ring in CAD, README says waterproofed). Add gland or membrane.
@@ -141,7 +139,7 @@ Severity: **B** = blocker (board/part will not work or cannot be assembled) · *
 - [ ] **Q3 (H)** Echo amplitude: ngspice uses an estimated ~50 mVpp EMF; measure with the real transducers + printed reflector, then trim the preamp gain (R21) if needed. Wind-tunnel calibration (S1) still required.
 - [ ] **Q4 (M)** AS3935 vs ultrasonic bursts: log disturber / noise events with bursts on and off on the prototype (actions `crown_bursts_off` / `crown_bursts_on`, counters in `/api/config` → `crown.disturbers`; CALIBRATION.md step 9).
 - [x] **Q5 (M)** Transducer adapters (M5): barrels now Ø 14.6 mm (Ø 12 mm aperture, 8.8 mm shroud clipped below the crown PCB), crown notches 16 mm wide; printed `transducer_adapters` = 4 Ø 10 mm sleeves (installed by default) + 4 rings for Ø 14 mm cans. Tested: both can sizes, rings and apertures clear barrels, sleeves and the crown PCB. OPEN: confirm against the real transducer drawings (can height, pigtail exit) before printing.
-- [ ] **Q6 (M)** +12V_HEAT pass-through below ~13.5 V input: verify the TPS54360 near-100 % duty behaviour and heater power on a 12 V supply.
+- [x] **Q6 (M)** +12V_HEAT pass-through below ~13.5 V input: **RESOLVED (2026-12-16):** `power U2` replaced with an `MT3608` `1.2 MHz` `+5V → +12.07 V` boost (`4 A` switch, unified `10 µH / 4.5 A` `FXL0630-100-M` inductors on both `U1` and `U2`, `0.75 A / 33 V` `1812` PTC `F1`), so `+12V_HEAT` holds regulated `12.07 V` down to `12.0 V` roof input and delivers up to `0.75 A / 9 W` continuous while `+5V` (`U1` `TPS54360` at `610 kHz`) supports both electronics and boost input (`<= 2.85 A` peak vs `3.5 A` IC / `4.5 A` inductor). Verify boost efficiency, thermal rise, and AS3935 noise floor on the bench.
 - [x] **Q7 (H) UCC27524 enable pull-up.** ENA/ENB are each pulled up to VDD = 12 V through 200 kΩ typ / 100 kΩ min (`SLUSFA9` `RENx`, 100 kΩ typ / 50 kΩ min in parallel when ENA+ENB are tied); 10k / 4.7k left an undriven EN up to 1.06 V worst-case against a 0.8 V minimum low threshold.
   - **Status:** DONE: R13–R16 = 2.2k (shares main's C17520 feeder) → 0.26 V typ / ≤ 0.52 V at 50 kΩ min (drivers guaranteed off in reset / bootloader); the STM32 drives 3.3 V (1.5 mA during the 200 µs burst, > 2.3 V max high threshold) and sinks ≤ 240 µA when low.
 - [x] **Q8 (H) Rain wetness flag stuck on.** Crown impacts carried a fixed 206 mV "baseline" ≥ the 140 mV wet threshold.
@@ -171,8 +169,8 @@ Severity: **B** = blocker (board/part will not work or cannot be assembled) · *
   - **Status:** DONE in source: SCD41 + heater moved to the top of the probe (next to J2), SGP41 / BMP585 to the middle, thermostat setpoint +8 → −8.1 °C turn-ON / −5.7 °C turn-OFF (R5 22k → 47k, accounting for R7 470k paralleling TH1 to GND when off; ~2.4 K hysteresis, ~1.9 K margin above the SCD41 −10 °C rating), In1 ground plane removed from the heater-side slot bridges. Model: +5.6 / +1.7 / +0.5 K, and only below −5.7 °C. OPEN: cold-chamber check (CALIBRATION.md step 7).
 - [x] **N3 (H) UV / light sensors blind below 19–34° solar elevation** (window 3.25 mm under the 1.2 mm lip; Vilnius winter noon sun 11.8°).
   - **Status:** DONE in source (revised 2026-10-23, owner decision): default top = `crown` with a low flush collar (0.9 mm lip, lid apex trimmed to y 197.8, 1.0 mm under the sensor tops) around a turned PTFE dome with a flat-faced Ø 20.4 x 1.5 mm flange (`UV_PTFE`): the 18 x 1.0 O-ring is squeezed 25 % flat between flange top and lip, the dome nut pushes the flat flange bottom. Two shapes from one profile function (`ptfe_dome_profile`): lathe version (default, Ø 17.8 cylinder + flat top, 2 mm edge radius, from round rod; `enclosure/ptfe_dome_lathe.step` + `drawings/ptfe_dome_lathe.svg`) and CNC version (Ø 17.8 hemisphere; `ptfe_dome_cnc.*`), 0.8 mm wall. Backup top = `crown_window` with the stock Ø 20 x 2 mm JGS1 disc. Test `test_uv_dome_crown_top_fits`: both shapes fit, flange faces flat, O-ring squeeze / lip backing, no lid material above −3° from the dome sensors (sunrise / sunset visible). No stock PTFE dome: PCBWay CNC turning (PTFE) / custom turning shop / lathe. Firmware `optics_transmission` default 0.11. OPEN: calibrate the transmission and the low-sun over-response (CALIBRATION.md step 8); total height 235 mm (lathe version; 238 mm with the CNC hemisphere).
-- [ ] **N4 (H) No transducer de-icing.** Rime / wet snow on the Ø 14 mm transducer faces stops the wind measurement in freezing fog; only the reflector is heated.
-  - **Status:** DEFERRED to crown v2.1 (owner decision): low-side MOSFET on J11 (+12V_HEAT) driven by a spare STM32 pin, 4 × ~1 W polyimide heater strips wrapped round the aluminium cans (barrel bore + ~0.3 mm radius), switched below +2 °C at high RH; +12V_HEAT budget ~9 W (reflector 4.5 + probe 0.4 + 4). V1 documents winter wind outages.
+- [ ] **N4 (H) No transducer de-icing.** Rime / wet snow on the Ø 14 mm transducer faces stops the wind measurement in freezing fog (with the `reflector` PCB deleted in RIBBON-BLADE v5, the `15°` convex deck sheds snow passively, while transducer-face de-icing remains deferred).
+  - **Status:** DEFERRED to crown v2.1 (owner decision): low-side MOSFET on J11 (+12V_HEAT) driven by a spare STM32 pin, 4 × ~1 W polyimide heater strips inside the universal leg pockets, switched below +2 °C at high RH; `+12V_HEAT` budget ~4.5 W (probe 0.4 W + 4 W transducer strips). V1 documents winter wind outages.
 - [x] **N5 (M) Rain channel aliasing / burst pickup.** 50 kSPS behind 1k / 1 nF (160 kHz) aliases 40 kHz burst pickup to 10 kHz; no blanking.
   - **Status:** DONE in source: R24 1k → 22k (7.2 kHz with C22 1 nF, no new BOM line), crown firmware blanks the detector from each burst start to 1 ms after the capture (`RainDetector::add(..., blanked)`, host test `test_rain_detector_ignores_burst_window`). OPEN: dry-weather check (CALIBRATION.md step 9.5).
 - [x] **N6 (M) TIM8 left OUTA high after the burst** (one-pulse mode rests at CNT = 0 < CCR1).
@@ -183,18 +181,17 @@ Severity: **B** = blocker (board/part will not work or cannot be assembled) · *
   - **Status:** DONE (docs): CALIBRATION.md step 3 — on buses with > 2 stations remove R9 / R10 on all but one station.
 - [ ] **N9 (M) Bayonet O-ring squeeze tolerance.** 15 % at rest is the bottom of the face-seal range; +0.25 mm print / stack error leaves ~3 %.
   - **Status:** OPEN (prototype): measure glands + hose test (CALIBRATION.md step 10a).
-- [ ] **N10 (M) AS3935 vs the reflector heater PWM** (0.4 A, 1 kHz, loop up the probe to under the crown); AS3935 VDD had 100 nF (datasheet 1 µF).
-  - **Status:** C25 → 1 µF done in source. OPEN: disturber test with the heater on (CALIBRATION.md step 9.4).
+- [x] **N10 (M) AS3935 vs the reflector heater PWM** — **RESOLVED (2026-12-16, RIBBON-BLADE v5):** C25 → 1 µF done in source and the 1 kHz reflector-heater PWM (`Q1`/`HEAT_PWM`/`reflector` PCB) is deleted completely. Keep Q4 disturber test for ultrasonic bursts & probe DC heater.
 - [x] **N11 (M) I²C rise time at 400 kHz** ≈ 335 ns > 300 ns.
   - **Status:** DONE: all devices at 100 kHz (bus load ~35 %: IMU 200 Hz, BMP585 FIFO 100 Hz, crown, slow sensors).
 - [x] **N12 (M) Crown cable sourcing / crimping.** Pre-crimped 28 AWG SH leads (OD 0.8–1.0 mm) bundle to ~4 mm and do not fit the conduit.
-  - **Status:** DONE (BOM / README): 30 AWG, insulation OD ≤ 0.6 mm (UL10064 / UL1571), SSH-003T-P0.2 contacts + SH-capable crimper.
+  - **Status:** RESOLVED (2026-12-16, RIBBON-BLADE v5): universal `Z = 0` clamshell leg now provides a `4.0 × 8.0 mm` (`32.0 mm²`) lay-in raceway + `Ø 8.0 mm` `M14` stud bore — standard pre-crimped 28 AWG 12-pin JST-SH leads fit directly with zero hand-crimping required!
 - [x] **N13 (M) STM32 ROM bootloader pin noise** (USART1 RX PA10 / SPI2 NSS PB12 floating).
   - **Status:** DONE in source: R28 / R29 10k pull-ups on PA10 / PB12 (PA3 now carries VREF). OPEN: confirm with Q2.
 
 ## 5. Sensor accuracy (needs prototype + calibration, not just a fix)
 
-- [ ] **S1** Wind: wind-tunnel calibration table per direction (strut wakes along 45°/135°/225°/315° cross the centre).
+- [ ] **S1** Wind: wind-tunnel calibration table per direction (universal RIBBON-BLADE v5 leg wakes along cardinal `0°/90°/180°/270°` axes) + physical bench proof of `D = 55.0 mm` 4-cycle direct path & IP65 wind-driven rain squeeze tests (`W1–W5` in `product/reviews/waterproofing-audit-2026-12-16.md`).
 - [ ] **S2** Rain: calibrate drop count / energy vs a tipping-bucket gauge; remove "0.01 mm" claim until done.
 - [ ] **S3** T/RH: compare with a reference aspirated sensor in sun / low wind; quantify base-bay and roof-radiation bias.
 - [ ] **S4** UV/light: TSL25911 saturates ≈ 88 klx and is rated −30…+70 °C under a sealed dome; derive UVI/irradiance calibration.

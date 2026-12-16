@@ -89,7 +89,7 @@ def test_package_release_single_variant_layout_and_checksums(tmp_path):
     }
 
     # Every variant board + panel is grouped under boards/
-    for board in ("main", "crown", "reflector", "dome", "dome_legacy", "probe", "power", "rain_ring", "panel"):
+    for board in ("main", "crown", "dome", "dome_legacy", "probe", "power", "rain_ring", "panel"):
         assert f"aeromet-hardware/boards/{board}/{board}_gerbers.zip" in names
         assert f"aeromet-hardware/boards/{board}/{board}_odb.zip" in names
         assert f"aeromet-hardware/boards/{board}/{board}.kicad_pcb" in names

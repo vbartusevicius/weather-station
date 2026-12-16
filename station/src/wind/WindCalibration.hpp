@@ -28,8 +28,9 @@ class StillAirCalibrator {
 public:
     static constexpr std::uint32_t kMinQuads = 120;          // 30 s at 4 quads/s
     static constexpr float kMaxDtSpreadUs = 0.25F;           // ~0.15 m/s: more means the air is not still
-    static constexpr float kMinDelayUs = -20.0F;
-    static constexpr float kMaxDelayUs = 150.0F;
+    // 4-cycle burst: the 50 % envelope point lands ~35..45 us after the acoustic arrival; electronics add a few us.
+    static constexpr float kMinDelayUs = 10.0F;
+    static constexpr float kMaxDelayUs = 120.0F;
 
     void reset() { *this = StillAirCalibrator{}; }
     // `raw`: times of flight as delivered by the crown, before us_delay_us and the zero-wind offsets.

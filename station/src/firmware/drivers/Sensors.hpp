@@ -83,8 +83,9 @@ private:
     std::uint32_t started_ms_{0};
 };
 
-// TI ADS1115 (main U4, I2C 0x48): heater power monitor. Single-shot, single-ended conversions at 16 SPS: the
-// delta-sigma conversion integrates over 62.5 ms, averaging the 1 kHz reflector-heater PWM (with the R/C filters).
+// TI ADS1115 (main U4, I2C 0x48): power monitor. Single-shot, single-ended conversions at 16 SPS: the
+// delta-sigma conversion integrates over 62.5 ms (with the R/C filters). Channels in use: AIN1 = probe heater
+// shunt, AIN2 = +12V_HEAT rail, AIN3 = +5V logic rail (AIN0 / MON_REFL removed in RIBBON-BLADE v5).
 class Ads1115 {
 public:
     enum class Range : std::uint8_t { Fs256mV = 0b101, Fs4096mV = 0b001 };

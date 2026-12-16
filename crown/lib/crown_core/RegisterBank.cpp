@@ -17,7 +17,7 @@ std::size_t copy_out(const T& v, std::uint8_t* out, std::size_t max) {
 void RegisterBank::defaults() {
     config_ = ConfigBlock{};
     config_.quads_per_s = 4;
-    config_.burst_cycles = 8;
+    config_.burst_cycles = 4;
     config_.as3935_outdoor = 1;
     config_.as3935_min_strikes = 1;
     config_.rain_trigger_mv = 40;

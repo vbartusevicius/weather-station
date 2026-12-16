@@ -22,8 +22,8 @@ inline bool AnalogFrontEnd::pump(std::uint32_t timeout_ms) {
             vin_sum_ += mv;
             ++vin_n_;
         } else if (ch == 1) {
-            ntc_sum_ += mv;
-            ++ntc_n_;
+            svc_sum_ += mv;
+            ++svc_n_;
         }
     }
     return true;

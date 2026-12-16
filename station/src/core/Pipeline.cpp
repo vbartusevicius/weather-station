@@ -5,7 +5,6 @@
 
 #include "../airquality/AirQuality.hpp"
 #include "../astro/Astronomy.hpp"
-#include "../heater/DeIcingHeater.hpp"
 
 namespace station {
 namespace core {
@@ -23,8 +22,6 @@ constexpr std::uint32_t kOpticalMaxAgeMs = 5000;
 constexpr std::uint32_t kAirMaxAgeMs = 60000;
 constexpr std::uint32_t kImuMaxAgeMs = 3000;
 constexpr std::uint32_t kPowerMaxAgeMs = 5000;
-constexpr float kReflectorOhm = heater::DeIcingHeaterController::kHeaterResistanceOhm;  // 4x 120 ohm on +12V_HEAT
-constexpr float kHeaterCheckW = 2.0F;
 constexpr float kProbeHeaterOnA = 0.015F;   // probe heater draws 35 mA from +12V_HEAT when on
 constexpr float kProbeSetpointC = 8.0F;
 
@@ -707,72 +704,28 @@ void Pipeline::process_seismic(const RawState& raw, DerivedState& d) {
 }
 
 void Pipeline::process_heater(const RawState& raw, DerivedState& d) {
+    // RIBBON-BLADE v5: the reflector de-icing heater is gone. What remains is monitoring only: VIN, the +12V_HEAT
+    // and +5V rails, and the SCD41 probe heater (analog +8 C thermostat, no firmware control).
     HeaterDerived& h = d.heater;
-    const bool vin_ok = raw.power.vin_v.fresh(raw.now_ms, kPowerMaxAgeMs);
-    const bool ntc_ok = raw.power.reflector_c.fresh(raw.now_ms, kPowerMaxAgeMs);
-    if (vin_ok) h.vin_v.set(raw.power.vin_v.value);
-    if (ntc_ok) h.reflector_c.set(raw.power.reflector_c.value);
+    if (raw.power.vin_v.fresh(raw.now_ms, kPowerMaxAgeMs)) h.vin_v.set(raw.power.vin_v.value);
     if (raw.air.scd41_temp_c.fresh(raw.now_ms, kAirMaxAgeMs)) {
         h.probe_c.set(raw.air.scd41_temp_c.value);
         if (d.thermo.temp_c.ok) h.probe_rise_k.set(raw.air.scd41_temp_c.value - d.thermo.temp_c.v);
     }
-    // Both heaters run from the separate +12V_HEAT rail (ADS1115 AIN2; nominal 12.0 V if the monitor is missing).
-    const float v5 = raw.power.rail_heat.fresh(raw.now_ms, kPowerMaxAgeMs) ? raw.power.rail_heat.value : 12.0F;
+    // The probe heater and the crown transducer drive run from the +12V_HEAT rail (ADS1115 AIN2).
+    const float v_heat = raw.power.rail_heat.fresh(raw.now_ms, kPowerMaxAgeMs) ? raw.power.rail_heat.value : 12.0F;
     if (raw.power.rail_heat.fresh(raw.now_ms, kPowerMaxAgeMs)) h.rail_heat_v.set(raw.power.rail_heat.value);
     if (raw.power.rail_5v_logic.fresh(raw.now_ms, kPowerMaxAgeMs)) h.rail_logic_v.set(raw.power.rail_5v_logic.value);
     // Probe heater (analog +8 C thermostat): measured through its 1 ohm return shunt.
-    const bool probe_i_ok = raw.power.probe_heater_a.fresh(raw.now_ms, kPowerMaxAgeMs);
-    if (probe_i_ok) {
+    if (raw.power.probe_heater_a.fresh(raw.now_ms, kPowerMaxAgeMs)) {
         const float ia = std::max(0.0F, raw.power.probe_heater_a.value);
-        h.probe_w.set(v5 * ia);
+        h.probe_w.set(v_heat * ia);
         h.probe_on = ia > kProbeHeaterOnA;
         if (h.probe_c.ok) {
             const bool warm = h.probe_c.v > kProbeSetpointC + 4.0F;   // well above the +8 C setpoint
             const bool cold = h.probe_c.v < kProbeSetpointC - 3.0F;   // heater should be full on
             h.probe_status = h.probe_on ? (warm ? "stuck-on" : "heating") : (cold ? "not-heating" : "ok");
         }
-    }
-    if (!ntc_ok || !d.thermo.temp_c.ok) {
-        return;  // heater stays off without reflector or ambient temperature
-    }
-    const float vin = v5;  // reflector heater supply = +12V_HEAT rail (12 V, or VIN - ~1 V on a weak 12 V supply)
-    const bool icing = d.thermo.temp_c.v <= 2.5F && (d.thermo.rh_pct.v >= 95.0F || d.rain.raining);
-    auto out = heater::DeIcingHeaterController::control(vin, raw.power.reflector_c.value, d.thermo.temp_c.v, icing);
-    if (heater_check_s_ > 0) {
-        // Self-test pulse: fixed 2 W, independent of the thermostat logic (still capped below the 4 W design power)
-        out.pwm_duty_percent = std::min(100.0F, 100.0F * kHeaterCheckW * kReflectorOhm / (vin * vin));
-        out.actual_power_w = kHeaterCheckW;
-    }
-    h.state = static_cast<std::uint8_t>(out.state);
-    h.duty_pct = out.pwm_duty_percent;
-    h.power_w = out.actual_power_w;
-    d.controls.heater_duty_pct = out.pwm_duty_percent;
-    d.controls.heater_check = heater_check_s_ > 0;
-
-    // Reflector heater: measured mean current vs. the commanded duty (duty x V / 30 ohm).
-    if (raw.power.refl_heater_a.fresh(raw.now_ms, kPowerMaxAgeMs)) {
-        const float ia = std::max(0.0F, raw.power.refl_heater_a.value);
-        h.reflector_w.set(vin * ia);
-        const float expected_a = (h.duty_pct / 100.0F) * vin / kReflectorOhm;
-        const char* status = "ok";
-        if (expected_a > 0.03F && ia < 0.3F * expected_a) {
-            status = "open";
-        } else if (expected_a < 0.005F && ia > 0.03F) {
-            status = "stuck-on";
-        }
-        if (heater_check_s_ > 0) {
-            status = "check-running";
-            if (--heater_check_s_ == 0) {   // judge on the last second of the pulse (filter settled)
-                const float ratio = expected_a > 0.0F ? ia / expected_a : 0.0F;
-                heater_check_result_ = (ratio > 0.7F && ratio < 1.3F) ? "check-pass" : "check-fail";
-                heater_check_hold_s_ = 60;
-            }
-        }
-        if (heater_check_hold_s_ > 0) {
-            status = heater_check_result_;
-            --heater_check_hold_s_;
-        }
-        h.reflector_status = status;
     }
 }
 
@@ -805,7 +758,7 @@ void Pipeline::record_history(const DerivedState& d, float rain_mm, std::uint16_
     put(Metric::NoxIndex, d.air.nox_index);
     put(Metric::PpvMmS, d.seismic.ppv_mm_s);
     put(Metric::PgaCmS2, d.seismic.pga_cm_s2);
-    hist_.add(Metric::HeaterW, d.heater.power_w);
+    put(Metric::HeaterW, d.heater.probe_w);   // the only remaining heater is the SCD41 probe heater
     put(Metric::VinV, d.heater.vin_v);
 }
 

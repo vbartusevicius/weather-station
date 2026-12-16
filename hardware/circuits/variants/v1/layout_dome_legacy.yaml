@@ -1,7 +1,7 @@
 frame:
   size: { x: 13.6, y: 13.6 }
   # 16-segment true circular disc outline (Ø 13.6 mm centered at 6.8, 6.8) with a 4.4 mm bottom chord (y=0.0, x=4.6..9.0)
-  # where the mouse-bite breakaway tab connects `dome` to the top of `reflector`!
+  # where the mouse-bite breakaway tab connects `dome` to a neighbouring board in the panel!
   outline:
     - [4.6, 0.0]
     - [9.0, 0.0]

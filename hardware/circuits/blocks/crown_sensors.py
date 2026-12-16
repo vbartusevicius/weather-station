@@ -4,7 +4,7 @@ The crown digitises everything locally and talks to the main ESP32 as an I2C per
 ESP32 can reflash it through the STM32 ROM I2C bootloader (BOOT0 + NRST lines; AN2606: I2C2 on PC4 / PA8, which
 only the LQFP-64 package bonds out).
 
-1. Wind (4 x 40 kHz closed waterproof transducers, N/E/S/W, V-path via the reflector):
+1. Wind (4 x 40 kHz closed waterproof transducers, N/E/S/W, direct horizontal path D = 55.0 mm, cos_alpha = 1.0):
    - TX: TIM8_CH1 / CH1N (complementary, dead-time) drive INA / INB of four UCC27524 dual low-side drivers (one per
      transducer, 4.5-18 V) powered from +12V_HEAT through a 10R / 22 uF filter. Each transducer sits between OUTA and
      OUTB (H-bridge): 2 x 12 V = 24 Vpp minus the isolation diodes (~21 Vpp). Only the driver whose EN is high fires;

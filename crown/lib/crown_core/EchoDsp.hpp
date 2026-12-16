@@ -22,8 +22,8 @@ struct EchoParams {
     float fs_hz{2.0e6F};       // ADC sample rate
     float f0_hz{40.0e3F};      // transducer resonance
     float t0_s{0.0F};          // time of sample 0 after the first drive edge
-    float min_tof_s{150e-6F};  // earliest geometrically possible arrival (window start for the search)
-    float max_tof_s{600e-6F};
+    float min_tof_s{115e-6F};  // earliest geometrically possible arrival (window start for the search)
+    float max_tof_s{280e-6F};  // 55 mm direct path: 131 us at +50 C / 60 m/s, ~200 us at -40 C
 };
 
 struct Echo {
@@ -31,7 +31,7 @@ struct Echo {
     bool clipped{false};
     float arrival_s{0.0F};     // 50 % envelope crossing, seconds after the drive edge
     float peak{0.0F};          // envelope peak (ADC counts, amplitude)
-    float noise_rms{0.0F};     // RMS before min_tof (ADC counts)
+    float noise_rms{0.0F};     // RMS of the post-echo capture tail (ADC counts)
     float snr_db{0.0F};
     std::size_t peak_index{0};
 };

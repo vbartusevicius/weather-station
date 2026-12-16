@@ -48,7 +48,7 @@ PU_SEAL = (0.14, 0.72, 0.44)
 
 
 def board_plates():
-    colours = {"main": PCB_MAIN, "crown": PCB_CROWN, "reflector": PCB_REFLECTOR, "dome": PCB_DOME,
+    colours = {"main": PCB_MAIN, "crown": PCB_CROWN, "dome": PCB_DOME,
                "probe": PCB_PROBE, "power": PCB_POWER, "rain_ring": PCB_RAIN_RING}
     plates = []
     for board in ef.SPEC["variants"][ef.VARIANT]["boards"]:
@@ -75,16 +75,21 @@ def realistic_part(b):
     x0, x1, y0, y1, z0, z1 = b["x0"], b["x1"], b["y0"], b["y1"], b["z0"], b["z1"]
     cx, cy, cz = (x0 + x1) / 2.0, (y0 + y1) / 2.0, (z0 + z1) / 2.0
 
-    if fp == "ULTRASONIC_14MM":   # V1 default: Same Sky CUSA-TR65-065-2200-TH68, Ø 14 x 9 mm, straight in the barrel
-        tilt_deg = ef.SPEC["envelope"]["wind_tunnel"].get("transducer_tilt_deg", 29.0)
-        # Rotate around `axis = (cz, 0, -cx)` by `+tilt_deg` (29.0 deg) so the transducer face tilts INWARD (`V-beam`)!
-        # Seats against the 1.0+ mm bottom resting shoulder (`s = -1.80 mm`) with the Press-Fit Rear Retaining Ring behind it!
-        axis = (cz, 0, -cx) if (cx != 0 or cz != 0) else (1, 0, 0)
-        can = be.cone_y(be.XD_FACE_S + 0.05, be.XD_FACE_S + 9.0, 7.0, 7.0).rotate((0, 0, 0), axis, tilt_deg).translate((cx, 176.2 + ef.UPPER, cz))
-        face = be.cone_y(be.XD_FACE_S, be.XD_FACE_S + 0.5, 6.0, 6.0).rotate((0, 0, 0), axis, tilt_deg).translate((cx, 176.2 + ef.UPPER, cz))
-        ret_ring = be.ring_cone_y(be.XD_FACE_S + 9.05, be.XD_FACE_S + 10.85, 5.1, 7.25, 5.1, 7.25).rotate((0, 0, 0), axis, tilt_deg).translate((cx, 176.2 + ef.UPPER, cz))
-        pigtail = be.cone_y(be.XD_FACE_S + 9.0, be.XD_FACE_S + 11.5, 1.2, 1.2).rotate((0, 0, 0), axis, tilt_deg).translate((cx, 176.2 + ef.UPPER, cz))
-        return [(can, ALU), (face, (0.25, 0.28, 0.32)), (ret_ring, (0.94, 0.45, 0.22)), (pigtail, GOLD)]
+    if fp == "ULTRASONIC_14MM":   # V1: Same Sky CUSA-TR65-065-2200-TH68, Ø 14 x 9 mm, HORIZONTAL in the leg bore
+        # RIBBON-BLADE v5: can axis is radial (0 deg tilt), face on D = 55.0 mm plane at r = 27.5 mm,
+        # centre height y = 151.0 + UPPER; `cz`/0 direction gives the leg azimuth. Pigtail exits the rear
+        # into the 4.2 mm pin/wire-bend bay; front PU rim trough (F5/F6) is the orange ring.
+        rad = math.atan2(cz, cx)
+
+        def along_x(solid):
+            return solid.rotate((0, 0, 0), (0, 1, 0), -math.degrees(rad)).translate((0, ef.UPPER, 0))
+
+        can = along_x(be.cyl_x(27.9, 36.5, 7.0, 7.0, cy=151.0))
+        face = along_x(be.cyl_x(27.45, 27.95, 6.0, 6.0, cy=151.0))
+        pu_trough = along_x(be.cyl_x(27.55, 28.45, 8.3, 8.3, cy=151.0)
+                            .cut(be.cyl_x(27.5, 28.5, 7.35, 7.35, cy=151.0)))
+        pigtail = along_x(be.cyl_x(36.5, 40.2, 1.2, 1.2, cy=151.0))
+        return [(can, ALU), (face, (0.25, 0.28, 0.32)), (pu_trough, PU_SEAL), (pigtail, GOLD)]
     if fp in ("PIEZO_27MM", "PIEZO_20MM"):
         d = 20.0 if fp == "PIEZO_20MM" else 27.0
         brass = cyl_y(cx, cz, y0, y0 + 0.4, d)
@@ -119,14 +124,9 @@ def realistic_part(b):
     if "JST" in fp or "BM10B" in fp or "BM02B" in fp or "B6B" in fp:
         return [(box(x0 + 0.15, x1 - 0.15, y0, y1, z0 + 0.15, z1 - 0.15), IVORY)]
     if "HX_PM2.54-1x4P-RA-SMD" in fp:
-        # Right-angle 1x4 2.54 mm female socket on `probe J2` facing straight UP (+Y) to y = 120.1 mm to mate flush with `reflector J1`!
+        # Right-angle 1x4 2.54 mm female socket on `probe J2` facing straight UP (+Y) — B2B mate up the crown lead
         housing = box(-5.08, 5.08, 114.2 + ef.UPPER, 120.1 + ef.UPPER, 0.6, 3.1)
         return [(housing, PART)]
-    if "HX_PZ2.54-1x4P-SMD" in fp and b.get("board") == "reflector":
-        # Vertical 1x4 2.54 mm male header on underside of `reflector J1` (insulator at y = 120.1..122.6, 4 gold pins down to y = 115.2)
-        insulator = box(-5.08, 5.08, 120.1 + ef.UPPER, 122.6 + ef.UPPER, 0.6, 3.1)
-        pins = [box(px - 0.32, px + 0.32, 115.2 + ef.UPPER, 122.6 + ef.UPPER, 1.53, 2.17) for px in (-3.81, -1.27, 1.27, 3.81)]
-        return [(insulator, PART)] + [(p, GOLD) for p in pins]
     if "LED_SK6805" in fp:
         return [(box(x0, x1, y0, y1, z0, z1), (0.10, 0.88, 0.32))]
     if fp.startswith("C_"):
@@ -267,8 +267,8 @@ def stl_part_views(stl_map, crown_inside_items=(), pagoda_inside_items=(), base_
             ne_box = box(10.0, 50.0, 120.0 + ef.UPPER, 180.0 + ef.UPPER, 10.0, 50.0)
             other_struts = struts_only.cut(ne_box)
             ne_sub = struts_only.intersect(ne_box)
-            nut_ring_bot = be.ring_cone_y(123.3 + ef.UPPER, 126.1 + ef.UPPER, 5.10, 9.5, 5.10, 9.5).translate((sx, 0, sz))
-            nut_ring_top = be.ring_cone_y(175.6 + ef.UPPER, 178.6 + ef.UPPER, 5.10, 9.5, 5.10, 9.5).translate((sx, 0, sz))
+            nut_ring_bot = be.ring_cone_y(123.3 + ef.UPPER, 126.1 + ef.UPPER, 6.2, 9.5, 6.2, 9.5).translate((sx, 0, sz))
+            nut_ring_top = be.ring_cone_y(175.6 + ef.UPPER, 178.6 + ef.UPPER, 6.2, 9.5, 6.2, 9.5).translate((sx, 0, sz))
             bot_n = ne_sub.intersect(nut_ring_bot).translate((0, -4.5, 0))
             top_n = ne_sub.intersect(nut_ring_top).translate((0, 4.5, 0))
             c_only = ne_sub.cut(nut_ring_bot).cut(nut_ring_top)
@@ -324,6 +324,7 @@ def main():
     struts = be.build_struts()
     crown_base = be.build_crown_base()
     crown = be.build_crown()
+    xd_adapters = be.build_transducer_adapters()   # 4x optional Ø10->Ø14 adapter sleeves in the leg bores
     # Default UV / rain cover: 4-spoke PA12 spider `crown` + 0.8 mm FR-4 `rain_ring` + PU seals + Ø 20.0 mm sapphire dome + L-gasket
     uv_lens = be.uv_sapphire_dome()
     sap_gasket = be.uv_sapphire_gasket()
@@ -438,7 +439,6 @@ def main():
     # Exploded view separating all 10 modular parts + all 5 PCBs
     main_grp = [(s, c, 1.0) for s, c, b in plates if b in ("main", "power")] + [(s, c, 1.0) for s, c, b, _ in full_parts if b in ("main", "pm", "power")]
     probe_grp = [(s, c, 1.0) for s, c, b in plates if b == "probe"] + [(s, c, 1.0) for s, c, b, _ in full_parts if b == "probe"]
-    refl_grp = [(s, c, 1.0) for s, c, b in plates if b == "reflector"] + [(s, c, 1.0) for s, c, b, _ in full_parts if b == "reflector"]
     crown_pcb_grp = [(s, c, 1.0) for s, c, b in plates if b == "crown"] + [(s, c, 1.0) for s, c, b, _ in full_parts if b == "crown"]
     dome_pcb_grp = [(s, c, 1.0) for s, c, b in plates if b == "dome"] + [(s, c, 1.0) for s, c, b, _ in full_parts if b == "dome"]
     rain_ring_grp = [(s, c, 1.0) for s, c, b in plates if b == "rain_ring"] + [(s, c, 1.0) for s, c, b, _ in full_parts if b == "rain_ring"]
@@ -451,9 +451,8 @@ def main():
         + [(sleeve_back.translate((0, 0, -22)), STL_COLOURS["probe_sleeve_back"], 1.0),
            (sleeve_front.translate((0, 0, 22)), STL_COLOURS["probe_sleeve_front"], 1.0)]
         + probe_grp
-        + shifted(refl_grp, 18)
         + shifted([(wind_tunnel, STL_COLOURS["wind_tunnel"], 0.95)], 32)
-        + shifted([(struts, STL_COLOURS["struts"], 1.0)], 48)
+        + shifted([(struts, STL_COLOURS["struts"], 1.0), (xd_adapters, STL_COLOURS["orings"], 1.0)], 48)
         + shifted([(crown_base, STL_COLOURS["crown_base"], 0.92)], 66)
         + shifted(crown_pcb_grp + [(b2b_riser, GOLD, 1.0)], 84)
         + shifted(dome_pcb_grp, 96)
@@ -498,7 +497,7 @@ def main():
                + crown_pcb_grp + dome_pcb_grp,
                (68, 228 + ef.UPPER, 82), focal=(0, 190.5 + ef.UPPER, 0), zoom=2.15)
     # Pagoda clean 100% opaque cross-sectional slice (`x <= 0` only — zero translucent ghosting!)
-    # Slice ALL items (including `probe_grp` and `refl_grp`!) on `x <= 0` so the `x > 0` half of `probe J1`
+    # Slice ALL items (including `probe_grp`!) on `x <= 0` so the `x > 0` half of `probe J1`
     # does not stick out in front of the cut plane and obscure the `x = 0` cross-section of `probe_sleeve_front/back`!
     col_slice = keep.cut(box(-30.0, 0.0, 64.0 + ef.RAISE, 125.0 + ef.RAISE, 14.50, 40.0))
     STEEL_BOLT = (0.26, 0.31, 0.38)
@@ -510,7 +509,6 @@ def main():
          (m4_bolts.intersect(keep), STEEL_BOLT, 1.0),
          (orings.intersect(box(-50, 0, 64 + ef.RAISE, 122 + ef.RAISE, -50, 50)), STL_COLOURS["orings"], 1.0)]
         + [(s.intersect(keep), c, op) for s, c, op in probe_grp]
-        + [(s.intersect(keep), c, op) for s, c, op in refl_grp]
     )
     rear = box(-60, 60, -40, 55.5 + be.UMB, 0, 60)   # rear half below the umbrella stays opaque
     base_inside_items = (

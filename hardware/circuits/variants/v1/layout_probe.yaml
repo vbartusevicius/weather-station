@@ -1,12 +1,12 @@
 frame:
-  size: { x: 14.0, y: 56.0 }   # 6 mm longer: J2 reaches the reflector under the raised wind_tunnel deck
+  size: { x: 14.0, y: 56.0 }   # unchanged outline: probe_sleeve keeps the same footprint (J2 deleted, thermostat moved up)
   copper_layers: 4
   thickness: 1.6
   min_drill: 0.2
   min_track: 0.12
   edge_clearance: 0.3
   silk_inside: true
-  fine_pitch_power_pads: [J1, J2, U1, U2, U3, U4, U5, Q1]
+  fine_pitch_power_pads: [J1, U1, U2, U3, U4, U5, Q1]
   raised_modules: []
   plane_layers: [In1.Cu]
   domains: [SELV-PROBE]
@@ -14,32 +14,36 @@ frame:
     SELV-PROBE:
       - { x0: 0.0, y0: 0.0, x1: 14.0, y1: 56.0 }
   isolators: []
-  power_nets: [HEAT_SW, CO2_HEAT_SW, CO2_HEAT_RTN, +12V_HEAT, +3V3_PROBE]
-  # Two milled thermal slots: SCD41 heater zone (top) + gas sensors | SHT40 | J1 (base-bay side). Heat reaching the
-  # SHT40 through the board must pass the 3 mm side bridges (checklist P2); on the heater side the In1 ground plane is
-  # cut in the bridges too (only tracks cross), checklist N2.
+  power_nets: [CO2_HEAT_SW, CO2_HEAT_RTN, +12V_HEAT, +3V3_PROBE]
+  # Three milled thermal slots (2-stage thermal-slot cascade isolating the 0.42 W SCD41 heater from SHT40):
+  #   - Slot 3 (y 31.6..32.8): directly below SCD41 + heater, with In1.Cu GND cut across both 3 mm side bridges
+  #   - Slot 2 (y 18.8..20.0): between SGP41/BMP585 and SHT40, with In1.Cu GND cut across both 3 mm side bridges
+  #   - Slot 1 (y 9.0..10.2):  between SHT40 and J1 (base-bay heat path)
   slots:
+    - { x0: 3.0, y0: 31.6, x1: 11.0, y1: 32.8 }
     - { x0: 3.0, y0: 18.8, x1: 11.0, y1: 20.0 }
-    - { x0: 3.0, y0: 9.0, x1: 11.0, y1: 10.2 }
+    - { x0: 3.0, y0: 9.0,  x1: 11.0, y1: 10.2 }
   copper_keepout:
+    - { x0: 2.5, y0: 31.1, x1: 11.5, y1: 33.3 }
+    - { x0: 0.0, y0: 31.1, x1: 2.5,  y1: 33.3, layers: [In1.Cu] }    # SCD41 heater slot bridges: no ground plane
+    - { x0: 11.5, y0: 31.1, x1: 14.0, y1: 33.3, layers: [In1.Cu] }
     - { x0: 2.5, y0: 18.3, x1: 11.5, y1: 20.5 }
     - { x0: 2.5, y0: 8.5, x1: 11.5, y1: 10.7 }
-    - { x0: 0.0, y0: 18.3, x1: 2.5, y1: 20.5, layers: [In1.Cu] }    # heater-side slot bridges: no ground plane
+    - { x0: 0.0, y0: 18.3, x1: 2.5, y1: 20.5, layers: [In1.Cu] }    # middle slot bridges: no ground plane
     - { x0: 11.5, y0: 18.3, x1: 14.0, y1: 20.5, layers: [In1.Cu] }
   pours:
     - { net: GND, layers: [In1.Cu], region: { x0: 0.5, y0: 0.5, x1: 13.5, y1: 55.5 } }
   no_coat_keepouts:
     - { x0: 4.2, y0: 12.2, x1: 6.8,  y1: 14.8, layer: F.SilkS }  # U3 SHT40 PTFE membrane window
-    - { x0: 1.8, y0: 33.3, x1: 12.2, y1: 43.7, layer: F.SilkS }  # U1 SCD41 acoustic gas window
+    - { x0: 1.8, y0: 34.0, x1: 12.2, y1: 44.4, layer: F.SilkS }  # U1 SCD41 acoustic gas window (shifted +0.7 mm up)
     - { x0: 2.4, y0: 25.9, x1: 5.6,  y1: 29.1, layer: F.SilkS }  # U2 SGP41 MOX hotplate aperture
     - { x0: 8.0, y0: 25.4, x1: 12.0, y1: 29.4, layer: F.SilkS }  # U5 BMP585 gel pressure port
-  connector_labels: { J1: "MAIN", J2: "REFL" }   # destination board / port, placed next to each connector
+  connector_labels: { J1: "MAIN" }   # destination board / port, placed next to each connector
   silk_labels: []
 
 heights:
   default: 1.2
   J1: 4.25
-  J2: 2.5
   U1: 6.5
   U2: 0.9
   U3: 0.5
@@ -51,31 +55,31 @@ heights:
   TH1: 0.6
 
 parts:
-  # --- Front (+z): Bottom SHT40 intake zone + SGP41/BMP585 zone + upper SCD41 CO2 / heater zone + Top 4-pin T-socket J2 ---
+  # --- Front (+z): Bottom SHT40 intake zone | Slot 2 | SGP41/BMP585 | Slot 3 | SCD41 | Thermostat in vacated J2 zone ---
   J1:  { x: 7.0,   y: 4.5,   rot: 0,   block: int_main, locked: true }
   U3:  { x: 5.5,   y: 13.5,  rot: 0,   block: thermo_hygro, locked: true }
-  C5:  { x: 8.6,  y: 13.5,  rot: 90,  block: thermo_hygro }
+  C5:  { x: 8.6,   y: 13.5,  rot: 90,  block: thermo_hygro }
 
   U2:  { x: 4.0,   y: 27.5,  rot: 0,   block: air_quality, locked: true }   # under the sleeve slot at y 96.5
-  C4:  { x: 3.8,   y: 30.75,  rot: 0,   block: air_quality }
+  C4:  { x: 3.8,   y: 23.6,  rot: 0,   block: air_quality }
   U5:  { x: 10.0,  y: 27.4,  rot: 0,   block: baro, locked: true }
-  C6:  { x: 10.25,  y: 31.25,  rot: 180,   block: baro }
-  C1:  { x: 2.4,   y: 23.55,  rot: 270,   block: air_quality }
-  C2:  { x: 5.1,  y: 23.55,  rot: 270,   block: air_quality }
-  U1:  { x: 7.0,   y: 38.5,  rot: 0,   block: air_quality, locked: true }   # body y 33.45..43.55, chamber top 44.0
+  C6:  { x: 10.2,  y: 23.6,  rot: 0,   block: baro }
+  U1:  { x: 7.0,   y: 39.2,  rot: 0,   block: air_quality, locked: true }   # body y 34.15..44.25, chamber top 44.6 (y_enc 113.6)
+  C1:  { x: 4.0,   y: 46.2,  rot: 180, block: air_quality }                 # inside front top_j2_window (x +/-5.5, z +0.8..+3.6)
+  C2:  { x: 9.8,   y: 46.2,  rot: 180, block: air_quality }
 
-  J2:  { x: 7.0,   y: 52.5,  rot: 0,   block: int_reflector, locked: true }
+  # --- Heater thermostat & MOSFET (vacated J2 zone, y 48.5..55.3, y_enc 117.5..124.3 inside pagoda center well:
+  #     35..41 mm above SHT40, zero obstruction to rear crown cable conduit which ends at y_enc 118.0!) ---
+  U4:  { x: 5.0,   y: 52.8,  rot: 90,  block: co2_back_heater }
+  Q1:  { x: 11.4,  y: 53.5,  rot: 0,   block: co2_back_heater }
+  R7:  { x: 11.4,  y: 50.6,  rot: 0,   block: co2_back_heater }
+  R4:  { x: 3.5,   y: 48.7,  rot: 0,   block: co2_back_heater }
+  R5:  { x: 7.4,   y: 48.7,  rot: 180, block: co2_back_heater }
+  C3:  { x: 7.0,   y: 53.0,  rot: 180, side: back, block: co2_back_heater } # y_enc 122.0, completely above probe_sleeve_back
+  R6:  { x: 7.0,   y: 50.4,  rot: 0,   side: back, block: co2_back_heater } # y_enc 119.4, completely above probe_sleeve_back
 
-  # --- Back (-z): 0.42 W Parallel 1206 Heater (R1 || R2) + TH1 NTC behind the SCD41; LM2903 (U4) + AO3400A (Q1)
-  #     thermostat below them, behind the gas sensors (all above the heater-side slot) ---
-  R1:  { x: 7.0,   y: 35.5,  rot: 0,   side: back, block: co2_back_heater, locked: true }
-  TH1: { x: 7.0,   y: 38.5,  rot: 0,   side: back, block: co2_back_heater, locked: true }
-  R2:  { x: 7.0,   y: 41.5,  rot: 0,   side: back, block: co2_back_heater, locked: true }
-  R3:  { x: 3.05,   y: 37.6,  rot: 90,  side: back, block: co2_back_heater }   # NTC pull-up
-  R7:  { x: 5.75,   y: 23.0,  rot: 90,  side: back, block: co2_back_heater }   # thermostat hysteresis
-  R4:  { x: 2.65,  y: 29.35,  rot: 90,  side: back, block: co2_back_heater }   # setpoint divider
-  R5:  { x: 7.75,  y: 32.35,  rot: 180,  side: back, block: co2_back_heater }
-  U4:  { x: 8.45,   y: 28.05,  rot: 90,  side: back, block: co2_back_heater }
-  C3:  { x: 11.15,  y: 33.1,  rot: 90,  side: back, block: co2_back_heater }
-  R6:  { x: 2.65,   y: 25.25,  rot: 90,   side: back, block: co2_back_heater }
-  Q1:  { x: 9.85,  y: 22.5,  rot: 0,   side: back, block: co2_back_heater }
+  # --- Back (-z): ONLY the 0.42 W Parallel 1206 Heater (R1 || R2) + TH1 NTC directly behind U1 SCD41 pad 21 ---
+  R1:  { x: 7.0,   y: 36.2,  rot: 0,   side: back, block: co2_back_heater, locked: true }
+  TH1: { x: 7.0,   y: 39.2,  rot: 0,   side: back, block: co2_back_heater, locked: true }
+  R2:  { x: 7.0,   y: 42.2,  rot: 0,   side: back, block: co2_back_heater, locked: true }
+  R3:  { x: 3.1,   y: 42.2,  rot: 270, side: back, block: co2_back_heater }   # NTC pull-up right beside TH1

@@ -7,6 +7,7 @@ frame:
   edge_clearance: 0.3
   silk_inside: true
   fine_pitch_power_pads: [U4, U5, U7, J2, J3, J4, J5, R1]
+  # RIBBON-BLADE v5: reflector heater driver Q1/D3/R3/R4 and shunt R16 + filter R18/C19 deleted (HEAT_SW gone).
   raised_modules: [U3]
   plane_layers: [In1.Cu]
   domains: [SELV-MAIN]
@@ -14,7 +15,7 @@ frame:
     SELV-MAIN:
       - { x0: 0.0, y0: 0.0, x1: 32.0, y1: 52.0 }
   isolators: []
-  power_nets: [VIN_RAW, VIN_FUSED, VIN_PROT, HEAT_SW, HEAT_SENSE, CO2_HEAT_RTN, +5V, +12V_HEAT, +5V_XIAO, +3V3_PROBE]
+  power_nets: [VIN_RAW, VIN_FUSED, VIN_PROT, CO2_HEAT_RTN, +5V, +12V_HEAT, +5V_XIAO, +3V3_PROBE]
   # 0.4 mm (was 0.3): VIN carries up to ~0.9 A at a 12 V input with both heaters on and may run on a 0.5 oz inner
   # layer (~+10-15 K instead of ~+20-25 K at 0.3 mm, IPC-2152); 0.4 mm still enters the 1.0 mm-pitch JST-SH pads.
   power_track_width: 0.4
@@ -37,9 +38,7 @@ heights:
   F1: 1.6
   D1: 2.0
   D2: 2.0
-  D3: 2.0
   C1: 1.6
-  Q1: 1.1
   D5: 2.3
   U3: 11.0
   SW1: 1.5
@@ -85,16 +84,10 @@ parts:
   J4:  { x: 24.5,  y: 35.5,  rot: 0,   block: pm_sensor, locked: true }
   C13: { x: 22.9,  y: 20.95,  rot: 90,  block: pm_sensor }
 
-  # --- Back (-y): input sense, heater MOSFET, 6-Axis IMU (clear of the XIAO socket pins) ---
+  # --- Back (-y): input sense, 6-Axis IMU (clear of the XIAO socket pins) ---
   R1:  { x: 8.25,  y: 30.0,  rot: 0,   side: back, block: vin_sense }
   R2:  { x: 8.25,  y: 32.6,  rot: 0,   side: back, block: vin_sense }
   C3:  { x: 4.85,  y: 31.65,  rot: 270,   side: back, block: vin_sense }
-  Q1:  { x: 12.05,  y: 38.9,  rot: 180,   side: back, block: heater_drv }
-  R3:  { x: 7.85,  y: 35.7,  rot: 0,   side: back, block: heater_drv }
-  R4:  { x: 11.95,  y: 35.7,  rot: 180,   side: back, block: heater_drv }
-  D3:  { x: 20.9,  y: 42.05,  rot: 270,   side: back, block: heater_drv }
-
-  R16: { x: 11.05,  y: 43.45,  rot: 90,  side: back, block: heater_mon }   # reflector heater 0.1 ohm shunt
 
   # --- Back: ADS1115 heater power monitor (filters between the XIAO socket pin rows, ADC next to the IMU) ---
   U4:  { x: 21.9,   y: 48.3,  rot: 90,  side: back, block: heater_mon }
@@ -102,12 +95,10 @@ parts:
   R20: { x: 23.1,   y: 32.7,  rot: 0,  side: back, block: heater_mon }
   R21: { x: 21.9,   y: 30.1,  rot: 180,  side: back, block: heater_mon }
   R24: { x: 7.95,   y: 48.3,  rot: 0,  side: back, block: heater_mon }
-  R25: { x: 12.05,   y: 48.3,  rot: 0,  side: back, block: heater_mon }
-  R17: { x: 25.5,   y: 39.9,  rot: 180,  side: back, block: heater_mon }
+  R25: { x: 12.05,   y: 48.3,  rot: 180,  side: back, block: heater_mon }
+  R17: { x: 26.0,   y: 39.9,  rot: 180,  side: back, block: heater_mon }
   R19: { x: 16.8,   y: 44.7,  rot: 180,  side: back, block: heater_mon }
   C20: { x: 25.3,   y: 15.45,  rot: 180,  side: back, block: heater_mon }
-  R18: { x: 16.8,  y: 42.1,  rot: 0,  side: back, block: heater_mon }
-  C19: { x: 21.9,  y: 12.75,  rot: 180,  side: back, block: heater_mon }
 
   U5:  { x: 25.4,   y: 43.75,  rot: 180,   side: back, block: imu }
   C9: { x: 29.5,   y: 41.8,  rot: 270,   side: back, block: imu }

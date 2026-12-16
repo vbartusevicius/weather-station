@@ -14,93 +14,85 @@ frame:
     SELV-POWER:
       - { x0: 0.0, y0: 0.0, x1: 28.5, y1: 21.5 }
   isolators: []
-  power_nets: [VIN_PROT, +5V, +12V_HEAT, +3V3_PROBE, LOGIC_SW, HEAT_SW]
+  power_nets: [VIN_PROT, +5V, +12V_BOOST, +12V_HEAT, +3V3_PROBE, LOGIC_SW, HEAT_SW]
   power_track_width: 0.4          # 1 oz outer: ~1.3 A at 10 K rise; fits the 1.0 mm JST-SH J1 pitch
   pours:
     - { net: GND, layers: [In1.Cu, B.Cu], region: { x0: 0.5, y0: 0.5, x1: 28.0, y1: 21.0 } }
     - { net: GND, layers: [F.Cu], region: { x0: 0.5, y0: 0.5, x1: 28.0, y1: 21.0 } }   # catch-diode / C_IN / EP return
-    # Power-stage copper on F.Cu (priority over the GND pour): short, wide SW node pin 8 -> D.K -> L.1, C_IN VIN pads,
-    # L.2 -> C_OUT. Router tracks these pours already connect are pruned after routing.
-    - { net: LOGIC_SW,  layers: [F.Cu], priority: 1, region: { x0: 10.9, y0: 5.15, x1: 18.95, y1: 6.95 } }
-    - { net: +5V,       layers: [F.Cu], priority: 1, region: { x0: 21.6, y0: 0.4,  x1: 28.2,  y1: 3.25 } }
-    - { net: VIN_PROT,  layers: [F.Cu], priority: 1, region: { x0: 0.4,  y0: 0.4,  x1: 4.9,   y1: 3.3 } }
-    - { net: HEAT_SW,   layers: [F.Cu], priority: 1, region: { x0: 10.9, y0: 13.35, x1: 18.95, y1: 15.15 } }
-    - { net: +12V_HEAT,  layers: [F.Cu], priority: 1, region: { x0: 21.6, y0: 8.6,  x1: 28.2,  y1: 11.45 } }
-    - { net: VIN_PROT,  layers: [F.Cu], priority: 1, region: { x0: 0.4,  y0: 8.6,  x1: 4.9,   y1: 11.5 } }
+    # Power-stage copper on F.Cu (priority over the GND pour): short, wide SW node pin 8 -> D1.K -> L1.1, C_IN VIN pads,
+    # L1.2 -> +5V bank -> L2.1 (high-current 2.8 A +5V bus stays on-board!), HEAT_SW -> D2.A, D2.K -> +12V_BOOST.
+    - { net: LOGIC_SW,   layers: [F.Cu], priority: 1, region: { x0: 11.0, y0: 4.8,  x1: 19.3,  y1: 6.9 } }
+    - { net: +5V,        layers: [F.Cu], priority: 1, region: { x0: 23.0, y0: 0.4,  x1: 28.1,  y1: 13.5 } }
+    - { net: VIN_PROT,   layers: [F.Cu], priority: 1, region: { x0: 0.4,  y0: 0.4,  x1: 2.3,   y1: 5.5 } }
+    - { net: HEAT_SW,    layers: [F.Cu], priority: 1, region: { x0: 9.2,  y0: 10.2, x1: 19.3,  y1: 14.0 } }
+    - { net: +12V_BOOST, layers: [F.Cu], priority: 1, region: { x0: 3.1,  y0: 7.4,  x1: 11.5,  y1: 9.9 } }
   connector_labels: { J1: "MAIN" }   # destination board / port, placed next to each connector
   silk_labels:
-    - { text: "5V LOGIC", x: 15.0, y: 7.9,  layer: F.SilkS }
-    - { text: "12V HEAT", x: 3.4, y: 16.05, layer: F.SilkS }
-    - { text: "3V3 PROBE", x: 10.2, y: 16.05, layer: F.SilkS }
+    - { text: "5V BUCK",   x: 14.5, y: 7.9,  layer: F.SilkS }
+    - { text: "12V BOOST", x: 5.5,  y: 20.5, layer: B.SilkS }
+    - { text: "3V3 PROBE", x: 16.0, y: 20.5, layer: B.SilkS }
 
 heights:
   default: 1.2
   U1: 1.7
-  U2: 1.7
-  L1: 4.5
-  L2: 4.5
+  U2: 1.45
+  L1: 3.0
+  L2: 3.0
   D1: 2.3
   D2: 2.3
+  F1: 1.2
   J1: 4.25
   C1: 1.6
   C2: 1.6
   C5: 1.6
   C6: 1.6
   C10: 1.6
-  C11: 1.6
   C14: 1.6
   C15: 1.6
 
 parts:
   # Power stages on top (F.Cu), small-signal parts on the bottom next to their converter (short vias to the
   # BOOT / VIN / RT / FB / COMP pins), never under the PowerPAD thermal vias. The bottom face rests on the base posts at the 4 corners (keep 2 mm clear).
-  # TPS54360 hot loop (SLVSBB4G layout guide): C_IN right at VIN (pin 2) / GND, catch diode D directly beside SW (pin 8)
-  # with its anode on the F.Cu GND pour, inductor next, C_OUT at the inductor output.
+  # TPS54360 hot loop (SLVSBB4G layout guide): C_IN right at VIN (pin 2) / GND, catch diode D1 directly beside SW (pin 8)
+  # with its anode on the F.Cu GND pour, molded 10 uH inductor L1 next, C_OUT at L1 output feeding +5V straight into L2.
   # J1 lies along the top edge (board 28.5 x 21.5 mm); its right half juts past main's edge (board x > 22.25).
   # Plug the 10-pin cable in before main is fitted.
   J1:  { x: 21.25, y: 18.6,  rot: 0,   block: int_main, locked: true }
 
-  # --- +3V3_PROBE LDO (bottom-left, y 17.5..20.5; >= 3.5 mm from the left edge clips) ---
-  C19: { x: 8.6,   y: 18.9,  rot: 270,   block: ldo_probe }
-  U3:  { x: 11.95,   y: 18.7,  rot: 270,   block: ldo_probe }
-  C20: { x: 5.9,  y: 18.7,  rot: 90,  block: ldo_probe }
+  # --- +12V PTC & +3V3_PROBE LDO (bottom-left, >= 4.1 mm from left edge snap clips & >= 0.3 mm clear of bottom clip) ---
+  F1:  { x: 7.1,   y: 18.5,  rot: 0,   block: boost_heat }               # 0.75 A 33 V 1812 PTC: +12V_BOOST -> +12V_HEAT
+  C20: { x: 6.6,   y: 14.9,  rot: 180, block: ldo_probe }
+  C19: { x: 11.9,  y: 15.3,  rot: 0,   block: ldo_probe }
+  U3:  { x: 12.2,  y: 18.7,  rot: 270, block: ldo_probe }
 
-  # --- +5V electronics buck (top row, y 0.3..7.3) ---
-  C1:  { x: 1.3,   y: 3.8,   rot: 90,  block: buck_logic }
-  C2:  { x: 3.75,   y: 3.8,   rot: 90,  block: buck_logic }
-  U1:  { x: 8.9,   y: 3.8,   rot: 0,   block: buck_logic }
-  D1:  { x: 15.1,  y: 3.8,   rot: 270, block: buck_logic }
-  L1:  { x: 20.3,  y: 3.8,   rot: 0,   block: buck_logic }
-  C5:  { x: 24.9,  y: 3.8,   rot: 90,  block: buck_logic }
-  C6:  { x: 27.3,  y: 3.8,   rot: 90,  block: buck_logic }
-  C3:  { x: 2.25, y: 5.45,   rot: 0,   side: back, block: buck_logic }   # VIN HF, under VIN pin 2
-  C4:  { x: 8.9, y: 7.55,   rot: 0,   side: back, block: buck_logic }   # BOOT-SW, under pins 1 / 8
-  C7:  { x: 23.95, y: 5.75,   rot: 180,   side: back, block: buck_logic }   # VOUT HF, under L1 output
-  R1:  { x: 13.0, y: 6.7,   rot: 0,   side: back, block: buck_logic }
-  R2:  { x: 12.3, y: 4.1,   rot: 0,   side: back, block: buck_logic }
-  R5:  { x: 6.15, y: 17.2,   rot: 0,   side: back, block: buck_logic }
-  R6:  { x: 16.35, y: 5.75,   rot: 90,   side: back, block: buck_logic }
-  C8:  { x: 19.7, y: 6.65,   rot: 0,   side: back, block: buck_logic }
-  R3:  { x: 20.5, y: 1.9,   rot: 180,   side: back, block: buck_logic }
-  R4:  { x: 12.3, y: 1.5,   rot: 180,   side: back, block: buck_logic }
-  C9:  { x: 16.4, y: 2.35,   rot: 0,   side: back, block: buck_logic }
+  # --- +5V 3.5 A buck (top row, y 0.3..7.5; feeds both electronics and U2 boost) ---
+  C1:  { x: 2.8,   y: 1.6,   rot: 0,   block: buck_logic }
+  C2:  { x: 2.8,   y: 4.2,   rot: 0,   block: buck_logic }
+  U1:  { x: 9.1,   y: 3.8,   rot: 0,   block: buck_logic }
+  D1:  { x: 14.8,  y: 3.8,   rot: 270, block: buck_logic }
+  L1:  { x: 21.2,  y: 3.9,   rot: 0,   block: buck_logic, locked: true }
+  C5:  { x: 27.0,  y: 3.5,   rot: 90,  block: buck_logic }
+  C6:  { x: 27.0,  y: 8.5,   rot: 90,  block: buck_logic }
+  C3:  { x: 2.4,   y: 6.4,   rot: 0,   side: back, block: buck_logic }   # VIN HF, near VIN pin 2
+  C4:  { x: 8.9,   y: 7.55,  rot: 0,   side: back, block: buck_logic }   # BOOT-SW, under pins 1 / 8
+  C7:  { x: 24.4,  y: 5.75,  rot: 180, side: back, block: buck_logic }   # VOUT HF, under L1 output
+  R1:  { x: 13.0,  y: 6.7,   rot: 0,   side: back, block: buck_logic }
+  R2:  { x: 12.3,  y: 4.1,   rot: 0,   side: back, block: buck_logic }
+  R5:  { x: 6.15,  y: 17.2,  rot: 0,   side: back, block: buck_logic }
+  R6:  { x: 16.35, y: 5.75,  rot: 90,  side: back, block: buck_logic }
+  C8:  { x: 19.7,  y: 6.65,  rot: 0,   side: back, block: buck_logic }
+  R3:  { x: 20.5,  y: 1.9,   rot: 180, side: back, block: buck_logic }
+  R4:  { x: 12.3,  y: 1.5,   rot: 180, side: back, block: buck_logic }
+  C9:  { x: 16.4,  y: 2.35,  rot: 0,   side: back, block: buck_logic }
 
-  # --- +12V_HEAT heater buck (top row, y 8.5..15.5) ---
-  C10: { x: 1.3,   y: 12.0,  rot: 90,  block: buck_heat }
-  C11: { x: 3.75,   y: 12.0,  rot: 90,  block: buck_heat }
-  U2:  { x: 8.9,   y: 12.0,  rot: 0,   block: buck_heat }
-  D2:  { x: 15.1,  y: 12.0,  rot: 270, block: buck_heat }
-  L2:  { x: 20.3,  y: 12.0,  rot: 0,   block: buck_heat }
-  C14: { x: 24.9,  y: 12.0,  rot: 90,  block: buck_heat }
-  C15: { x: 27.3,  y: 12.0,  rot: 90,  block: buck_heat }
-  C12: { x: 1.55, y: 12.75,  rot: 270,   side: back, block: buck_heat }
-  C13: { x: 10.65, y: 15.75,  rot: 0,   side: back, block: buck_heat }
-  C16: { x: 24.9, y: 12.0,  rot: 90,   side: back, block: buck_heat }
-  R7:  { x: 5.5, y: 14.6,  rot: 180,   side: back, block: buck_heat }
-  R8:  { x: 5.5, y: 12.0,  rot: 0,   side: back, block: buck_heat }
-  R11: { x: 4.8, y: 9.4,  rot: 0,   side: back, block: buck_heat }
-  R12: { x: 16.4, y: 12.0,  rot: 0,   side: back, block: buck_heat }
-  C17: { x: 20.5, y: 12.0,  rot: 0,   side: back, block: buck_heat }
-  R9:  { x: 17.1, y: 9.35,  rot: 180,   side: back, block: buck_heat }
-  R10: { x: 13.0, y: 9.35,  rot: 180,   side: back, block: buck_heat }
-  C18: { x: 12.3, y: 12.0,  rot: 0,   side: back, block: buck_heat }
+  # --- +12V_HEAT 1.2 MHz MT3608 boost (middle row, right-to-left: +5V bank -> L2 -> U2/D2 -> +12V_BOOST -> F1 -> J1) ---
+  C10: { x: 27.0,  y: 13.4,  rot: 270, block: boost_heat }               # +5V boost input bulk right below C6
+  L2:  { x: 21.2,  y: 11.5,  rot: 180, block: boost_heat, locked: true } # pad 1 (+5V) right, pad 2 (HEAT_SW) left
+  U2:  { x: 14.3,  y: 11.0,  rot: 180, block: boost_heat }               # SOT-23-6: SW(1)/GND(2)/FB(3) right, IN(5)/EN(4) left
+  D2:  { x: 10.2,  y: 10.6,  rot: 90,  block: boost_heat }               # SS36: A(2) bottom (HEAT_SW), K(1) top (+12V_BOOST)
+  C14: { x: 6.9,   y: 10.8,  rot: 90,  block: boost_heat }               # +12V_BOOST 22u 25V bulk 1
+  C15: { x: 4.3,   y: 10.8,  rot: 90,  block: boost_heat }               # +12V_BOOST 22u 25V bulk 2
+  C11: { x: 14.3,  y: 12.2,  rot: 0,   side: back, block: boost_heat }   # +5V HF decoupling directly under U2 IN/GND
+  R9:  { x: 8.8,   y: 10.0,  rot: 0,   side: back, block: boost_heat }   # 130k FB top (+12V_BOOST -> HEAT_FB)
+  R10: { x: 13.5,  y: 9.8,   rot: 0,   side: back, block: boost_heat }   # 6k8 FB bottom (HEAT_FB -> GND)
+  C16: { x: 21.5,  y: 15.6,  rot: 0,   side: back, block: boost_heat }   # +12V_HEAT post-PTC HF decoupling near J1

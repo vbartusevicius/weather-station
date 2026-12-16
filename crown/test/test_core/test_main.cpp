@@ -15,8 +15,8 @@ using namespace crown;
 namespace {
 constexpr float kPi = 3.14159265358979F;
 constexpr float kFs = 2.0e6F;
-constexpr std::size_t kN = 2048;   // 1.024 ms window
-constexpr float kT0 = 50e-6F;      // first sample 50 us after the drive edge (drive ringing skipped)
+constexpr std::size_t kN = 800;    // 0.40 ms window, same as the production capture (kEchoN)
+constexpr float kT0 = 0.0F;        // sample 0 = drive edge: the 100 us transmit burst is inside the capture
 
 struct Rng {
     std::uint32_t s;
@@ -31,19 +31,25 @@ struct Rng {
     }
 };
 
-// Closed-face transducer receiving an 8-cycle burst: envelope rises with tau while driven, then rings down.
+// Closed-face transducer on the 55 mm direct path receiving a 4-cycle (100 us) burst: the envelope rises with tau
+// while driven, then rings down. tau = 50 us models the well-damped receive resonator; the 50 % envelope point lands
+// ~28 us after the acoustic arrival (the us_delay the still-air calibration measures).
 std::vector<std::int16_t> echo(float t_arr, float amp, float noise_rms, std::uint32_t seed, float dc = 37.0F,
-                               float phase = 0.0F) {
+                               float phase = 0.0F, float burst_leak = 0.0F) {
     std::vector<std::int16_t> x(kN);
     Rng rng{seed};
-    const float tau = 120e-6F, td = 8.0F / 40e3F;
+    const float tau = 50e-6F, td = 4.0F / 40e3F;
     for (std::size_t k = 0; k < kN; ++k) {
-        const float u = kT0 + static_cast<float>(k) / kFs - t_arr;
+        const float t = kT0 + static_cast<float>(k) / kFs;
+        const float u = t - t_arr;
         float env = 0.0F;
         if (u > 0.0F) {
             env = (u < td) ? 1.0F - std::exp(-u / tau) : (1.0F - std::exp(-td / tau)) * std::exp(-(u - td) / tau);
         }
-        float v = amp * env * std::sin(2.0F * kPi * 40e3F * u + phase) + dc + noise_rms * rng.gauss();
+        // transmit-burst crosstalk into the receiver: a decaying 40 kHz ring over the first ~120 us of the capture
+        const float leak = burst_leak * std::exp(-t / 40e-6F) * (t < 120e-6F ? 1.0F : 0.0F);
+        float v = amp * env * std::sin(2.0F * kPi * 40e3F * u + phase) + leak * std::sin(2.0F * kPi * 40e3F * t) + dc +
+                  noise_rms * rng.gauss();
         v = std::fmax(-2047.0F, std::fmin(2047.0F, std::round(v)));
         x[k] = static_cast<std::int16_t>(v);
     }
@@ -54,8 +60,8 @@ dsp::EchoParams params() {
     dsp::EchoParams p{};
     p.fs_hz = kFs;
     p.t0_s = kT0;
-    p.min_tof_s = 200e-6F;
-    p.max_tof_s = 900e-6F;
+    p.min_tof_s = 115e-6F;   // production window for the 55 mm direct path (crown/src/main.cpp)
+    p.max_tof_s = 280e-6F;
     return p;
 }
 
@@ -72,29 +78,42 @@ void test_arrival_is_gain_invariant(void) {
     float first = 0.0F;
     // AGC keeps the envelope peak at 25..75 % of full scale; inside that range the 50 % point does not move
     for (float amp : {500.0F, 1000.0F, 1500.0F}) {
-        const auto x = echo(300e-6F, amp, 0.0F, 1);
+        const auto x = echo(160e-6F, amp, 0.0F, 1);   // 55 mm at ~343 m/s
         const auto e = dsp::analyze(x.data(), kN, p, scratch.data());
         TEST_ASSERT_TRUE(e.ok);
         TEST_ASSERT_FALSE(e.clipped);
-        const float off = e.arrival_s - 300e-6F;
+        const float off = e.arrival_s - 160e-6F;
         if (amp == 500.0F) first = off;
         TEST_ASSERT_FLOAT_WITHIN(0.15e-6F, first, off);   // same envelope shape -> same 50 % point
     }
     // with 30 dB SNR noise the absolute arrival jitters ~1 us (envelope noise / envelope slope). It only sets the mean
     // time of flight (speed of sound, ~0.3 % per quad, averaged over 16 quads/s); the wind uses the reciprocal delay.
     for (std::uint32_t seed = 2; seed < 8; ++seed) {
-        const auto x = echo(300e-6F, 600.0F, 600.0F / 31.6F / 1.414F, seed);
+        const auto x = echo(160e-6F, 600.0F, 600.0F / 31.6F / 1.414F, seed);
         const auto e = dsp::analyze(x.data(), kN, p, scratch.data());
         TEST_ASSERT_TRUE(e.ok);
-        TEST_ASSERT_FLOAT_WITHIN(1.5e-6F, first, e.arrival_s - 300e-6F);
+        TEST_ASSERT_FLOAT_WITHIN(1.5e-6F, first, e.arrival_s - 160e-6F);
     }
+}
+
+void test_noise_floor_ignores_transmit_burst(void) {
+    const auto p = params();
+    // The 0..100 us capture window carries the 4-cycle transmit burst itself plus its ring-down. The noise floor must
+    // come from the post-echo tail, otherwise a strong burst masquerades as "noise" and every real echo fails the
+    // 12 dB SNR gate.
+    const auto x = echo(160e-6F, 800.0F, 5.0F, 30, 37.0F, 0.0F, 1500.0F);   // 1.5 k-count burst leakage
+    const auto e = dsp::analyze(x.data(), kN, p, scratch.data());
+    TEST_ASSERT_TRUE(e.ok);
+    TEST_ASSERT_TRUE(e.snr_db > 10.0F);
+    TEST_ASSERT_TRUE(e.noise_rms < 150.0F);   // a pre-window estimate would read ~700 counts of burst leakage
+    TEST_ASSERT_FLOAT_WITHIN(1.5e-6F, 160e-6F, e.arrival_s - 28.4e-6F);   // 50 % point = arrival + ~28 us
 }
 
 void test_reciprocal_delay_is_subsample_and_slip_free(void) {
     const auto p = params();
-    for (float dt : {0.0F, 0.37e-6F, 7.9e-6F, 31.2e-6F, -64.6e-6F}) {
-        const auto ab = echo(310e-6F, 900.0F, 0.0F, 3);
-        const auto ba = echo(310e-6F + dt, 880.0F, 0.0F, 4);
+    for (float dt : {0.0F, 0.37e-6F, 7.9e-6F, 31.2e-6F, -45.0e-6F}) {
+        const auto ab = echo(160e-6F, 900.0F, 0.0F, 3);
+        const auto ba = echo(160e-6F + dt, 880.0F, 0.0F, 4);
         const auto r = dsp::pair_times(ab.data(), ba.data(), kN, p, 0.0F, scratch.data());
         TEST_ASSERT_TRUE(r.ok);
         TEST_ASSERT_FLOAT_WITHIN(40e-9F, dt, r.t_ba_s - r.t_ab_s);   // > 1 carrier period without cycle slips
@@ -104,22 +123,22 @@ void test_reciprocal_delay_is_subsample_and_slip_free(void) {
     for (std::uint32_t seed = 10; seed < 16; ++seed) {
         const float dt = 2.5e-6F;
         const float noise = 900.0F / 31.6F / 1.414F;
-        const auto ab = echo(310e-6F, 900.0F, noise, seed);
-        const auto ba = echo(310e-6F + dt, 900.0F, noise, seed + 100);
+        const auto ab = echo(160e-6F, 900.0F, noise, seed);
+        const auto ba = echo(160e-6F + dt, 900.0F, noise, seed + 100);
         const auto r = dsp::pair_times(ab.data(), ba.data(), kN, p, 0.0F, scratch.data());
         TEST_ASSERT_TRUE(r.ok);
         TEST_ASSERT_FLOAT_WITHIN(80e-9F, dt, r.t_ba_s - r.t_ab_s);
     }
 }
 
-void test_wind_end_to_end_on_a_reflected_path(void) {
-    // 0.1 m acoustic path, wind along the path axis; c = 343 m/s
-    const float path = 0.1F, c = 343.0F;
+void test_wind_end_to_end_on_a_direct_path(void) {
+    // 55 mm face-to-face path, wind along the path axis; c = 343 m/s
+    const float path = 0.055F, c = 343.0F;
     const auto p = params();
     const float delay = 22e-6F;   // electronic + transducer delay
     // still-air calibration: the constant offset between the true arrival and the envelope 50 % point
-    const auto ref = echo(300e-6F, 700.0F, 0.0F, 20);
-    const float cal = dsp::analyze(ref.data(), kN, p, scratch.data()).arrival_s - 300e-6F;
+    const auto ref = echo(160e-6F, 700.0F, 0.0F, 20);
+    const float cal = dsp::analyze(ref.data(), kN, p, scratch.data()).arrival_s - 160e-6F;
     for (float v : {0.3F, 5.0F, 18.0F, 42.0F}) {
         const float t_ab = path / (c + v), t_ba = path / (c - v);
         const auto ab = echo(t_ab + delay, 700.0F, 8.0F, 21);
@@ -133,22 +152,23 @@ void test_wind_end_to_end_on_a_reflected_path(void) {
 
 void test_no_echo_clipping_and_gain_control(void) {
     const auto p = params();
-    const auto silent = echo(300e-6F, 0.0F, 20.0F, 5);
+    const auto silent = echo(160e-6F, 0.0F, 20.0F, 5);
     const auto e0 = dsp::analyze(silent.data(), kN, p, scratch.data());
     TEST_ASSERT_FALSE(e0.ok);
     TEST_ASSERT_EQUAL_UINT8(3, dsp::next_gain(2, e0));   // weak -> more gain
 
-    const auto loud = echo(300e-6F, 3000.0F, 0.0F, 6);
+    const auto loud = echo(160e-6F, 3000.0F, 0.0F, 6);
     const auto e1 = dsp::analyze(loud.data(), kN, p, scratch.data());
     TEST_ASSERT_TRUE(e1.clipped);
     TEST_ASSERT_EQUAL_UINT8(1, dsp::next_gain(2, e1));   // clipped -> less gain
     TEST_ASSERT_EQUAL_UINT8(0, dsp::next_gain(0, e1));
 
-    const auto ok = echo(300e-6F, 1000.0F, 0.0F, 7);
+    const auto ok = echo(160e-6F, 1000.0F, 0.0F, 7);
     TEST_ASSERT_EQUAL_UINT8(2, dsp::next_gain(2, dsp::analyze(ok.data(), kN, p, scratch.data())));
 
-    // an echo already high at the window start (direct-path leak / ringing) is rejected, not mistimed
-    const auto early = echo(120e-6F, 1000.0F, 0.0F, 8);
+    // ring-down / direct-path leakage still ringing at the window start (k_min = 115 us) is rejected, not mistimed:
+    // an echo arriving at 60 us is well into its envelope by the time the search window opens
+    const auto early = echo(60e-6F, 1000.0F, 0.0F, 8);
     TEST_ASSERT_FALSE(dsp::analyze(early.data(), kN, p, scratch.data()).ok);
 }
 
@@ -189,7 +209,7 @@ void test_rain_detector_ignores_burst_window(void) {
         t += 20;
     };
     for (int i = 0; i < 5000; ++i) feed(1650.0F, false);
-    // 40 kHz burst pickup aliased to 10 kHz, 200 mV, during a 0.7 ms capture + 1 ms ring-down window
+    // 40 kHz burst pickup aliased to 10 kHz, 200 mV, during a 0.4 ms capture + 1 ms ring-down window
     for (int i = 0; i < 85; ++i) {
         feed(1650.0F + 200.0F * std::sin(2.0F * kPi * 10000.0F * static_cast<float>(i) * 20e-6F), true);
     }
@@ -282,7 +302,8 @@ int main(void) {
     RUN_TEST(test_crc8_matches_sensirion_vector);
     RUN_TEST(test_arrival_is_gain_invariant);
     RUN_TEST(test_reciprocal_delay_is_subsample_and_slip_free);
-    RUN_TEST(test_wind_end_to_end_on_a_reflected_path);
+    RUN_TEST(test_wind_end_to_end_on_a_direct_path);
+    RUN_TEST(test_noise_floor_ignores_transmit_burst);
     RUN_TEST(test_no_echo_clipping_and_gain_control);
     RUN_TEST(test_rain_detector_impacts);
     RUN_TEST(test_rain_detector_ignores_burst_window);

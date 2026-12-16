@@ -42,7 +42,7 @@ CROWN_Y1 = ENV["top_crown"]["y_end"]
 RAISE = ENV.get("above_base_raise", 0.0)   # parts above the base are placed this much higher
 TOP_RAISE = ENV.get("above_pagoda_raise", 0.0)   # wind_tunnel deck and everything above it: a further lift
 UPPER = RAISE + TOP_RAISE
-TOP_BOARDS = ("reflector", "crown", "dome", "rain_ring")
+TOP_BOARDS = ("crown", "dome", "rain_ring")
 BASE_BOARDS = ("main", "power")
 
 MAIN_W = SPEC["boards"]["main"]["max_outline"]["width"]
@@ -210,16 +210,22 @@ def part_boxes():
                 "y0": min(p[1] for p in corners), "y1": max(p[1] for p in corners),
                 "z0": min(p[2] for p in corners), "z1": max(p[2] for p in corners),
             })
-    # Off-board 4x 40 kHz Ultrasonic Transducers (N, E, S, W at r=17.5 mm, flush from y=174.0 ceiling up to y=181.6 underside of `crown` PCB!)
+    # Off-board 4x 40 kHz Ultrasonic Transducers (N, E, S, W horizontal inside the RIBBON-BLADE v5 legs:
+    # Ø 14 x 9 mm can axis radial, face at r = 27.5 mm (direct path D = 55.0 mm), rear at r = 36.5 mm,
+    # acoustic centre at transducer_y (design frame 151.0 mm + UPPER)!)
     tr_r = ENV["wind_tunnel"]["transducer_radius"]
-    crown_bot_y = SPEC["boards"]["crown"]["y"] - SPEC["boards"]["crown"]["thickness"] + UPPER
+    y_xd = ENV["wind_tunnel"]["transducer_y"] + UPPER
     for name, deg in ENV["wind_tunnel"]["transducer_angles_deg"].items():
         rad = math.radians(deg)
-        tx, tz = tr_r * math.cos(rad), tr_r * math.sin(rad)
+        ux, uz = math.cos(rad), math.sin(rad)      # radial unit vector
+        px, pz = -uz, ux                            # lateral unit vector
+        corners = [(ux * r + px * lat, uz * r + ux * lat)
+                   for r in (tr_r, tr_r + 9.0) for lat in (-7.3, 7.3)]
         boxes.append({
             "board": "crown", "ref": f"XD_{name}", "side": "back", "footprint": "ULTRASONIC_14MM",
-            "x0": tx - 7.3, "x1": tx + 7.3, "y0": TUNNEL_Y1 + UPPER, "y1": crown_bot_y,
-            "z0": tz - 7.3, "z1": tz + 7.3,
+            "x0": min(c[0] for c in corners), "x1": max(c[0] for c in corners),
+            "y0": y_xd - 7.3, "y1": y_xd + 7.3,
+            "z0": min(c[1] for c in corners), "z1": max(c[1] for c in corners),
         })
     # Off-board Plantower PMSA003I particulate module lying face-down on its duct chambers (left half of the bay)
     boxes.append({
@@ -272,8 +278,8 @@ def standoffs(board):
     cfg = SPEC["boards"][board]
     w, h = cfg["max_outline"]["width"], cfg["max_outline"]["height"]
     if board == "crown":
-        # 4 posts at r = 16 mm, 22.5 deg off the transducer axes: clear of the barrels, the strut nut pockets on the
-        # diagonals, the floor vents and the PCB notches (rotationally symmetric).
+        # 4 posts at r = 16 mm, 22.5 deg off the transducer axes: clear of the M14 ring-nut seats on the
+        # cardinal axes (inner nut radius 24.3 mm), the floor vents and the PCB notches (rotationally symmetric).
         local_pts = [(w / 2 + 16.0 * math.cos(math.radians(a)), h / 2 + 16.0 * math.sin(math.radians(a)))
                      for a in (22.5, 112.5, 202.5, 292.5)]
         pts = []

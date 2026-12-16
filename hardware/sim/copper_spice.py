@@ -6,7 +6,7 @@ Strictly independent of the schematic/circuit generator (`hardware/circuits/`):
   - Asserts `GetConnectivity().GetUnconnectedCount(False) == 0` on every board.
   - Reconstructs electrical nodes from scratch via Union-Find over physical copper tracks, vias, filled zone islands
     and pads, including copper trace resistance `R` and microstrip/stripline capacitance `C` parasitics.
-  - Stitches board-to-board headers (`crown J10 <-> dome J1`, `probe J2 <-> reflector J1`) strictly by 3D `(X, Z)`
+  - Stitches board-to-board headers (`crown J10 <-> dome J1`) strictly by 3D `(X, Z)`
     mating pad coordinates, and cable harnesses by physical wire gauge R/C from `cable_length_mm`.
   - Runs `.op`, `.ac`, `.noise` (`setplot noise1`), and `.tran` in-process via `libngspice.so.0` (`ctypes`) using
     smooth `C^inf` `tanh()` macromodels (bounded arguments `<= 10`, all sub-units of multi-unit ICs instantiated,
@@ -657,6 +657,28 @@ RSW_AVG sw_t sw 0.25
 B_IVIN  vin gnd I = smax(0.0, V(sw_t, sw) / 0.25) * smin(1.0, smax(0.0, V(sw, gnd)) / smax(1.0, V(vin, gnd))) + 140u * V(en_ok)
 .ends
 
+* AeroSemi MT3608 1.2 MHz, 4 A-switch averaged PWM boost macromodel (SOT-23-6 + averaged boost-diode port):
+* 1=SW (L2 input), 2=GND, 3=FB, 4=EN, 5=IN, 6=NC, 7=SW_BOOST (feeds real PCB D2 anode -> +12V_BOOST -> F1 -> +12V_HEAT).
+* Requires real copper L2 continuity (V(sw) > 2 V), real forward D2 polarity on SW, and real external R9/R10 FB divider (VREF = 0.600 V).
+* Draws real energy-conserved input current I_L = I_out * V_out / (0.88 * V_sw) out of SW through L2 from +5V!
+.subckt MP_MT3608 sw gnd fb en vin nc sw_boost
+RNC nc gnd 100Meg
+REN en gnd 10Meg
+B_EN en_ok 0 V = step01(V(en, gnd) - 1.5, 0.15) * step01(V(vin, gnd) - 2.2, 0.25) * step01(V(sw, gnd) - 1.8, 0.35)
+* Error amplifier (VREF = 0.600 V) with internal dominant-pole compensation (CCOMP = 10 nF -> ~5.5 kHz UGBW, ~88 deg PM)
+VCOMP_REF comp_bias gnd DC 0.85
+RO_EA comp comp_bias 1.5Meg
+CCOMP comp gnd 10n
+B_EA gnd comp I = V(en_ok) * 350u * stanh(0.600 - V(fb, gnd)) - (V(comp, gnd) - smin(2.3, smax(0.2, V(comp, gnd)))) / 100.0
+* Boost output stage driving D2 anode (passes V(sw) when disabled, boosts to V_reg when enabled)
+B_BOOST sw_src gnd V = V(en_ok) * smax(V(sw, gnd), 26.0 * step01(V(comp, gnd) - 1.15, 0.45)) + (1.0 - V(en_ok)) * V(sw, gnd)
+RBOOST sw_src sw_boost 0.20
+* Real input-power conservation through L2 (referenced to bypassed V(vin) to avoid unphysical L2-vs-1/V(sw) MHz ringing)
+CSW sw gnd 100p
+B_ISW sw gnd I = V(en_ok) * smax(0.0, V(sw_src, sw_boost) / 0.20) * smax(1.0, V(sw_boost, gnd) / smax(3.5, V(vin, gnd))) / 0.88
+B_IQ  vin gnd I = 1.6m * V(en_ok)
+.ends
+
 * 3.3 V LDO macromodels (AP2112K-3.3 SOT-23-5 & XC6206P332MR SOT-23) with smooth dropout, load current conservation & PSRR pole
 .subckt MP_AP2112K_3V3 vin gnd en nc vout
 RNC nc gnd 100Meg
@@ -721,6 +743,11 @@ def build_extracted_spice_deck(
 
     # 2. Emit every component on each board strictly from BOM `Value` + `MPN` and extracted copper pad nodes!
     for bname, eb in boards.items():
+        boost_sw_nodes = {
+            "0" if eb.pad_node[(r, "1")] == eb.gnd_node else eb.pad_node[(r, "1")]
+            for r, brow in eb.bom.items()
+            if brow["MPN"] == "MT3608" and (r, "1") in eb.pad_node
+        }
         for ref, row in sorted(eb.bom.items()):
             mpn = row["MPN"]
             val_str = row["Value"]
@@ -745,10 +772,11 @@ def build_extracted_spice_deck(
                 r_ntc = 10000.0 * math.exp(3950.0 * (1.0 / (temp_c + 273.15) - 1.0 / 298.15))
                 deck.lines.append(f"R_{bname}_{ref} {pnode('1')} {pnode('2')} {r_ntc:.4f}")
             elif pfx == "F":
-                # Littelfuse 2920L110/60V PTC resettable fuse: cold R_typ ~ 0.14 Ohm + copper trace R
+                # PTC resettable fuse cold R_typ: Littelfuse 2920L110/60V ~0.14 Ohm, Jinrui JK-mSMD075-33 ~0.20 Ohm
                 n1, n2 = pnode("1"), pnode("2")
                 r_cu = eb.net_trace_r_ohm.get(n1, 0.0) + eb.net_trace_r_ohm.get(n2, 0.0)
-                deck.lines.append(f"R_{bname}_{ref} {n1} {n2} {0.14 + r_cu:.5f}")
+                r_ptc = 0.20 if mpn == "JK-mSMD075-33" else 0.14
+                deck.lines.append(f"R_{bname}_{ref} {n1} {n2} {r_ptc + r_cu:.5f}")
             elif pfx == "C":
                 c_farad = parse_bom_value(val_str)
                 # Include realistic MLCC ESR (15 mOhm for >= 1 uF X7R/X5R, 50 mOhm for small C0G/X7R) via series node
@@ -759,8 +787,8 @@ def build_extracted_spice_deck(
                 deck.lines.append(f"C_{bname}_{ref} {int_nd} {n2} {c_farad:.6g}")
             elif pfx == "L":
                 l_henry = parse_bom_value(val_str)
-                # Datasheet DCR: ANR6045T8R2M ~ 48 mOhm, SRN6045TA-220M ~ 96 mOhm, MA5532-AE 100 uH ~ 1.6 Ohm (Q~34 @500kHz -> Rp via R26)
-                dcr = 1.60 if mpn == "MA5532-AE" else (0.048 if l_henry < 15e-6 else 0.096)
+                # Datasheet DCR: FXL0630-100-M 68 mOhm max, ANR6045T8R2M 48 mOhm, SRN6045TA-220M 96 mOhm, MA5532-AE 1.6 Ohm
+                dcr = 1.60 if mpn == "MA5532-AE" else (0.068 if mpn == "FXL0630-100-M" else (0.048 if l_henry < 15e-6 else 0.096))
                 n1, n2 = pnode("1"), pnode("2")
                 int_nd = f"ldcr_{bname}_{ref.lower()}"
                 deck.lines.append(f"RDCR_{bname}_{ref} {n1} {int_nd} {dcr}")
@@ -779,7 +807,10 @@ def build_extracted_spice_deck(
                 elif mpn == "SS14":
                     deck.lines.append(f"D_{bname}_{ref} {pnode('2')} {pnode('1')} D_SS14")
                 elif mpn in ("B360A-13-F", "SS36"):
-                    deck.lines.append(f"D_{bname}_{ref} {pnode('2')} {pnode('1')} D_B360A")
+                    anode = pnode("2")
+                    if anode in boost_sw_nodes:
+                        anode = f"swboost_{anode}"
+                    deck.lines.append(f"D_{bname}_{ref} {anode} {pnode('1')} D_B360A")
                 elif mpn == "BAV99,215":
                     deck.lines.append(f"X_{bname}_{ref} {pnode('1')} {pnode('2')} {pnode('3')} MP_BAV99")
                 elif mpn == "PSM712-LF-T7":
@@ -805,6 +836,9 @@ def build_extracted_spice_deck(
                 elif mpn == "TPS54360DDAR":
                     pins = " ".join(pnode(str(i)) for i in range(1, 10))
                     deck.lines.append(f"X_{bname}_{ref} {pins} MP_TPS54360")
+                elif mpn == "MT3608":
+                    pins = " ".join(pnode(str(i)) for i in range(1, 7))
+                    deck.lines.append(f"X_{bname}_{ref} {pins} swboost_{pnode('1')} MP_MT3608")
                 elif mpn == "AP2112K-3.3TRG1":
                     pins = " ".join(pnode(str(i)) for i in range(1, 6))
                     deck.lines.append(f"X_{bname}_{ref} {pins} MP_AP2112K_3V3")
@@ -849,7 +883,7 @@ def build_extracted_spice_deck(
                     deck.lines.append(f"RSENS_{bname}_{ref} {pnode(vdd_p[0])} {pnode(vdd_p[1])} {vdd_p[2]}")
 
     # 3. Stitch mated boards:
-    #    - `b2b_header` (`crown J10 <-> dome J1`, `probe J2 <-> reflector J1`): match strictly by 3D `(X, Z)` coordinates!
+    #    - `b2b_header` (`crown J10 <-> dome J1`): match strictly by 3D `(X, Z)` coordinates!
     #    - `cable` (`main <-> power`, `main <-> probe`, `main <-> crown`): wire R/C parasitics from `cable_length_mm`.
     stitch_idx = 0
     for lk in spec["boards"]["interconnects"]:

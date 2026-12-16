@@ -7,9 +7,9 @@
 
 // Seeed XIAO ESP32-C6 pin assignment on AeroMet V1 main board:
 //   D0  / GPIO0  = VIN_ADC    (ADC1_CH0: 12-32 V supply monitor via 100k/10k divider)
-//   D1  / GPIO1  = NTC_SENSE  (ADC1_CH1: reflector 10k NTC thermistor + SW1 SERVICE button)
+//   D1  / GPIO1  = SVC_SENSE  (ADC1_CH1: SW1 SERVICE button pulls the 10k pull-up node low)
 //   D2  / GPIO2  = CROWN_BOOT0 (crown STM32 BOOT0: high + reset = ROM I2C bootloader)
-//   D3  / GPIO21 = HEAT_PWM   (LEDC PWM driving AO3400A reflector de-icing heater MOSFET)
+//   D3  / GPIO21 = (unused; the reflector de-icing heater and its PWM were removed in RIBBON-BLADE v5)
 //   D4  / GPIO22 = I2C_SDA    (crown STM32 0x2A, BMP585, LSM6DS3, ADS1115, PMSA003I, SHT40, SGP41, SCD41, LTR390,
 //                              TSL25911, GUVB-C31SM, MMC5983MA)
 //   D5  / GPIO23 = I2C_SCL    (I2C clock, 100 kHz standard mode for every device)
@@ -28,11 +28,10 @@ constexpr gpio_num_t fab_sw_pin = GPIO_NUM_9;
 constexpr gpio_num_t vin_adc_pin = GPIO_NUM_0;
 constexpr adc_channel_t vin_adc_channel = ADC_CHANNEL_0;
 
-constexpr gpio_num_t ntc_sense_pin = GPIO_NUM_1;
-constexpr adc_channel_t ntc_adc_channel = ADC_CHANNEL_1;
+constexpr gpio_num_t svc_sense_pin = GPIO_NUM_1;   // SW1 service button (active low on the 10k pull-up node)
+constexpr adc_channel_t svc_adc_channel = ADC_CHANNEL_1;
 
 constexpr gpio_num_t crown_boot0_pin = GPIO_NUM_2;
-constexpr gpio_num_t heat_pwm_pin = GPIO_NUM_21;
 constexpr gpio_num_t i2c_sda_pin = GPIO_NUM_22;
 constexpr gpio_num_t i2c_scl_pin = GPIO_NUM_23;
 constexpr gpio_num_t rs485_tx_pin = GPIO_NUM_16;
@@ -61,7 +60,6 @@ constexpr std::uint8_t i2c_addr_pmsa003i = 0x12;  // Plantower PMSA003I in the b
 constexpr std::uint8_t i2c_addr_lsm6ds3 = 0x6A;
 constexpr std::uint8_t i2c_addr_ads1115 = 0x48;  // main U4 heater power monitor
 constexpr std::uint8_t i2c_addr_dome_adc = 0x49;  // photodiode dome U3 ADS1115 (UV-B / UV-A transimpedance outputs)
-constexpr float refl_shunt_ohm = 0.1F;    // main R16 (reflector heater return)
 constexpr float probe_shunt_ohm = 1.0F;   // main R17 (probe heater return, CO2_HEAT_RTN)
 constexpr float rail5_divider = 2.0F;     // main R24/R25 (+5V electronics rail), 10k/10k
 constexpr float rail_heat_divider = 4.0F; // main R20/R21 (+12V_HEAT heater rail), 30k/10k
@@ -77,7 +75,7 @@ constexpr bool usb_pin(gpio_num_t pin) {
 
 constexpr bool pins_distinct() {
     const gpio_num_t pins[] = {
-        vin_adc_pin, ntc_sense_pin, crown_boot0_pin, heat_pwm_pin,
+        vin_adc_pin, svc_sense_pin, crown_boot0_pin,
         i2c_sda_pin, i2c_scl_pin,   rs485_tx_pin,    rs485_rx_pin,
         rs485_de_pin, crown_irq_pin, crown_nrst_pin,
         rf_switch_power_pin,        rf_antenna_select_pin,

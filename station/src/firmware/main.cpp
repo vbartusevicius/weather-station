@@ -109,7 +109,6 @@ crown::RainEvent g_last_rain{};
 std::uint32_t g_rain_events = 0, g_strike_events = 0, g_disturber_events = 0;
 bool g_crown_bursts = true;
 firmware::AnalogFrontEnd g_adc;
-firmware::HeaterPwm g_heater;
 firmware::Storage g_storage;
 firmware::PartitionFlash g_flash;   // "storage" data partition
 history::HistoryStore g_store;      // closed hours (14 d) and days (6 months) on raw flash
@@ -224,18 +223,16 @@ void task_slow_i2c(void*) {
             const std::uint32_t phase = tick % 10;
             float v = 0.0F;
             if (phase == 1) {
-                g_heatmon.start(0, R::Fs256mV);
-            } else if (phase >= 2 && phase <= 5) {
+                g_heatmon.start(1, R::Fs256mV);   // AIN1: probe heater shunt (AIN0 / MON_REFL removed in v5)
+            } else if (phase >= 2 && phase <= 4) {
                 const bool ok = g_heatmon.read(v);
-                if (phase == 2) g_heatmon.start(1, R::Fs256mV);
-                if (phase == 3) g_heatmon.start(2, R::Fs4096mV);
-                if (phase == 4) g_heatmon.start(3, R::Fs4096mV);
+                if (phase == 2) g_heatmon.start(2, R::Fs4096mV);   // AIN2: +12V_HEAT rail
+                if (phase == 3) g_heatmon.start(3, R::Fs4096mV);   // AIN3: +5V logic rail
                 if (ok) {
                     Lock l;
-                    if (phase == 2) g_raw.power.refl_heater_a.set(v / b::refl_shunt_ohm, t);
-                    if (phase == 3) g_raw.power.probe_heater_a.set(v / b::probe_shunt_ohm, t);
-                    if (phase == 4) g_raw.power.rail_heat.set(v * b::rail_heat_divider, t);
-                    if (phase == 5) g_raw.power.rail_5v_logic.set(v * b::rail5_divider, t);
+                    if (phase == 2) g_raw.power.probe_heater_a.set(v / b::probe_shunt_ohm, t);
+                    if (phase == 3) g_raw.power.rail_heat.set(v * b::rail_heat_divider, t);
+                    if (phase == 4) g_raw.power.rail_5v_logic.set(v * b::rail5_divider, t);
                 }
             }
         }
@@ -488,26 +485,23 @@ void task_crown(void*) {
 }
 
 // ------------------------------------------------------------------------------------------------
-// Acquisition: analog (supply voltage, reflector NTC / service button)
+// Acquisition: analog (supply voltage, SW1 service button on the SVC_SENSE node)
 // ------------------------------------------------------------------------------------------------
 void task_analog(void*) {
     std::uint32_t last_second = now_ms();
     for (;;) {
         g_adc.pump(50);
         const std::uint32_t t = now_ms();
-        float vin_mv = 0.0F, ntc_mv = 0.0F;
+        float vin_mv = 0.0F, svc_mv = 0.0F;
         const bool second = t - last_second >= 1000U;
-        const bool means = second && g_adc.take_means(vin_mv, ntc_mv);
+        const bool means = second && g_adc.take_means(vin_mv, svc_mv);
         if (second) {
             Lock l;
             last_second = t;
             g_raw.power.rain_adc_ok = g_crown.present();   // rain is digitised on the crown
             if (means) {
-                g_raw.power.vin_v.set(heater::DeIcingHeaterController::decode_supply_voltage_v(static_cast<std::uint16_t>(vin_mv)), t);
-                g_raw.power.service_button = ntc_mv < heater::DeIcingHeaterController::kServiceBtnThresholdMv;
-                if (!g_raw.power.service_button) {
-                    g_raw.power.reflector_c.set(heater::DeIcingHeaterController::decode_ntc_temperature_c(static_cast<std::uint16_t>(ntc_mv)), t);
-                }
+                g_raw.power.vin_v.set(heater::decode_supply_voltage_v(static_cast<std::uint16_t>(vin_mv)), t);
+                g_raw.power.service_button = svc_mv < heater::kServiceBtnThresholdMv;
             }
         }
         if (!g_adc.running()) {
@@ -653,7 +647,6 @@ void task_pipeline(void*) {
                 if (tier == history::Tier::Hour) persist_history();
             }
         }
-        g_heater.set_duty_pct(d.controls.heater_duty_pct);
         state = telemetry::TelemetryFormatter::build_state_json(d, STATION_FW_VERSION, g_net.wifi_info());
         ws_broadcast(state);
         {
@@ -1030,7 +1023,7 @@ esp_err_t handle_action(httpd_req_t* req) {
         const bool on = std::strcmp(action, "crown_bursts_on") == 0;
         crown::ConfigBlock cc{};
         cc.quads_per_s = on ? 4 : 0;
-        cc.burst_cycles = 8;
+        cc.burst_cycles = 4;
         cc.as3935_outdoor = g_cfg.as3935_indoor ? 0 : 1;
         cc.as3935_min_strikes = 1;
         cc.rain_trigger_mv = 40;
@@ -1260,14 +1253,13 @@ extern "C" void app_main(void) {
     if (g_crown.present()) {
         crown::ConfigBlock cc{};
         cc.quads_per_s = 4;
-        cc.burst_cycles = 8;
+        cc.burst_cycles = 4;
         cc.as3935_outdoor = g_cfg.as3935_indoor ? 0 : 1;
         cc.as3935_min_strikes = 1;
         cc.rain_trigger_mv = 40;
         g_crown.send_config(cc);
     }
     g_adc.begin();
-    g_heater.begin(b::heat_pwm_pin);
 
     g_net.begin(g_cfg);
     start_http();

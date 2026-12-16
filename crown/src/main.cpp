@@ -21,12 +21,12 @@
 
 namespace {
 
-constexpr crown::FirmwareVersion kVersion{0, 3, 0};   // 0.3: PGA biased at VREF, burst end fix, rain blanking
+constexpr crown::FirmwareVersion kVersion{0, 4, 0};   // 0.4: direct-path D=55 mm 4-cycle burst, tightened capture window
 // OPAMP1 PGA "inverting input used as bias" (VINM0 = PA3 = US_VREF): Vout = G (Vin - VREF) + VREF. These bits live in
 // the PGGAIN field together with the gain, so every gain change must keep them.
 constexpr std::uint32_t kPgaConnect = OPAMP_PGA_CONNECT_INVERTINGINPUT_IO0_BIAS;
 constexpr std::uint32_t kRainBlankTailSamples = 50;   // 1 ms ring-down after the capture (50 kSPS)
-constexpr std::size_t kEchoN = 1400;          // 0.7 ms at 2 MSPS (latest arrival: 60 m/s head wind at -40 C)
+constexpr std::size_t kEchoN = 800;           // 0.40 ms at 2 MSPS (latest arrival: 60 m/s head wind at -40 C on the 55 mm path)
 constexpr float kFs = 2.0e6F;
 constexpr std::uint32_t kTimerHz = 170000000U;
 constexpr std::uint32_t kBootMagic = 0xB007C0DEU;
@@ -52,7 +52,7 @@ volatile std::uint32_t g_as_irq_ms = 0;
 volatile std::uint32_t g_lco_edges = 0;
 volatile bool g_lco_counting = false;
 std::uint32_t g_rain_us = 0;
-std::uint8_t g_gain[4] = {1, 1, 1, 1};   // x4: ~1.4 Vpp for the expected ~50 mV echo (hardware/sim)
+std::uint8_t g_gain[4] = {0, 0, 0, 0};   // x2: the 55 mm direct path echoes strong; AGC raises it if needed
 // Rain samples are counted from the start of the circular DMA; bursts blank [g_blank_from, g_blank_to).
 volatile std::uint32_t g_rain_full = 0;   // completed passes over g_rain_buf (256 samples each)
 std::uint32_t g_rain_index = 0;            // absolute index of the next sample handed to rain_process()
@@ -152,7 +152,7 @@ void tim8_init() {
     htim8.Init.Prescaler = 0;
     htim8.Init.CounterMode = TIM_COUNTERMODE_UP;
     htim8.Init.Period = kTimerHz / 40000U - 1U;
-    htim8.Init.RepetitionCounter = 7;
+    htim8.Init.RepetitionCounter = 3;      // 4 x 25 us = 100 us burst
     htim8.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
     if (HAL_TIM_PWM_Init(&htim8) != HAL_OK) error_loop();
     if (HAL_TIM_OnePulse_Init(&htim8, TIM_OPMODE_SINGLE) != HAL_OK) error_loop();
@@ -432,7 +432,7 @@ bool shoot(std::uint8_t path, std::int16_t* out) {
     set_gain(g_gain[path]);
     HAL_GPIO_WritePin(GPIOC, kEnPin[tx], GPIO_PIN_SET);
     __HAL_TIM_SET_AUTORELOAD(&htim8, kTimerHz / 40000U - 1U);
-    htim8.Instance->RCR = static_cast<std::uint32_t>(g_bank.config().burst_cycles - 1U);
+    htim8.Instance->RCR = static_cast<std::uint32_t>(g_bank.config().burst_cycles - 1U);   // 4 cycles -> RCR 3
     htim8.Instance->EGR = TIM_EGR_UG;           // load RCR
     HAL_Delay(1);                                 // mux / PGA settle, driver enable
     g_echo_done = false;
@@ -475,8 +475,8 @@ void measure_quad(std::uint32_t seq) {
     crown::dsp::EchoParams p{};
     p.fs_hz = kFs;
     p.t0_s = 0.0F;
-    p.min_tof_s = 150e-6F;     // 96 mm V-path at 50 C and 60 m/s head wind is still > 200 us
-    p.max_tof_s = 700e-6F;
+    p.min_tof_s = 115e-6F;     // 55 mm direct path at +50 C / 60 m/s head wind arrives ~131 us
+    p.max_tof_s = 280e-6F;     // -40 C arrival ~200 us; headroom without letting late ringing in
     for (std::uint8_t pair = 0; pair < 2; ++pair) {
         const std::uint8_t a = static_cast<std::uint8_t>(2 * pair), b = static_cast<std::uint8_t>(a + 1);
         for (std::uint8_t k = 0; k < 2; ++k) {

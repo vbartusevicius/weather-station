@@ -210,7 +210,7 @@ class Handler(BaseHTTPRequestHandler):
                     "ha_prefix": "homeassistant",
                     "mqtt_interval_s": 10,
                     "mqtt": {"configured": True, "connected": True, "state_topic": "aeromet/sim000/state", "node_id": "sim000"},
-                    "crown": {"present": True, "embedded_fw": "0.3.0", "auto_update": "not needed"},
+                    "crown": {"present": True, "embedded_fw": "0.4.0", "auto_update": "not needed"},
                     "ota": {"version": "sim", "running": "ota_0", "max_bytes": 1835008},
                     "rs485": {
                         "address": 0, "baud": 115200, "lines": 42, "ignored": 0, "pings": 2, "states": 40,

@@ -7,8 +7,8 @@ namespace station {
 namespace wind {
 
 float StillAirCalibrator::path_length_m() {
-    const float half_d = 0.5F * UltrasonicWindSolver::kTransducerSeparationM;
-    return 2.0F * std::sqrt(half_d * half_d + UltrasonicWindSolver::kReflectorGapM * UltrasonicWindSolver::kReflectorGapM);
+    // RIBBON-BLADE v5: direct face-to-face path, no reflector V-bounce.
+    return UltrasonicWindSolver::kTransducerSeparationM;
 }
 
 float StillAirCalibrator::sound_speed_m_s(float air_temp_c, float rh_pct, float pressure_hpa) {
