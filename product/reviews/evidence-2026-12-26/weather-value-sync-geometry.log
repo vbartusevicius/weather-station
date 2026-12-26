@@ -1,0 +1,14 @@
+/tmp/gate/weather-power-before-values.kicad_pcb /Users/valentinas/Projects/weather-station/hardware/layout/v1/power/power.kicad_pcb
+segment 248 248 missing 0 extra 0 MATCH
+via 25 25 missing 0 extra 0 MATCH
+zone 8 8 missing 0 extra 0 MATCH
+footprint 33 33 missing 0 extra 0 MATCH
+edge 4 4 missing 0 extra 0 MATCH
+VERDICT MATCH
+/tmp/gate/weather-panel-before-values.kicad_pcb /Users/valentinas/Projects/weather-station/hardware/releases/v1/panel/panel.kicad_pcb
+segment 1903 1903 missing 0 extra 0 MATCH
+via 235 235 missing 0 extra 0 MATCH
+zone 35 35 missing 0 extra 0 MATCH
+footprint 217 217 missing 0 extra 0 MATCH
+edge 110 110 missing 0 extra 0 MATCH
+VERDICT MATCH

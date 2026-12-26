@@ -9,15 +9,13 @@ portfolio_priority: 1
 stage: P2_EVT_PRE_ORDER
 physical_units_built: 0
 units_sold: 0
-last_pulse_date: "2026-12-16"
-next_action: "Print 1x RIBBON-BLADE v5 universal leg fit-test + run physical waterproofing/acoustic bench tests (product/reviews/waterproofing-audit-2026-12-16.md T1-T6 + ~EUR 30 direct-path D=55 mm 4-cycle SNR test), then pull fresh JLCPCB 5-board panel (reflector removed) + JLC3DP PA12 + PTFE turning quotes before EVT order"
+last_pulse_date: "2026-12-26"
+next_action: "Run the acoustic D=55 mm test and waterproofing T1-T6, obtain missing JLCPCB/JLC3DP/PTFE quotes, then repeat the gate review before any payment"
 
 open_blockers:
-  - "B5 final vendor checkout quotes open: refreshed JLCPCB upload quote needed for 5-board panel (reflector removed, 133.6 x 61.8 mm), JLC3DP 8-plate PA12 quote for RIBBON-BLADE v5 enclosure, and owner's external PTFE dome turning quotes pending"
-  - "0 physical units built or bench-validated (bench/results/ absent; Q1-Q4, Q6, N9-N10, S1-S5 + waterproofing-audit T1-T6 fluorescein rain, 250 mm H2O sump head, freeze-thaw, 500 VDC wet IR unmeasured)"
-  - "Small-batch COGS pressure: Extended JLC parts + hand-fit PCB parts (B2 resolved as owner hand-solder for first EVT) + manual assembly/PU sealing labor (re-baseline qty_5/50/500 economics after reflector PCB removal)"
-  - "EU CE/RED/EMC/RoHS/WEEE/GPSR compliance dossier drafted (product/compliance/dossier-2026-12-03.md); update for reflector-free BOM & direct-path enclosure; accredited lab quote pending before commercial sales"
-
+  - "NO-GO: zero acoustic or waterproofing bench measurements in bench/results/"
+  - "Vendor checkout quotes missing for refreshed panel, enclosure plates and PTFE dome"
+  - "Power board has only one compliant panel tab (strict geometry limitation)"
 digital_polish_check:
   status: DRIFTING
   last_10_commits_physical_progress: false
@@ -29,7 +27,7 @@ current_gate:
   criteria:
     pcb_drc_and_release_current:
       status: PASS
-      evidence: "Docker baseline 2026-12-16: EDA tests 175/175 PASS, test_boards_routed + test_release_current 22/22 PASS, hardware/releases/v1/*/drc.json (8/8 boards & 133.6x61.8 mm panel: 0 DRC, 0 unrouted, reflector removed)"
+      evidence: "Docker baseline 2026-12-26: EDA tests 203 passed + 1 strict xfail, test_boards_routed + test_release_current PASS, hardware/releases/v1/*/drc.json (8/8 boards & 124.0x97.5 mm panel: 0 DRC, 0 unrouted, reflector removed)"
     cad_fit_and_print_rules:
       status: PASS
       evidence: "Docker baseline 2026-12-16: RIBBON-BLADE v5 universal legs + P0 waterproofing fixes (enclosed F1 seal groove, F2 ID15x1.5 stud glands, external F3 weep above 15-deg dome, F4 upper stud wet/dry partition, F5 PU trough, F6 blind cap O-ring seats, R1 zero-interference collar); pytest mechanical/tests 39/39 PASS + lint check . PASS"
@@ -91,6 +89,8 @@ reviews:
     variant: v1
     verdict: "CONDITIONAL_FIX (P0 F1-F6 & R1 implemented in CAD; T1-T6 physical rain/pressure/freeze-thaw/wet-IR bench tests still required)"
     file: "product/reviews/waterproofing-audit-2026-12-16.md"
+  - date: "2026-12-26"
+    file: "product/reviews/gate-EVT-2026-12-26.md"
 orders:
   - date: "2026-12-03"
     qty: 5
@@ -104,6 +104,6 @@ bench_results: []
 
 manufacturing_finish:
   environment: "Outdoor rooftop UV/rain/freeze (-30..+60 C, 24/7 direct sun)"
-  pcb_finish: "ENIG-RoHS mandatory on panel (6 boards, 4L 1.6 mm) & rain_ring (2L 1.6 mm) for fine-pitch QFN/LGA sensors & outdoor corrosion resistance"
+  pcb_finish: "ENIG-RoHS mandatory on panel (5 boards, 4L 1.6 mm) & rain_ring (2L 1.6 mm) for fine-pitch QFN/LGA sensors & outdoor corrosion resistance"
   pcb_conformal_coat: "Mandatory NON-SILICONE polyurethane (PU) conformal coat only (e.g. Electrolube APL / Kontakt Chemie Plastik 70); NEVER silicone (siloxane vapor permanently poisons SGP41 VOC/NOx sensor); mask SHT40/BMP585/SGP41/SCD41/UV apertures & connectors"
   enclosure_3dp: "UV-stabilized white/light ASA (own FDM ~EUR 45/5u, saves EUR 400-600 vs outsourced) OR MJF/SLS PA12 finished with 2x coats UV-blocking matte white/clearcoat (uncoated PA12 chalks/yellows outdoors); default optics = uncoated double-domed sapphire watch glass"

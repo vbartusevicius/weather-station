@@ -1,7 +1,7 @@
 Designator,LCSC,Manufacturer part,JLCPCB footprint,Layer,KiCad rotation,JLCPCB rotation,Stock,Library,Result
-C1,C49678,CC0805KRX7R9BB104,C0805,Bottom,90,90,,base,lands pin for pin
-C2,C49678,CC0805KRX7R9BB104,C0805,Bottom,90,90,,base,lands pin for pin
-C3,C49678,CC0805KRX7R9BB104,C0805,Bottom,0,180,,base,lands pin for pin
+C1,C28233,CL21B104KCFNNNE,C0805,Bottom,90,90,,base,lands pin for pin
+C2,C28233,CL21B104KCFNNNE,C0805,Bottom,90,90,,base,lands pin for pin
+C3,C28233,CL21B104KCFNNNE,C0805,Bottom,0,180,,base,lands pin for pin
 C4,C1710,CL21B103KBANNNC,C0805,Bottom,0,180,,base,lands pin for pin
 C5,C1729,CL21B223KBANNNC,C0805,Bottom,0,180,,base,lands pin for pin
 C6,C28323,CL21B105KBFNNNE,C0805,Bottom,0,180,,base,lands pin for pin

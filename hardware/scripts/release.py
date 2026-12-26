@@ -161,8 +161,8 @@ def main(version, boards=BOARDS + LEGACY):
                   f"for {', '.join(turned) or 'none'}; bottom side: {', '.join(bottom) or 'none'} "
                   "(confirm these in JLCPCB's placement preview)")
     if not failed and set(BOARDS) <= set(boards):
-        # the legacy boards ride along on the panel (break them off, or skip their assembly) when released together
-        panel_boards = BOARDS + tuple(b for b in LEGACY if b in boards)
+        # legacy boards keep their single-board releases but are not panelled or ordered
+        panel_boards = BOARDS
         panel_problems = panelize.build_panel(VARIANT, panel_boards, root, board_checks)
         if panel_problems:
             failed = True

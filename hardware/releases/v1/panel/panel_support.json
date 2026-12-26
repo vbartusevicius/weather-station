@@ -1,0 +1,86 @@
+{
+  "main": {
+    "tabs": 2,
+    "sides": [
+      "right",
+      "top"
+    ],
+    "max_point_to_tab_mm": 32.243,
+    "farthest_point": [
+      85.0,
+      59.0
+    ],
+    "tab_centroid": [
+      105.025,
+      31.025
+    ],
+    "centroid_offset_mm": 4.483
+  },
+  "crown": {
+    "tabs": 3,
+    "sides": [
+      "left",
+      "right"
+    ],
+    "max_point_to_tab_mm": 45.55,
+    "farthest_point": [
+      67.0,
+      7.0
+    ],
+    "tab_centroid": [
+      27.0,
+      42.217
+    ],
+    "centroid_offset_mm": 11.279
+  },
+  "dome": {
+    "tabs": 2,
+    "sides": [
+      "left",
+      "right"
+    ],
+    "max_point_to_tab_mm": 10.711,
+    "farthest_point": [
+      14.595,
+      86.56
+    ],
+    "tab_centroid": [
+      14.711,
+      78.78
+    ],
+    "centroid_offset_mm": 0.116
+  },
+  "probe": {
+    "tabs": 3,
+    "sides": [
+      "bottom",
+      "left"
+    ],
+    "max_point_to_tab_mm": 22.843,
+    "farthest_point": [
+      83.0,
+      34.5
+    ],
+    "tab_centroid": [
+      73.7,
+      77.85
+    ],
+    "centroid_offset_mm": 15.521
+  },
+  "power": {
+    "tabs": 1,
+    "sides": [
+      "left"
+    ],
+    "max_point_to_tab_mm": 30.816,
+    "farthest_point": [
+      52.7,
+      90.5
+    ],
+    "tab_centroid": [
+      24.2,
+      78.78
+    ],
+    "centroid_offset_mm": 14.283
+  }
+}

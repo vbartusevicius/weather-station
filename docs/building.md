@@ -53,7 +53,7 @@ Every board folder (and `panel/`) carries the same set; pick by fab house:
 | `<board>_hand_fit.csv`: parts JLCPCB does not stock | — | — | — | hand-fit |
 
 - **Panel or single boards?** The breakaway `panel` suits JLCPCB and PCBWay ("panel by customer"). AISLER and
-  Eurocircuits panelise themselves: order the six boards individually there (each folder has the full set).
+  Eurocircuits panelise themselves: order the active five boards (plus `rain_ring` or legacy alternatives where needed) individually there (each folder has the full set).
 - **Parts:** the generic BOM lists every part by MPN. The `assembly` column marks the few that JLCPCB does not stock
   (`AS3935`, `MA5532-AE`, `GUVB-C21SD`, `GUVA-C22SD`, XIAO): turn-key houses usually source them by MPN; otherwise
   supply them or fit them by hand.
@@ -64,7 +64,7 @@ Every board folder (and `panel/`) carries the same set; pick by fab house:
 #### Breakaway panel (`hardware/releases/v1/panel/`) at JLCPCB
 
 1. **PCB Fabrication Settings (`panel/panel_gerbers.zip`):**
-   - **Base Material:** `FR-4` · **Layers:** `4` · **Dimensions:** panel `133.6 × 61.8 mm` ("Panel by Customer"; edge rails + fiducials: added by JLCPCB)
+   - **Base Material:** `FR-4` · **Layers:** `4` · **Dimensions:** panel `124.0 × 97.5 mm` ("Panel by Customer"; the panel already includes 5 mm rails, fiducials and tooling holes)
    - **PCB Thickness:** **`1.6 mm`** *(required — `probe_sleeve` slots, snap-clips and standoffs are sized for `1.6 mm`)*
    - **Surface Finish:** **`ENIG (Immersion Gold)`** *(essential for outdoor corrosion resistance on `probe`, `dome`, and `crown` instead of HASL tin/lead)*
    - **Impedance Control:** `Yes` → **`JLC04161H-7628`** (`4-layer 1.6 mm` standard stackup)

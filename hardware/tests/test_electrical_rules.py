@@ -130,3 +130,27 @@ def test_logic_levels_cross_domains(name, level, threshold, kind):
 @pytest.mark.parametrize("name,node,lo,hi", INPUT_RANGES)
 def test_comparator_and_opamp_inputs_in_range(name, node, lo, hi):
     assert lo + 0.2 <= node <= hi - 0.2, f"{name}: {node:.2f} V outside {lo:.2f}..{hi:.2f} V (0.2 V margin)"
+
+
+def test_tps54360_en_uvlo_divider_protects_en_at_tvs_clamp():
+    """TI TPS54360 SLVSBB4G: EN abs max 8.4 V (p5, 6.1); enable threshold 1.2 V typ (p7, 6.5);
+    EN pull-up 1.2 uA typ before enable and 1.2+3.4=4.6 uA typ while enabled (p7/p15, 7.3.7).
+    Datasheet URL: https://www.ti.com/lit/ds/symlink/tps54360.pdf
+    """
+    parts = {p["ref"]: p for p in json.loads((REPO / "hardware/build/v1/power/parts.json").read_text())}
+    assert parts["R1"]["value"] == "330k" and parts["R1"]["lcsc"] == "C17629"
+    assert parts["R1"]["mpn"] == "0805W8F3303T5E"
+    assert parts["R2"]["value"] == "47k" and parts["R2"]["lcsc"] == "C17713"
+    assert parts["R2"]["mpn"] == "0805W8F4702T5E"
+
+    r1, r2 = 330e3, 47e3
+    ratio = 1 + r1 / r2
+    ven, i1, ihys = 1.2, 1.2e-6, 3.4e-6
+    start = ven * ratio - i1 * r1
+    stop = ven * ratio - (i1 + ihys) * r1
+    clamp_en = (58.1 + (i1 + ihys) * r1) / ratio
+    worst_clamp_en = (58.1 + (1.8e-6 + 4.5e-6) * r1) / ratio
+    assert abs(start - 9.2) < 0.1, start
+    assert abs(stop - 8.1) < 0.1, stop
+    assert abs(clamp_en - 7.4) < 0.1, clamp_en
+    assert worst_clamp_en < 8.4 - 0.8, worst_clamp_en

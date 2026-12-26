@@ -28,6 +28,9 @@ def test_lcsc_order_has_one_line_per_number_and_every_board_part():
     elsewhere = csv.DictReader(io.StringIO(order_parts.render(FRESH["order_elsewhere.csv"])))
     ordered = {d for r in rows for d in r["Designators"].split()} | {d for r in elsewhere for d in r["Item"].split()}
     for board, r in order_parts.board_boms(RELEASE):
+        if board in order_parts.LEGACY:
+            assert not any(d.startswith(f"{board}:") for d in ordered), f"legacy board {board} must not be ordered"
+            continue
         if r["LCSC"]:
             assert {f"{board}:{x}" for x in r["Designators"].split(",")} <= ordered
 

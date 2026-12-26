@@ -38,3 +38,24 @@ def test_release_bundle_exists_and_is_drc_clean(board):
 @pytest.mark.parametrize("board", BOARDS)
 def test_released_kicad_pcb_matches_layout(board):
     assert (RELEASE_DIR / board / f"{board}.kicad_pcb").read_bytes() == layout_path(board).read_bytes()
+
+
+@pytest.mark.parametrize("board", (*BOARDS, "panel"))
+def test_release_pcb_values_match_bom(board):
+    import pcbnew
+
+    bdir = RELEASE_DIR / board
+    pcb = pcbnew.LoadBoard(str(bdir / f"{board}.kicad_pcb"))
+    pcb_values = {fp.GetReference(): fp.GetValue() for fp in pcb.GetFootprints()}
+    with open(bdir / f"{board}_bom.csv") as f:
+        rows = list(csv.DictReader(f))
+    bom_values = {}
+    for row in rows:
+        for ref in row["Designators"].split(","):
+            bom_values[ref.strip()] = row["Value"]
+    mismatches = {
+        ref: (pcb_values.get(ref), value)
+        for ref, value in bom_values.items()
+        if pcb_values.get(ref) != value
+    }
+    assert not mismatches

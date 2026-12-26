@@ -123,7 +123,7 @@
       "record": {
         "componentModelEn": "74HC4052D,653",
         "componentBrandEn": "Nexperia",
-        "componentSpecificationEn": "SOIC-16",
+        "componentSpecificationEn": "SO-16",
         "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2407241025_Nexperia-74HC4052D-653_C11350.pdf",
         "componentLibraryType": "expand",
         "attributes": [
@@ -1303,6 +1303,44 @@
         "1": "1"
       }
     },
+    "C17629": {
+      "record": {
+        "componentModelEn": "0805W8F3303T5E",
+        "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
+        "componentSpecificationEn": "0805",
+        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2205311830_UNI-ROYAL-Uniroyal-Elec-0805W8F3303T5E_C17629.pdf",
+        "componentLibraryType": "expand",
+        "attributes": [
+          {
+            "attribute_name_en": "Resistance",
+            "component_code": "C17629",
+            "attribute_value_name": "330kΩ"
+          },
+          {
+            "attribute_name_en": "Operating Temperature",
+            "component_code": "C17629",
+            "attribute_value_name": "-55℃~+155℃"
+          }
+        ]
+      },
+      "footprint": "R0805",
+      "pads": [
+        [
+          "2",
+          0.9999979999999742,
+          -0.0
+        ],
+        [
+          "1",
+          -0.9999979999999742,
+          -0.0
+        ]
+      ],
+      "pin_names": {
+        "2": "2",
+        "1": "1"
+      }
+    },
     "C17630": {
       "record": {
         "componentModelEn": "0805W8F3300T5E",
@@ -1732,33 +1770,6 @@
         "8": "ENB"
       }
     },
-    "C2044314": {
-      "record": {
-        "componentModelEn": "SRN6045TA-220M",
-        "componentBrandEn": "BOURNS",
-        "componentSpecificationEn": "SMD,6x6mm",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2410010302_BOURNS-SRN6045TA-220M_C2044314.pdf",
-        "componentLibraryType": "expand",
-        "attributes": []
-      },
-      "footprint": "IND-SMD_L6.0-W6.0",
-      "pads": [
-        [
-          "2",
-          2.4999949999999354,
-          -0.0
-        ],
-        [
-          "1",
-          -2.499995000000051,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
-      }
-    },
     "C20917": {
       "record": {
         "componentModelEn": "AO3400A",
@@ -1912,44 +1923,6 @@
           {
             "attribute_name_en": "Operating Temperature",
             "component_code": "C25271",
-            "attribute_value_name": "-55℃~+155℃"
-          }
-        ]
-      },
-      "footprint": "R0805",
-      "pads": [
-        [
-          "2",
-          0.9999979999999742,
-          -0.0
-        ],
-        [
-          "1",
-          -0.9999979999999742,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
-      }
-    },
-    "C26010": {
-      "record": {
-        "componentModelEn": "0805W8F3301T5E",
-        "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
-        "componentSpecificationEn": "0805",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010045_UNI-ROYAL-Uniroyal-Elec-0805W8F3301T5E_C26010.pdf",
-        "componentLibraryType": "base",
-        "attributes": [
-          {
-            "attribute_name_en": "Resistance",
-            "component_code": "C26010",
-            "attribute_value_name": "3.3kΩ"
-          },
-          {
-            "attribute_name_en": "Operating Temperature",
-            "component_code": "C26010",
             "attribute_value_name": "-55℃~+155℃"
           }
         ]
@@ -2131,7 +2104,13 @@
         "componentSpecificationEn": "MLPQ-16(4x4)",
         "dataManualUrl": "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2401291224_Sciosense-AS3935-BQFT_C3178344.pdf",
         "componentLibraryType": "expand",
-        "attributes": []
+        "attributes": [
+          {
+            "attribute_name_en": "Operating Temperature",
+            "component_code": "C3178344",
+            "attribute_value_name": "-40℃~+85℃"
+          }
+        ]
       },
       "footprint": "QFN-16_L4.0-W4.0-P0.65-TL-EP2.7",
       "pads": [
@@ -3739,44 +3718,6 @@
       "pin_names": {
         "1": "1",
         "2": "2"
-      }
-    },
-    "C49678": {
-      "record": {
-        "componentModelEn": "CC0805KRX7R9BB104",
-        "componentBrandEn": "YAGEO",
-        "componentSpecificationEn": "0805",
-        "dataManualUrl": "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_YAGEO-CC0805KRX7R9BB104_C49678.pdf",
-        "componentLibraryType": "base",
-        "attributes": [
-          {
-            "attribute_name_en": "Voltage Rating",
-            "component_code": "C49678",
-            "attribute_value_name": "50V"
-          },
-          {
-            "attribute_name_en": "Capacitance",
-            "component_code": "C49678",
-            "attribute_value_name": "100nF"
-          }
-        ]
-      },
-      "footprint": "C0805",
-      "pads": [
-        [
-          "2",
-          0.9999979999999742,
-          -0.0
-        ],
-        [
-          "1",
-          -0.9999979999999742,
-          -0.0
-        ]
-      ],
-      "pin_names": {
-        "2": "2",
-        "1": "1"
       }
     },
     "C51118": {

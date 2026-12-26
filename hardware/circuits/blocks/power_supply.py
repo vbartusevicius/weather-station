@@ -2,7 +2,7 @@
   1. `tps54360`: TI TPS54360DDAR 4.5-60 V, 3.5 A asynchronous buck (datasheet SLVSBB4G section 8.2) producing the
      +5V rail (17.5 W continuous capacity: feeds both electronics <= 0.8 A peak AND the +5V -> +12V_HEAT boost <= 2.05 A).
      f_sw = 610 kHz (RT = 150k Basic, 110 kHz above the AS3935 500 kHz band); catch diode SS36 (60 V, 3 A);
-     UVLO 470k / 100k (start ~7.5 V, stop ~6.5 V); L1 = 10 uH FXL0630-100-M (4.5 A Irms, 5.5 A Isat, 68 mOhm max,
+     UVLO 330k / 47k (start ~9.2 V, stop ~8.1 V); L1 = 10 uH FXL0630-100-M (4.5 A Irms, 5.5 A Isat, 68 mOhm max,
      molded shielded, -55..+125 C); COUT = 2x 47 uF 10 V (~40 uF eff); compensation 6k8 / 33 nF / 47 pF (PM >= 50 deg
      from light load up to 2.5 A); FB 27k / 5k1 -> 5.04 V.
   2. `mt3608_boost`: AeroSemi MT3608 1.2 MHz, 4 A internal-switch step-up converter (SOT-23-6, -40..+85 C) boosting
@@ -83,8 +83,8 @@ def tps54360(name, vin, vout, gnd, u, l, d, c, r, volts=5.0):
         x[1] += a
         x[2] += b
     fb_top, fb_bot = cfg["fb"]
-    ress = (("470k", vin, en, "TPS54360 EN UVLO top (470k/100k Basic -> ~7.5 V start, OFF at 6.5 V)"),
-            ("100k", en, gnd, "TPS54360 EN UVLO bottom"),
+    ress = (("330k", vin, en, "TPS54360 EN UVLO top (330k Extended/47k Basic -> ~9.2 V start, OFF at 8.1 V)"),
+            ("47k", en, gnd, "TPS54360 EN UVLO bottom"),
             (fb_top, vout, fb, f"TPS54360 FB top: VOUT = 0.8 * (1 + {fb_top} / {fb_bot}) = {volts:.2f} V"),
             (fb_bot, fb, gnd, "TPS54360 FB bottom"),
             ("150k", rt, gnd, "TPS54360 RT: ~610 kHz switching frequency (Basic, clear of 500 kHz AS3935)"),

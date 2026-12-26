@@ -1,7 +1,7 @@
 """Upload-ready parts orders for self-assembling one complete station, from a release folder.
 
-    order_lcsc.csv       LCSC BOM Tool: every assembled part of every board (legacy boards too, designators
-                         `dome_legacy:ref`), one line per LCSC number (quantities summed, designators `board:ref`),
+    order_lcsc.csv       LCSC BOM Tool: every assembled part of every active panel board,
+                         one line per LCSC number (quantities summed, designators `board:ref`),
                          + off-board electronics whose Part names an LCSC number
     order_elsewhere.csv  electronics the LCSC store does not sell: Mouser / Digi-Key / TME numbers (several per shop
                          allowed, the first is the preferred one) + other sources
@@ -33,7 +33,7 @@ sys.path.insert(0, str(REPO / "hardware/circuits"))
 from product_spec import load_spec
 
 _SPEC = load_spec()
-LEGACY = set(_SPEC["variants"][_SPEC["active_variant"]].get("legacy_boards", ()))   # alternatives, e.g. dome_legacy
+LEGACY = set(_SPEC["variants"][_SPEC["active_variant"]].get("legacy_boards", ()))   # released alone, never ordered
 STORE = REPO / "hardware/product/lcsc_store.yaml"
 LCSC_API = "https://wmsc.lcsc.com/ftps/wm/product/detail?productCode={}"
 LCSC_IN_PART = re.compile(r"\bLCSC (C\d+)\b")
@@ -89,6 +89,8 @@ def orders(release: Path) -> dict[str, list[list]]:
         line["refs"] += designators
 
     for board, r in board_boms(release):
+        if board in LEGACY:
+            continue
         if r["LCSC"]:
             add(r["LCSC"], int(r["Qty"]), r["MPN"], r["Value"], r["Package"], [f"{board}:{x}" for x in r["Designators"].split(",")])
     for p in csv.DictReader((release / "assembly_parts.csv").open()):
@@ -102,14 +104,6 @@ def orders(release: Path) -> dict[str, list[list]]:
         else:
             elsewhere.append([p["Item"], qty, p["Part"], every(MOUSER_IN_TEXT, *texts), every(DIGIKEY_IN_TEXT, *texts),
                               every(TME_IN_TEXT, *texts), p["Source"]])
-    # legacy-board parts without an LCSC number (e.g. the obsolete GUVB-C31SM): hand-fitted, bought elsewhere
-    legacy = store.get("legacy", {})
-    for board, r in board_boms(release):
-        if board in LEGACY and not r["LCSC"]:
-            src = legacy.get(r["MPN"], {})
-            elsewhere.append([f"{board}:{r['Designators'].replace(',', ' ')} {src.get('item', r['Value'])} (legacy board only)",
-                              int(r["Qty"]), f"{r['Manufacturer']} {r['MPN']}", src.get("mouser", ""), src.get("digikey", ""),
-                              src.get("tme", ""), src.get("source", "brokers only (not at LCSC / JLCPCB)")])
     for lcsc, (qty, refs) in sorted(moved.items()):
         a = away[lcsc]
         elsewhere.append([" ".join(sorted(refs)), qty, a["part"], a.get("mouser", ""), a.get("digikey", ""), a.get("tme", ""),

@@ -107,10 +107,10 @@ def test_main_and_power_rails_reverse_polarity_uvlo_and_backfeed():
     assert op_usb[v5] < 0.15, f"USB +5V_XIAO back-fed into main +5V rail ({op_usb[v5]:.3f} V) — D5 reversed/shorted?"
     assert 3.25 <= op_usb[v3_main] <= 3.35
 
-    # D. TPS54360 UVLO lockout below 6.25 V (at 5.5 V input) vs 12 V minimum input (MT3608 boost still holds 12.0 V!)
-    deck_uvlo = cs.build_extracted_spice_deck(("main", "power"), extra_lines=[f"V_ROOF {vin_raw} 0 DC 5.5"])
+    # D. TPS54360 UVLO lockout below the 9.2 V start threshold (at 9.0 V input) vs 12 V minimum input (MT3608 boost still holds 12.0 V!)
+    deck_uvlo = cs.build_extracted_spice_deck(("main", "power"), extra_lines=[f"V_ROOF {vin_raw} 0 DC 9.0"])
     op_uvlo = ng.run_op("\n".join(deck_uvlo.lines), [v5, v12])
-    assert op_uvlo[v5] < 0.15 and op_uvlo[v12] < 0.15, f"power rails failed to stay off under UVLO at 5.5 V: {op_uvlo}"
+    assert op_uvlo[v5] < 0.15 and op_uvlo[v12] < 0.15, f"power rails failed to stay off under UVLO at 9.0 V: {op_uvlo}"
 
     deck_12v = cs.build_extracted_spice_deck(("main", "power"), extra_lines=[f"V_ROOF {vin_raw} 0 DC 12.0"])
     op_12v = ng.run_op("\n".join(deck_12v.lines), [v5, v12, v3_probe])

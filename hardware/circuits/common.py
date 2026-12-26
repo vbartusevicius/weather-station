@@ -29,6 +29,7 @@ def block(name):
 PASSIVES = {
     ("R", "1R", "0805"): ("C25271", "UNI-ROYAL", "0805W8F100KT5E"),
     ("R", "470k", "0805"): ("C17709", "UNI-ROYAL", "0805W8F4703T5E"),
+    ("R", "330k", "0805"): ("C17629", "UNI-ROYAL", "0805W8F3303T5E"),
     ("R", "330R", "0805"): ("C17630", "UNI-ROYAL", "0805W8F3300T5E"),
     ("R", "680R", "0805"): ("C17798", "UNI-ROYAL", "0805W8F6800T5E"),
     ("R", "750R", "0805"): ("C17818", "UNI-ROYAL", "0805W8F7500T5E"),
@@ -89,7 +90,7 @@ PASSIVES = {
     ("C", "68p C0G 50V", "0805"): ("C107120", "YAGEO", "CC0805JRNPO9BN680"),
     ("C", "100n 100V", "0805"): ("C28233", "Samsung", "CL21B104KCFNNNE"),
     ("C", "2u2 100V", "1206"): ("C170101", "Samsung", "CL31B225KCHSNNE"),
-    ("C", "100n 50V", "0805"): ("C49678", "YAGEO", "CC0805KRX7R9BB104"),
+    ("C", "100n 50V", "0805"): ("C28233", "Samsung", "CL21B104KCFNNNE"),
     ("C", "220n 50V", "0805"): ("C5378", "Samsung", "CL21B224KBFNNNE"),
     ("C", "10u 10V", "0805"): ("C15850", "Samsung", "CL21A106KAYNNNE"),
     ("C", "1u 50V", "0805"): ("C28323", "Samsung", "CL21B105KBFNNNE"),
