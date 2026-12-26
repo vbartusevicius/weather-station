@@ -1,5 +1,6 @@
 // AeroMet V1 firmware: acquisition tasks -> RawState / events -> 1 Hz Pipeline -> DerivedState -> publishers.
 #include <algorithm>
+#include <atomic>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -108,6 +109,7 @@ bool g_crown_diag_ok = false;
 crown::RainEvent g_last_rain{};
 std::uint32_t g_rain_events = 0, g_strike_events = 0, g_disturber_events = 0;
 bool g_crown_bursts = true;
+std::atomic<bool> g_crown_raw_busy{false};
 firmware::AnalogFrontEnd g_adc;
 firmware::Storage g_storage;
 firmware::PartitionFlash g_flash;   // "storage" data partition
@@ -665,6 +667,67 @@ void task_pipeline(void*) {
     }
 }
 
+
+// Serialize the diagnostic capture across the USB console and HTTP API. Normal wind/rain reads continue around it;
+// on the crown the capture itself is synchronous, so no ultrasonic burst overlaps it.
+bool crown_raw_csv(std::uint8_t channel, std::uint8_t gain, std::string& csv, std::string& err) {
+    bool expected = false;
+    if (!g_crown_raw_busy.compare_exchange_strong(expected, true)) {
+        err = "another raw capture is running";
+        return false;
+    }
+    static std::uint16_t samples[crown::kRawSampleCount];
+    crown_link::RawCaptureResult result{};
+    bool ok = false;
+    if (!g_crown.present()) {
+        err = "crown not present";
+    } else {
+        ok = g_crown.capture_raw(channel, gain, samples, &result);
+        if (ok) {
+            csv = crown_link::raw_capture_csv(channel, gain, samples, crown::kRawSampleCount);
+        } else {
+            char msg[160];
+            std::snprintf(msg, sizeof msg, "%s (device error %u, %lu retries, %lu ms)",
+                          crown_link::raw_capture_status_text(result.status), result.device_error,
+                          static_cast<unsigned long>(result.retries), static_cast<unsigned long>(result.elapsed_ms));
+            err = msg;
+        }
+    }
+    g_crown_raw_busy = false;
+    return ok;
+}
+
+// USB console (`CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG`): `us raw <channel> <gain>` prints the same CSV as the API.
+void task_console(void*) {
+    char line[96];
+    std::size_t len = 0;
+    for (;;) {
+        const int c = getchar();
+        if (c == EOF) {
+            vTaskDelay(pdMS_TO_TICKS(100));
+            continue;
+        }
+        if (c != '\n' && c != '\r') {
+            if (len < sizeof(line) - 1) line[len++] = static_cast<char>(c);
+            continue;
+        }
+        line[len] = '\0';
+        len = 0;
+        unsigned channel = 0, gain = 0;
+        if (std::sscanf(line, "us raw %u %u", &channel, &gain) == 2 && channel <= 3 && gain <= 4) {
+            std::string csv, err;
+            if (crown_raw_csv(static_cast<std::uint8_t>(channel), static_cast<std::uint8_t>(gain), csv, err)) {
+                fputs(csv.c_str(), stdout);
+            } else {
+                std::printf("us raw error: %s\n", err.c_str());
+            }
+            fflush(stdout);
+        } else if (line[0] != '\0') {
+            std::printf("usage: us raw <channel 0..3> <gain 0..4>\n");
+        }
+    }
+}
+
 // ------------------------------------------------------------------------------------------------
 // HTTP API
 // ------------------------------------------------------------------------------------------------
@@ -689,6 +752,35 @@ esp_err_t handle_css(httpd_req_t* req) {
 }
 esp_err_t handle_js(httpd_req_t* req) {
     return send_gz(req, "application/javascript; charset=utf-8", firmware::web_assets::app_js_gz, firmware::web_assets::app_js_gz_size);
+}
+
+
+// GET /api/diag/us-raw?ch=0..3&gain=0..4: one diagnostic ultrasonic capture as CSV.
+esp_err_t handle_us_raw(httpd_req_t* req) {
+    char query[64]{};
+    char ch_s[8]{"0"}, gain_s[8]{"0"};
+    if (httpd_req_get_url_query_str(req, query, sizeof(query)) == ESP_OK) {
+        httpd_query_key_value(query, "ch", ch_s, sizeof(ch_s));
+        httpd_query_key_value(query, "gain", gain_s, sizeof(gain_s));
+    }
+    const int channel = std::atoi(ch_s), gain = std::atoi(gain_s);
+    if (channel < 0 || channel > 3 || gain < 0 || gain > 4) {
+        httpd_resp_set_status(req, "400 Bad Request");
+        return send_json(req, "{\"ok\":false,\"error\":\"ch must be 0..3 and gain 0..4\"}");
+    }
+    std::string csv, err;
+    if (!crown_raw_csv(static_cast<std::uint8_t>(channel), static_cast<std::uint8_t>(gain), csv, err)) {
+        httpd_resp_set_status(req, "503 Service Unavailable");
+        JsonDocument doc;
+        doc["ok"] = false;
+        doc["error"] = err;
+        std::string out;
+        serializeJson(doc, out);
+        return send_json(req, out);
+    }
+    httpd_resp_set_type(req, "text/csv");
+    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    return httpd_resp_send(req, csv.c_str(), static_cast<ssize_t>(csv.size()));
 }
 
 esp_err_t handle_state(httpd_req_t* req) {
@@ -1173,6 +1265,7 @@ void start_http() {
         {"/app.css", HTTP_GET, handle_css, nullptr, false, false, nullptr},
         {"/app.js", HTTP_GET, handle_js, nullptr, false, false, nullptr},
         {"/api/state", HTTP_GET, handle_state, nullptr, false, false, nullptr},
+        {"/api/diag/us-raw", HTTP_GET, handle_us_raw, nullptr, false, false, nullptr},
         {"/api/history/minutes", HTTP_GET, handle_minutes, nullptr, false, false, nullptr},
         {"/api/history", HTTP_GET, handle_history, nullptr, false, false, nullptr},
         {"/api/history.csv", HTTP_GET, handle_history_csv, nullptr, false, false, nullptr},
@@ -1267,6 +1360,7 @@ extern "C" void app_main(void) {
     xTaskCreate(task_analog, "analog", 4096, nullptr, 7, nullptr);
     xTaskCreate(task_fast_i2c, "fast_i2c", 4096, nullptr, 6, nullptr);
     xTaskCreate(task_crown, "crown", 4096, nullptr, 5, nullptr);
+    xTaskCreate(task_console, "console", 4096, nullptr, 2, nullptr);
     xTaskCreate(task_rs485, "rs485", 3072, nullptr, 4, nullptr);
     xTaskCreate(task_slow_i2c, "slow_i2c", 6144, nullptr, 4, nullptr);
     xTaskCreate(task_pipeline, "pipeline", 12288, nullptr, 3, nullptr);

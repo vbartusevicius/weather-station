@@ -115,14 +115,14 @@ def collect_assembly_parts(variant, spec):
             "qty": len(hand_by_mpn["102010636"]["locs"]),
             "part": "Seeed Studio XIAO ESP32C6 Pre-Soldered (SKU 102010636)",
             "description": f"ESP32-C6 module with pre-soldered 2x7 pin headers; plugs into two 5.0 mm female sockets ({locs})",
-            "source": "Digi-Key 1597-102010636-ND (17 in stock, checked 2026-10-29) / Seeed Studio",
+            "source": "Seeed Studio direct: in stock, exact quantity not published; Digi-Key 1597-102010636-ND out of stock (checked 2026-12-26)",
         })
         items.append({
             "item": "XIAO sockets (hand-soldered)",
             "qty": 2 * len(hand_by_mpn["102010636"]["locs"]),
             "part": "Samtec CES-107-02-G-S (1x7 2.54 mm closed-entry low-profile socket, 5.08 mm tall, gold)",
             "description": f"1x7 female header, 2.54 mm, 5.0 mm tall, soldered into {locs}; XIAO stays detachable",
-            "source": "Mouser 200-CES10702GS (95 in stock, checked 2026-10-29)",
+            "source": "Samtec direct CES-107-02-G-S: 199 ship tomorrow, distributor stock low/zero; Mouser 200-CES10702GS indexed 92 (checked 2026-12-26)",
         })
     if "LTR-390UV-01" in hand_by_mpn:
         locs = ", ".join(hand_by_mpn["LTR-390UV-01"]["locs"])
@@ -143,8 +143,8 @@ def collect_assembly_parts(variant, spec):
             "source": "GenUV / Digi-Key / Mouser",
         })
     for mpn, band, data, dk in (
-            ("GUVB-C21SD", "UV-B", "AlGaN, 240-320 nm, 0.11 A/W at 300 nm", "2096-GUVB-C21SDCT-ND (5863 in stock, checked 2026-10-29)"),
-            ("GUVA-C22SD", "UV-A", "GaN, 240-370 nm, 0.14 A/W at 350 nm", "2096-GUVA-C22SDCT-ND (2717 in stock, checked 2026-10-29)")):
+            ("GUVB-C21SD", "UV-B", "AlGaN, 240-320 nm, 0.11 A/W at 300 nm", "2096-GUVB-C21SDCT-ND in stock, exact quantity not exposed; indexed distributor stock 5863 (checked 2026-12-26)"),
+            ("GUVA-C22SD", "UV-A", "GaN, 240-370 nm, 0.14 A/W at 350 nm", "2096-GUVA-C22SDCT-ND: 2682 in stock, $6.44 qty1 (checked 2026-12-26)")):
         if mpn in hand_by_mpn:
             locs = ", ".join(hand_by_mpn[mpn]["locs"])
             items.append({
@@ -171,7 +171,7 @@ def collect_assembly_parts(variant, spec):
             "qty": len(hand_by_mpn["MA5532-AE"]["locs"]),
             "part": "Coilcraft MA5532-AED (100 uH +/-2 %, 11.7 x 3.5 mm open ferrite rod) or Premo SDTR1103-HF1-0100J (100 uH, 11.8 x 3.6 mm, same pads; then R26 = 6.8k)",
             "description": f"ScioSense AS3935-AN04 recommended antenna ({locs}); tuned with 2x 470 pF C0G + the AS3935 internal 0..120 pF array",
-            "source": "Coilcraft direct (coilcraft.com, MA5532-AEB cut tape / MA5532-AED reel: 1738 in stock, 1.18 EUR, checked 2026-10-30) / Mouser 994-MA5532-AE (restricted: not sold to the EU / LT region); not at Digi-Key or LCSC. alternative on the same pads: Premo SDTR1103-HF1-0100J (grupopremo.com; not at Digi-Key)",
+            "source": "Coilcraft direct (coilcraft.com, MA5532-AEB cut tape / MA5532-AED reel: 2416 in stock, $1.36 qty1, checked 2026-12-26) / Mouser 994-MA5532-AE (restricted: not sold to the EU / LT region); not at Digi-Key or LCSC. alternative on the same pads: Premo SDTR1103-HF1-0100J (grupopremo.com; not at Digi-Key)",
         })
 
     # Off-board sensors & transducers
@@ -180,21 +180,21 @@ def collect_assembly_parts(variant, spec):
         "qty": 4,
         "part": "Same Sky CUSA-TR65-065-2200-TH68 (Ø 14 x 9 mm aluminium, IP68, transceiver, 40 kHz, 150 Vp-p, -40..+80 C, 2200 pF, beam 120 x 65 deg at -6 dB: mount all four with the same pin orientation so the narrow 65 deg axis lies the same way) straight in the Ø 14.6 mm barrels + 4x 2-pin JST-SH pigtails (pin 1 = A, pin 2 = B; driven differentially). Not suitable: PUI UTR-1440K-TT-R (IP65 only); 10 mm EU10AIF40H07T/R (split transmitter / receiver pair, no drive or temperature rating)",
         "description": "4 horizontal transceivers in a direct horizontal path (D = 55.0 mm, cos_alpha = 1.0, no reflector), seated in the N/E/S/W covered barrels of crown_base.stl, locked from the back by the 4 slotted press-fit rings in transducer_adapters.stl, plugged into crown J2..J5 (BM02B-SRSS-TB, LCSC C160388). Drive is ~22 Vp-p H-bridge bursts from +12V_HEAT (15 % of the 150 Vp-p rating). All four must be the same type; re-run the still-air calibration (us_delay_us) after changing it",
-        "source": "Digi-Key 2223-CUSA-TR65-065-2200-TH68-ND (350 in stock, checked 2026-10-29)",
+        "source": "Digi-Key 2223-CUSA-TR65-065-2200-TH68-ND: 298 immediate/283 indexed, $4.72 qty1 (checked 2026-12-26)",
     })
     items.append({
         "item": "27 mm Piezoelectric Haptic Rain Discs (4-Axis Array on FR-4 Rain Ring)",
         "qty": 4,
         "part": "Same Sky CEB-27D44 (Ø 27 x 0.51 mm brass/ceramic piezo diaphragm, 4.6 kHz, 16 nF, UL1571 wire leads)",
         "description": "4 discs bonded dry (brass face only, thin rigid cyanoacrylate Loctite 401) to the underside of the 0.8 mm white FR-4 `rain_ring` PCB at E/N/W/S (r = 28.7 mm, leaving the SW AS3935 lightning antenna zone clear), trimmed leads soldered to TP1..TP4, wired via an open C-arc pair on B.Cu to rain_ring J1 -> single 45 mm 2-pin JST-SH cable -> crown J6",
-        "source": "Digi-Key 102-1127-ND / Mouser 490-CEB-27D44 (Same Sky)",
+        "source": "Digi-Key 102-1127-ND: 4114 in stock, $1.72 qty1; Mouser 490-CEB-27D44 indexed 195 (checked 2026-12-26)",
     })
     items.append({
         "item": "Uncoated Double-Domed Sapphire Watch Crystal Ø 20.0 mm (default UV / light cover)",
         "qty": 1,
         "part": "Stock uncoated synthetic sapphire (Al2O3) double-domed watch crystal Ø 20.0 mm, 1.5 mm edge (1.0-1.5 mm fits), dome rise >= 2.5 mm (total H ~4.0 mm, NO AR coating) + 0.4 mm Hytrel/nylon watch L-gasket. See enclosure/drawings/sapphire_dome.svg",
         "description": "Default cover in the 4-spoke PA12 spider `crown` top: top-seated in the Ø 20.9 x 0.8 mm zero-lip bezel with a 0.4 mm watch L-gasket (+ silicone-free flexible PU micro-bead); no M22 retainer nut needed. Transmits ~78-82 % UV-B (280-315 nm), ~81-84 % UV-A (315-400 nm), and ~84-86 % visible (optics_transmission ~0.82, ~7.5x brighter than PTFE at dawn/dusk) with <= -3 deg horizon view and Mohs 9 hail resistance",
-        "source": "TPWatch / WatchGlass.cn / McCaw / Esslinger (~$7-26; order transparent WITHOUT AR coating)",
+        "source": "McCaw double-domed sapphire 20.0 mm: in stock, exact quantity not published, $25.95; Jules Borel SRD200 low stock 2 at $36.25; order transparent WITHOUT AR coating (checked 2026-12-26)",
     })
     items.append({
         "item": "Flanged PTFE dome diffuser (alternative cover for crown_ptfe, turned part)",
@@ -208,14 +208,14 @@ def collect_assembly_parts(variant, spec):
         "qty": 1,
         "part": "Plantower PMSA003I (I2C 0x12, 38.0x35.0x11.8 mm, inlet and fan exhaust on the same face, e.g. Adafruit 4505)",
         "description": "Lies face-down on the left half of the base.stl bay beside main, openings edge outward (fan toward the rear): the inlet/fan face seals onto two duct chambers whose floor slits draw and exhaust outside air only; held by two snap hooks",
-        "source": "Mouser 485-4505 (Adafruit 4505 = bare Plantower PMSA003I; 4 in stock, checked 2026-10-29; the 4632 breakout does not fit the duct bed)",
+        "source": "Adafruit 4505 bare PMSA003I: in stock, exact quantity not published, $39.95; Mouser 485-4505 only 4 < need 7 (checked 2026-12-26; the 4632 breakout does not fit the duct bed)",
     })
     items.append({
         "item": "PMSA003I harness + duct gasket",
         "qty": 1,
-        "part": "Samtec FFSD-05-D-05.91-01-N (2x5 1.27 mm Tiger Eye IDC ribbon, 150 mm, 30 AWG; cut off one end) + JST ZHR-6 at the main J4 end; 1.5 mm closed-cell EPDM foam strip (1.2 mm wide, on the duct chamber wall tops)",
+        "part": "Samtec FFSD-05-D-06.00-01-N (2x5 1.27 mm Tiger Eye IDC ribbon, 152.4 mm, 30 AWG; cut off one end) + JST ZHR-6 at the main J4 end; 1.5 mm closed-cell EPDM foam strip (1.2 mm wide, on the duct chamber wall tops)",
         "description": "Harness: keep the IDC socket on the module, cut the other end and crimp four ribbon wires into the ZHR-6 (JST SZH-003T-P0.5, 28-32 AWG): J4 pin 1 +5V -> wire 1 (VCC), pin 2 GND -> wire 3 (GND), pin 3 SDA -> wire 9, pin 4 SCL -> wire 7; cut wires 2, 4, 5, 6, 8, 10 back (module pins 1/2 and 3/4 are the same supply pins; 5/10 RESET/SET and 6/8 stay open: internal pull-ups)",
-        "source": "Mouser 200-FFSD05D059101N (127 in stock, checked 2026-10-29) / LCSC (ZHR-6, crimps) / foam: local hardware",
+        "source": "Samtec FFSD-05-D-06.00-01-N stock 4578, $11.37 qty1 (exact 150 mm FFSD-05-D-05.91-01-N out of stock, checked 2026-12-26) / LCSC (ZHR-6, crimps) / foam: local hardware",
     })
     items.append({
         "item": "Crown cable (12-pin JST-SH) + probe jumper (10-pin JST-SH)",

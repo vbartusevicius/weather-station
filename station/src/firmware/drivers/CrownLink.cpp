@@ -100,6 +100,48 @@ bool CrownLink::command(crown::Command c) {
     return dev_.write_reg(crown::kCommand, c);
 }
 
+
+namespace {
+class RawIo final : public crown_link::RawCaptureIo {
+public:
+    explicit RawIo(I2cBus::Device& dev) : dev_(dev) {}
+
+    bool write_capture(std::uint8_t channel, std::uint8_t gain) override {
+        const std::uint8_t buf[3] = {crown::kRawCommand, channel, gain};
+        return dev_.write(buf, sizeof buf);
+    }
+
+    bool read_info(crown::RawInfo& info) override {
+        std::uint8_t raw[sizeof(crown::RawInfo)]{};
+        return dev_.read_regs(crown::kRawInfo, raw, sizeof raw) && crown::decode(raw, sizeof raw, info);
+    }
+
+    bool read_chunk(std::uint8_t index, std::uint8_t out[crown::kRawChunkWireSize]) override {
+        const std::uint8_t sel[2] = {crown::kRawChunk, index};
+        return dev_.write(sel, sizeof sel) && dev_.read_regs(crown::kRawChunk, out, crown::kRawChunkWireSize);
+    }
+
+    void delay_ms(std::uint32_t ms) override { vTaskDelay(pdMS_TO_TICKS(ms)); }
+    std::uint32_t now_ms() const override { return xTaskGetTickCount() * portTICK_PERIOD_MS; }
+
+private:
+    I2cBus::Device& dev_;
+};
+}  // namespace
+
+bool CrownLink::capture_raw(std::uint8_t channel, std::uint8_t gain, std::uint16_t* samples,
+                            crown_link::RawCaptureResult* result) {
+    if (flashing()) {
+        return false;
+    }
+    RawIo io(dev_);
+    const auto r = crown_link::capture_raw(io, channel, gain, samples, crown::kRawSampleCount, 2000);
+    if (result != nullptr) {
+        *result = r;
+    }
+    return r.status == crown_link::RawCaptureStatus::Ok;
+}
+
 bool CrownLink::version(std::uint8_t out[4]) {
     return !flashing() && dev_.read_regs(crown::kVersion, out, 4);
 }

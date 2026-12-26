@@ -3,7 +3,7 @@
     (I2C 0x44; same DFN-4 footprint as the SHT45), as far from the heater as the board allows
   - U2 + U5 (middle zone, just above the heater-side slot): Sensirion SGP41-D-R4 MOX VOC + NOx sensor (I2C 0x59) and
     Bosch BMP585 gel-filled barometer (I2C 0x47) in the vented probe chamber (thunder pressure-wave timing)
-  - U1 (top zone, warm end of the stem): Sensirion SCD41-D-R2 photoacoustic true CO2 sensor (I2C 0x62)
+  - U1 (top zone, warm end of the stem): Sensirion SCD41-D-R1 photoacoustic true CO2 sensor (I2C 0x62)
   - Backside Closed-Loop Regulated 0.42 W Local Heater (B.Cu directly behind U1 SCD41 pad 21):
     * R1, R2: 2x 680R 1206 0.5 W resistors in PARALLEL on the +12V_HEAT rail (340 Ohm, 0.42 W at 12 V, 42 % of rating each);
       the heater current returns to main over CO2_HEAT_RTN through the 1 ohm monitor shunt (ADS1115 on main)
@@ -40,11 +40,11 @@ def cap(value, fields=None, footprint=C0805, ref=None):
 
 
 def build(gnd, v3, sda, scl, v5, heat_rtn):
-    # --- U1: Sensirion SCD41-D-R2 True CO2 Sensor (I2C 0x62) ---
+    # --- U1: Sensirion SCD41-D-R1 True CO2 Sensor (I2C 0x62) ---
     block("air_quality")
-    u1 = part("gateway", "SCD41", "SCD41-D-R2", FP_SCD41,
-              src(mpn="SCD41-D-R2", mfr="Sensirion", lcsc="C3659294",
-                  source="Sensirion SCD41-D-R2 photoacoustic CO2 sensor (400-5000 ppm, I2C 0x62)"),
+    u1 = part("gateway", "SCD41", "SCD41-D-R1", FP_SCD41,
+              src(mpn="SCD41-D-R1", mfr="Sensirion", lcsc="C3659362",
+                  source="Sensirion SCD41 photoacoustic CO2 sensor (400-5000 ppm, I2C 0x62); D-R1 is the 60-piece reel of the same sensor, JLC pre-order C3659362"),
               ref="U1")
     for dnc_pin in ("1", "2", "3", "4", "5", "8", "11", "12", "13", "14", "15", "16", "17", "18"):
         u1[dnc_pin] += NC

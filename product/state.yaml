@@ -10,36 +10,42 @@ stage: P2_EVT_PRE_ORDER
 physical_units_built: 0
 units_sold: 0
 last_pulse_date: "2026-12-26"
-next_action: "Run the acoustic D=55 mm test and waterproofing T1-T6, obtain missing JLCPCB/JLC3DP/PTFE quotes, then repeat the gate review before any payment"
+next_action: "Owner decision 2026-12-26: pre-order C3659362/SCD41-D-R1, confirm the JLC placement preview and checkout quote, then order 5 EVT panels; use the boards for the acoustic D=55 mm and waterproofing T1-T6 measurements before DVT"
 
 open_blockers:
-  - "NO-GO: zero acoustic or waterproofing bench measurements in bench/results/"
-  - "Vendor checkout quotes missing for refreshed panel, enclosure plates and PTFE dome"
-  - "Power board has only one compliant panel tab (strict geometry limitation)"
+  - "Vendor checkout quotes missing for refreshed panel, rain_ring, enclosure plates and PTFE alternative"
+  - "Before DVT: zero acoustic D=55 mm measurements in bench/results/ (needs the EVT boards)"
+  - "Before DVT: waterproofing T1-T6 physical measurements in bench/results/ (needs the EVT enclosure/boards)"
 digital_polish_check:
   status: DRIFTING
   last_10_commits_physical_progress: false
-  note: "RIBBON-BLADE v5 direct-path ultrasonic architecture + reflector PCB/heater removal + forensic waterproofing-audit P0 CAD fixes (F1-F6/R1) implemented across spec/CAD/EDA/FW/docs while physical_units_built remains 0. Next move MUST be physical leg print + bench waterproofing/acoustic validation before any further digital iteration."
+  note: "RIBBON-BLADE v5 direct-path ultrasonic architecture + reflector PCB/heater removal + forensic waterproofing-audit P0 CAD fixes (F1-F6/R1) implemented across spec/CAD/EDA/FW/docs while physical_units_built remains 0. Next move is the physical EVT order followed by bench waterproofing/acoustic validation; no further digital iteration substitutes for those measurements."
 
 current_gate:
   id: P2_EVT_ORDER_RELEASE
-  readiness: BLOCKED
+  readiness: DIGITAL_GO_5_SETS_BENCH_OPEN
   criteria:
     pcb_drc_and_release_current:
       status: PASS
-      evidence: "Docker baseline 2026-12-26: EDA tests 203 passed + 1 strict xfail, test_boards_routed + test_release_current PASS, hardware/releases/v1/*/drc.json (8/8 boards & 124.0x97.5 mm panel: 0 DRC, 0 unrouted, reflector removed)"
+      evidence: "Docker baseline 2026-12-26: hardware+mechanical-fit tests 212 passed, test_boards_routed + test_release_current PASS, hardware/releases/v1/*/drc.json (8/8 boards & 124.0x97.5 mm panel: 0 DRC errors, 0 unrouted; panel 199 placements / 74 BOM lines)"
     cad_fit_and_print_rules:
       status: PASS
-      evidence: "Docker baseline 2026-12-16: RIBBON-BLADE v5 universal legs + P0 waterproofing fixes (enclosed F1 seal groove, F2 ID15x1.5 stud glands, external F3 weep above 15-deg dome, F4 upper stud wet/dry partition, F5 PU trough, F6 blind cap O-ring seats, R1 zero-interference collar); pytest mechanical/tests 39/39 PASS + lint check . PASS"
+      evidence: "Docker baseline 2026-12-26: RIBBON-BLADE v5 universal legs + P0 waterproofing fixes (enclosed F1 seal groove, F2 ID15x1.5 stud glands, external F3 weep above 15-deg dome, F4 upper stud wet/dry partition, F5 PU trough, F6 blind cap O-ring seats, R1 zero-interference collar); mechanical CAD tests 32/32 PASS + lint check . PASS"
     firmware_builds_and_host_tests:
       status: PASS
-      evidence: "Docker baseline 2026-12-16 (cpp-lint): crown v0.4.0 native 9/9 PASS + STM32G431 build SUCCESS (RAM 42.9%, Flash 25.1%, CrownImage.hpp repacked); station direct-path D=55 mm cos_alpha=1.0 native 35/35 PASS + ASan/UBSan 35/35 PASS + dev_c6 build SUCCESS + Web UI 8/8 smoke scenarios PASS (WebAssets.hpp repacked)"
+      evidence: "Docker baseline 2026-12-26 (cpp-lint): crown v0.5.0 native 10/10 PASS + STM32G431 build SUCCESS (RAM 47.8%, Flash 25.5%, CrownImage.hpp repacked len 33952); station native 37/37 PASS + dev_c6 build SUCCESS (RAM 36.6%, Flash 79.3%). Raw ultrasonic CAPTURE_RAW USB/Web CSV diagnostic implemented and host-tested"
     independent_gate_review:
       status: PASS
-      evidence: "product/reviews/gate-P2_EVT-2026-12-03.md (CONDITIONAL-FIX for EVT) + product/reviews/waterproofing-audit-2026-12-16.md (CONDITIONAL_FIX -> P0 CAD fixes F1-F6/R1 implemented; re-run /manufacturing-review before placing EVT order)"
-    live_vendor_quotes_and_b2_sourcing:
-      status: FAIL
-      evidence: "B2 resolved 2026-12-03 (owner hand-solder for EVT) and live JLC API check done (82/82 parts: 25 Basic, 57 Extended, $333.16 exact / $335.18 MOQ for 5 panels + $171 feeder fees; C492374 dome_legacy OOS=0 -> DNP; C404329 MMC5983MA stock=5 critical; C160398 stock=82); B5 still open for final JLCPCB upload quote, JLC3DP PA12 quote, and owner's PTFE turning quotes"
+      evidence: "product/reviews/gate-EVT-2026-12-26.md (digital GO for 5 sets from independent audit 2026-12-26; bench items open) + product/reviews/waterproofing-audit-2026-12-16.md (P0 CAD fixes F1-F6/R1 implemented; T1-T6 remain physical before-DVT gates)"
+    live_stock_and_sourcing:
+      status: PASS
+      evidence: "product/orders/stock-2026-12-26.csv: 101 rows checked 2026-12-26; no numbered line short at its selected source at qty-5 + spares; C2778934 substituted for C26108, C2758646/C6119971 are LCSC-store substitutes for zero-store C25271/C96123, MMC5983MA 23931 JLC, STM32G431 936 JLC, SGP41 1317 JLC, SHT40 3907 JLC; SCD41-D-R1/C3659362 is a JLC pre-order line (stock 186, est. 3 days, $20.3916) with external hand-fit only as fallback; order_parts.py --check rc=0: every LCSC number exists, is active and in stock"
+    checkout_quotes:
+      status: OPEN_CONDITION
+      evidence: "stock/prices are live, but final JLCPCB panel+rain_ring checkout, JLC3DP enclosure and PTFE/alternative optics quotes must be captured before payment"
+    measurement_gates_reclassified:
+      status: OWNER_DECISION_2026_12_26
+      evidence: "First EVT order requires electrical, assembly, supply and owner-safety gates only; acoustic D=55 mm and waterproofing T1-T6 remain OPEN but move to the before-DVT/bench gate because those measurements require the boards"
 
 next_gate:
   id: P2_EVT_BENCH_PROOF
@@ -90,6 +96,9 @@ reviews:
     verdict: "CONDITIONAL_FIX (P0 F1-F6 & R1 implemented in CAD; T1-T6 physical rain/pressure/freeze-thaw/wet-IR bench tests still required)"
     file: "product/reviews/waterproofing-audit-2026-12-16.md"
   - date: "2026-12-26"
+    stage: P2_EVT_PRE_ORDER
+    variant: v1
+    verdict: "digital GO for 5 sets from independent audit 2026-12-26; bench items open"
     file: "product/reviews/gate-EVT-2026-12-26.md"
 orders:
   - date: "2026-12-03"

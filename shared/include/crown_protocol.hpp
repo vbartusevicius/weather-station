@@ -15,7 +15,7 @@ namespace crown {
 
 constexpr std::uint8_t kI2cAddress = 0x2A;
 constexpr std::uint8_t kWhoAmIValue = 0xC7;
-constexpr std::uint8_t kProtocolVersion = 2;   // v2: kStatus carries a CRC
+constexpr std::uint8_t kProtocolVersion = 3;   // v3: raw ultrasonic diagnostic capture registers
 
 // STM32G431 ROM bootloader on I2C2 (PC4 / PA8), entered with BOOT0 high during reset (AN2606, AN4221).
 // AN2606 lists the 7-bit address per device family; the station scans both candidates before flashing.
@@ -33,6 +33,9 @@ enum Reg : std::uint8_t {
     kStrikePop = 0x51,   // sizeof(StrikeEvent)
     kDiag = 0x60,        // sizeof(DiagBlock)
     kConfig = 0x70,      // sizeof(ConfigBlock), read / write
+    kRawInfo = 0x78,     // sizeof(RawInfo), read-only capture status
+    kRawCommand = 0x79,  // 2 B write: channel/path + PGA gain for CAPTURE_RAW
+    kRawChunk = 0x7A,    // write 1 B chunk index, then read one 32 B wire chunk
     kCommand = 0x7E,     // 1 B write: Command
 };
 
@@ -113,11 +116,52 @@ struct ConfigBlock {
     std::uint8_t reserved[3];
     std::uint8_t crc;
 };
+
+struct RawInfo {
+    std::uint8_t state;         // RawCaptureState
+    std::uint8_t channel;       // ultrasonic path index, crown::Path order
+    std::uint8_t gain;          // PGA gain code 0..4 (x2..x32)
+    std::uint8_t error;         // RawCaptureError
+    std::uint16_t sequence;     // increments for every completed capture
+    std::uint16_t sample_count; // kRawSampleCount when ready
+    std::uint8_t crc;
+};
 #pragma pack(pop)
 
 static_assert(sizeof(WindBlock) == 32, "WindBlock layout");
 static_assert(sizeof(RainEvent) == 10, "RainEvent layout");
 static_assert(sizeof(StrikeEvent) == 12, "StrikeEvent layout");
+static_assert(sizeof(RawInfo) == 9, "RawInfo layout");
+
+constexpr std::size_t kRawSampleCount = 800;
+constexpr std::size_t kRawChunkPayload = 28;
+constexpr std::size_t kRawChunkWireSize = 32;
+constexpr std::size_t kRawChunkCount = (kRawSampleCount * 2 + kRawChunkPayload - 1) / kRawChunkPayload;
+
+enum RawCaptureState : std::uint8_t {
+    kRawIdle = 0,
+    kRawRequested = 1,
+    kRawReady = 2,
+    kRawError = 3,
+};
+
+enum RawCaptureError : std::uint8_t {
+    kRawErrNone = 0,
+    kRawErrBadChannel = 1,
+    kRawErrBadGain = 2,
+    kRawErrCaptureTimeout = 3,
+};
+
+inline std::uint16_t crc16_ccitt(const std::uint8_t* data, std::size_t len) {
+    std::uint16_t crc = 0xFFFFU;
+    for (std::size_t i = 0; i < len; ++i) {
+        crc = static_cast<std::uint16_t>(crc ^ static_cast<std::uint16_t>(data[i] << 8));
+        for (int b = 0; b < 8; ++b) {
+            crc = static_cast<std::uint16_t>((crc & 0x8000U) ? ((crc << 1) ^ 0x1021U) : (crc << 1));
+        }
+    }
+    return crc;
+}
 
 inline std::uint8_t crc8(const std::uint8_t* data, std::size_t len) {
     std::uint8_t crc = 0xFF;

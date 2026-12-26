@@ -1,55 +1,98 @@
-# Procurement Pack (GATED DRAFT) — AeroMet V1 Roof Weather Station (Qty 5 PCBs / 2–5 EVT Builds)
+# Procurement Pack (GATED DRAFT) — AeroMet V1 Roof Weather Station (Qty 5 Panels / 5 EVT Builds)
 
-- **Date:** 2026-12-03
-- **Order Status:** **GATED — LOCK B2/B5 LIVE QUOTES & VERIFY DOCKER BASELINE BEFORE PAYING**
-- **Gate Basis:** `product/reviews/gate-P2_EVT-2026-12-03.md` (`CONDITIONAL-FIX`)
-- **Estimated Cash Outlay:** **~EUR 2,290** for 5 complete EVT builds *(or **~EUR 1,250–1,500** if ordering 5 PCBs / 2 assembled sensor+enclosure sets to de-risk Q1–Q4 & N9 first!)*
-
----
-
-## Critical Assembly Warning (Before Buying Consumables)
-> **ZERO SILICONE ANYWHERE IN THE STATION (`docs/building.md:73`):** Never buy or use RTV silicone or silicone grease (`Molykote 111`) — siloxane vapors permanently poison `SGP41` and drift `SHT40`. Use ONLY **silicone-free** polyurethane/acrylic conformal coating (`Humiseal 1A33`, `Electrolube URC`, or `MG Chemicals 419D`) and **PTFE grease** (`Krytox GPL 205`) or 2-part PU resin.
+- **Release date:** 2026-12-26 (this pack supersedes the 2026-12-03 content in this file)
+- **Order status:** **GATED DRAFT — owner review and checkout quote required before payment; do not pay from this file**
+- **Gate basis:** `product/reviews/gate-EVT-2026-12-26.md`; first EVT board order requires only electrical, assembly, supply and owner-safety gates by owner decision of 2026-12-26
+- **Live stock/price snapshot:** `product/orders/stock-2026-12-26.csv` (101 data rows; no numbered LCSC/JLC line is short at the qty-5 + spare need; C3659362 still requires the documented pre-order step)
+- **Estimated production cash:** about **EUR 2,394** for 5 units before vendor checkout/shipping quote differences (`product/economics.yaml`, est.)
 
 ---
 
-## Vendor Split (Close `B2` & `B5` Live Quotes)
+## Critical assembly warning
 
-### 1. JLCPCB — 4-Layer ENIG PCBs + Standard Double-Sided PCBA
-- **Order A — Breakaway Panel (`hardware/releases/v1/panel/`):**
-  - Files: `panel_gerbers.zip`, `panel_bom_jlc.csv`, `panel_cpl_jlc.csv`
-  - Settings: **4-layer FR-4, `120.1 × 76.1 mm`, `1.6 mm` thickness** *(exact for `probe_sleeve`)*, **`ENIG`** surface finish *(outdoor corrosion protection)*, Impedance Control `JLC04161H-7628`, `1 oz / 0.5 oz`, Tented vias, **"Panel by Customer — Edge rails & fiducials added by JLCPCB"**.
-  - PCBA: **Standard Double-Sided** (`108 top / 119 bottom` placements).
-  - **MANDATORY DNP LIST on JLCPCB BOM Upload (unblocks 5-panel order + saves ~$36):**
-    - **`dome_legacy` (OOS `C492374` `LTR-390UV-01` = 0 stock):** uncheck/DNP `U601`, `U602`, `C601`, `C602`, `C603`, `J601` (saves `$3` feeder + `$29.92` parts/5 panels).
-    - **`crown U106` (`C404329` `MMC5983MA` = only 5 in JLC stock — attrition blocker!):** uncheck/DNP `U106` on JLCPCB (saves `$3` feeder) and hand-reflow alongside `AS3935` from Digi-Key (`1267-MMC5983MACT-ND`, `39,422` in stock @ `$2.96`/ea @ qty 5) or Mouser (`438-MMC5983MA`, `827` in stock).
-- **Order B — Crown Board (`hardware/releases/v1/crown/`):** *(confirm whether included in panel or ordered separately per current release README)*
-  - Same 4L `1.6 mm` ENIG double-sided settings.
-- **B2 Resolved (Owner Decision 2026-12-03):** Hand-solder / hot-air reflow `AS3935` (QFN-16), `MMC5983MA` (LGA-16), `GUVB-C21SD`, `GUVA-C22SD`, `MA5532-AE`, and XIAO ESP32-C6 on first EVT.
+**Zero silicone anywhere in the station.** Do not buy RTV silicone or silicone grease: siloxane vapour poisons `SGP41` and drifts `SHT40`. Use silicone-free polyurethane/acrylic conformal coating and PTFE grease or polyurethane sealant only.
 
-### 2. Verified Hand-Fit Distributor Split (`order_elsewhere.csv` + `MMC5983MA`)
-- **Digi-Key (single cart):**
-  - `1267-MMC5983MACT-ND` (`MMC5983MA`, LGA-16, **39,422 in stock @ `$2.96` @ qty 5**) — qty 6–7 (incl. spares)
-  - `AS3935-BQFTCT-ND` (`AS3935-BQFT`, QFN-16) — qty 6
-  - `2096-GUVB-C21SDCT-ND` (`GUVB-C21SD`) & `2096-GUVA-C22SDCT-ND` (`GUVA-C22SD`) — qty 6 each
-  - `2223-CUSA-TR65-065-2200-TH68-ND` (Same Sky IP68 40 kHz transducers) — qty 22 (4/unit + spares)
-  - `102-1126-ND` (Same Sky `CEB-20D64` 20 mm piezo rain discs) — qty 22
-- **Mouser (single cart — avoid Digi-Key for XIAO due to 0-stock/4-wk LT):**
-  - Seeed XIAO ESP32-C6 Pre-Soldered (`102010636`) — Mouser or Seeed Direct, qty 6
-  - `200-CES10702GS` (Samtec `CES-107-02-G-S` 1×7 sockets) — qty 12
-  - `485-4505` (bare Plantower `PMSA003I` — check stock; do NOT buy 4632 breakout!) — qty 5
-  - `200-FFSD05D059101N` (Samtec 2×5 1.27 mm IDC ribbon for PM harness) — qty 6
-- **Coilcraft Direct (Mouser EU-restricted for LT!):**
-  - `MA5532-AEB` (cut tape, `100 µH ±2%` 500 kHz ferrite antenna, `$1.36`/ea direct from `coilcraft.com`) — qty 6–8 *(or Premo `SDTR1103-HF1-0100J` with `R26 = 6.8k`)*.
-- **Harnesses & Connectors (CRITICAL `M4` wire gauge):**
-  - Crown cable (`main J2 <-> crown J1`, JST SH 12-pin `SHR-12V-S-B`, `260 mm`): **MUST be 30 AWG (`OD <= 3.2 mm` bundled)** — pre-crimped 28 AWG leads bundle to `~4 mm` and will NOT pass the NE strut conduit! Thread bare cable before crimping (`SSH-003T-P0.2`).
-  - Probe jumper (`SHR-10V-S-B`, `60 mm`), Power jumper (`SHR-10V-S-B`, `28 mm`), PM harness (`ZHR-6` -> `2×5 1.27 mm` IDC, `100 mm`), `8×` `SHR-02V-S-B` pigtails.
-- **Fasteners & O-Rings (ISO exact):**
-  - `DIN 7984` low-head `M6×55` bolts (`M3` clearance critical!) + `ISO 4032` M6 nuts + `M3×12` stainless screws + `M4×16` mast bolts
-  - Standard EPDM/NBR 70A O-rings: `3× ID 88×CS 2.0 mm`, `1× ID 21×CS 1.5 mm`, `1× ID 18×CS 1.0 mm`
+## 1. JLCPCB PCB + PCBA order
 
-### 3. JLC3DP — 8 Structural Enclosure Plates (`hardware/releases/v1/enclosure/print/`)
-- Upload the **8 spaced print plates** (`base.stl`, `pagoda.stl`, `wind_tunnel.stl`, `probe_sleeve.stl`, `mast_clamp.stl`, `struts.stl`, `crown.stl`, plus `orings.stl` only if not buying rubber O-rings).
-- Process: **MJF `PA12-HP Nylon`** (or SLS PA12) — NEVER standard SLA resin. Spray exterior of `pagoda`/`crown` with 2 coats of white UV-resistant acrylic/PU clear-coat.
+### Order A — five-board panel
 
-### 4. Custom Optics — PTFE UV/Light Dome
-- Request live quote from local lathe shop vs JLCCNC / PCBWay CNC for virgin white PTFE dome (`hardware/releases/v1/enclosure/` STEP) — check optical transmission consistency across batch.
+Upload together as one atomic set from `hardware/releases/v1/panel/`:
+
+- `panel_gerbers.zip`
+- `panel_bom_jlc.csv`
+- `panel_cpl_jlc.csv`
+
+Settings:
+
+- **Panel size:** `124.0 × 97.5 mm` outer frame, customer-panelised closed frame with mouse bites
+- **Boards on panel:** `main`, `crown`, `dome`, `probe`, `power` — five different designs, one of each per panel
+- **Stackup:** 4-layer FR-4, `1.6 mm`, **ENIG**, `1 oz outer / 0.5 oz inner`, impedance profile `JLC04161H-7628`, tented vias
+- **PCBA:** Standard, double-sided, **199 placements = 104 top + 95 bottom**
+- **BOM:** 74 consolidated LCSC lines, 33 Basic + 41 Extended
+- **Quantity:** 5 panels. Confirm the extra-design fee for 5 designs in checkout before payment.
+- **Do not DNP for stock:** no numbered JLC line is short in the 2026-12-26 live check. `MMC5983MA C404329` is now JLC stock 23,931 for need 7; do not use the obsolete December 3 DNP instruction.
+- **SCD41 pre-order before PCBA:** `probe U1` is JLC-assembled as `SCD41-D-R1` / `C3659362`. Live JLC check 2026-12-26 showed stock 186, estimated lead time 3 days, estimated `$20.3916`, with a **Pre-order** action. Pre-order at least 7 pieces for five panels, wait for them in **My Parts Lib**, select them for U1, and re-check price/stock before payment. Do not use `C3659294` (`-D-R2`, stock 1). Hand-reflow is only the fallback procedure in `docs/building.md`. JLC-assembled `U402 SGP41` and `U403 SHT40` remain in the panel BOM/CPL.
+- Inspect the JLC placement preview before payment, especially bottom-side rotations and the polarized sensor/connector orientations listed in the release output.
+
+Panel support evidence (`panel_support.json`): every panel board has at least two tabs on two sides and maximum point-to-tab distance ≤ 45 mm when measured on the real outlines: main 34.914 mm, crown 43.993 mm, dome 10.744 mm, probe 22.843 mm, power 29.501 mm.
+
+### Order B — rain ring
+
+Upload `hardware/releases/v1/rain_ring/rain_ring_gerbers.zip`, `rain_ring_bom_jlc.csv`, and `rain_ring_cpl_jlc.csv` as a separate small board order:
+
+- 2-layer FR-4, **0.8 mm**, white solder mask if available, ENIG preferred for outdoor exposure
+- One SMT connector `J1 C160388`; piezo discs are hand-fitted, not part of PCBA
+- Quantity 5 plus any panelization/spares offered without extra tooling cost
+
+`dome_legacy` is **not ordered** and is not on the panel. Its single-board release remains only as a legacy alternative.
+
+## 2. LCSC owner-purchase / spare BOM
+
+`hardware/releases/v1/order_lcsc.csv` is the consolidated self-assembly/spare LCSC BOM for one station, multiplied to the qty-5 need in `stock-2026-12-26.csv` (+10% passive attrition, +2 active/hand-fit spares). Important verified substitutions/status:
+
+- `10 MΩ 0805`: use **`C2778934` / `HV05W8F1005T5E`** (not `C26108`); LCSC 11,000 / JLC 11,130 in stock.
+- `1 Ω 0805`: use **`C2758646` / `NQ05W8F100KT5E`** for the LCSC store because `C25271` store stock is zero; same 1 Ω ±1% 125 mW 150 V 0805 rating, 4,800 store stock.
+- `47 µF 10 V X5R 1206`: use **`C6119971` / `CGA1206X5R476M100NT`** for the LCSC store because `C96123` store stock is zero; same capacitance/rating/X5R class, 45,270 store stock. JLC assembly stock for the original `C96123` remains sufficient.
+- `MMC5983MA C404329`: 23,692 LCSC / 23,931 JLC — no longer critical.
+- `STM32G431RBT6 C431633`: 923 LCSC / 936 JLC — sufficient.
+- No numbered LCSC line in the stock CSV is below need. Treat lines marked UNKNOWN in the CSV as external distributor lines, not LCSC lines.
+
+## 3. External distributor cart
+
+Quantities below are the qty-5 +2 spare need unless noted. Live details and source URLs are in `stock-2026-12-26.csv`.
+
+| Item | Need | Buy |
+| --- | ---: | --- |
+| Seeed XIAO ESP32-C6 pre-soldered `102010636` | 7 | Seeed direct (`$5.20`, in stock; Digi-Key is out) |
+| Samtec `CES-107-02-G-S` XIAO sockets | 12 | Samtec direct / Mouser `200-CES10702GS` |
+| Genicom `GUVB-C21SD` UV-B photodiode | 7 | Digi-Key `2096-GUVB-C21SDCT-ND` (in stock; exact qty not exposed) |
+| Genicom `GUVA-C22SD` UV-A photodiode | 7 | Digi-Key `2096-GUVA-C22SDCT-ND` (2,682 stock) |
+| ScioSense `AS3935-BQFT` | 7 | Digi-Key `AS3935-BQFTCT-ND` (1,233 stock) |
+| Coilcraft `MA5532-AEB/D` 100 µH antenna | 7 | Coilcraft direct (2,416 stock); Mouser is EU/LT-restricted |
+| Same Sky `CUSA-TR65-065-2200-TH68` IP68 ultrasonic transceivers | 22 | Digi-Key `2223-CUSA-TR65-065-2200-TH68-ND` (about 283–298 stock) |
+| Same Sky `CEB-27D44` 27 mm piezo rain discs | 22 | Digi-Key `102-1127-ND` (4,114 stock) or Mouser `490-CEB-27D44` |
+| Sensirion `SCD41-D-R1` fallback only | 7 | Not needed if the JLCPCB `C3659362` pre-order reaches My Parts Lib. Fallbacks: TME `SCD41-D-R1` (63–68 stock, `$28.53`) or Digi-Key (`$22.39`, in stock). |
+| Plantower `PMSA003I` bare module | 7 | Adafruit 4505 direct (in stock; exact qty not public). Mouser `485-4505` has only 4, so do not rely on Mouser alone. |
+| Samtec PM harness | 7 | Exact `FFSD-05-D-05.91-01-N` is out; use the same-series longer **`FFSD-05-D-06.00-01-N`** (4,578 Samtec stock), cut to length. |
+| Double-domed sapphire 20.0 mm crystal | 7 | McCaw / Jules Borel / equivalent uncoated sapphire; no AR coating. McCaw lists in stock at `$25.95`. |
+| `SGP41-D-R4` / `SHT40-AD1F-R2` fallback only | 7 each | Not needed if JLCPCB populates them. Fallbacks: Symmetry `SGP41` 151 stock and `SHT40` 857 stock; TME/Farnell also list stock. |
+
+## 4. Harnesses, fasteners, seals, enclosure, optics
+
+- Crown cable `main J2 ↔ crown J1`: 260 mm, 12-conductor **30 AWG**, bundled OD ≤ 3.2 mm, JST SH `SHR-12V-S-B` both ends. Crimp one end only after threading through the South leg/conduit.
+- Probe jumper `main J3 ↔ probe J1`: 60 mm 10-pin JST SH, pin 1 to pin 1.
+- Rain ring `rain_ring J1 ↔ crown J6`: 45 mm 2-pin JST SH.
+- PMSA harness: keep the IDC socket on the module, cut the other end and crimp four wires into `ZHR-6` exactly as `assembly_parts.csv` specifies.
+- Fasteners: 4× `M6×55 DIN 7984` low-head screws, 4× ISO 4032 M6 nuts, 6× M6×35 mast bolts, 12× M6 washers, 6× M6 locknuts, plus stainless M3 board screws per `assembly_parts.csv`.
+- O-rings: 3× `ID 88 × CS 2.0 mm`, 1× `ID 21 × CS 1.5 mm`, 1× `ID 18 × CS 1.0 mm` for the alternative PTFE cover.
+- Cable gland: LAPP `SKINTOP SLR-M 12×1.5 BK` / Mouser `58-S2607`.
+- Enclosure: print/order the 8 plates in `hardware/releases/v1/enclosure/print/` in MJF/SLS PA12 or UV-stabilized ASA. Never use brittle indoor resin. Exterior white/UV-resistant coating is required for PA12.
+- Default optical cover is the sapphire crystal. The PTFE dome is an alternative and still needs a real turning/CNC quote.
+
+## 5. Checkout gates before payment
+
+1. Upload the exact atomic panel Gerber/BOM/CPL set and inspect JLCPCB's 3D placement preview.
+2. Confirm live checkout totals for the panel, rain_ring, JLC3DP/enclosure, and PTFE alternative; snapshot prices in this pack or a new review.
+3. Confirm no substitutions were silently made by JLCPCB for `SGP41`, `SHT40`, `MMC5983MA`, `STM32G431`, the ultrasonic driver, or the power regulators.
+4. Commit/tag the exact release used for the order.
+5. Keep silicone products out of the same assembly area and order.

@@ -25,6 +25,9 @@ public:
     void push_strike(std::uint8_t kind, std::uint8_t distance_km, std::uint32_t energy, bool during_burst,
                      std::uint32_t t_ms);
     void publish_diag(const DiagBlock& d);
+    bool take_raw_request(std::uint8_t& channel, std::uint8_t& gain);
+    void publish_raw(std::uint8_t channel, std::uint8_t gain, const std::uint16_t* samples, std::size_t n);
+    void fail_raw(std::uint8_t channel, std::uint8_t gain, RawCaptureError error);
     void set_status_bit(StatusBits bit, bool on);
     void set_now_ms(std::uint32_t t) { now_ms_ = t; }
 
@@ -59,6 +62,11 @@ private:
     std::uint16_t status_{0};
     std::uint32_t now_ms_{0};
     Command command_{kCmdNone};
+    bool raw_pending_{false};
+    std::uint8_t raw_channel_{0}, raw_gain_{0}, raw_error_{kRawErrNone}, raw_chunk_index_{0};
+    std::uint16_t raw_sequence_{0};
+    RawCaptureState raw_state_{kRawIdle};
+    std::uint16_t raw_samples_[kRawSampleCount]{};
 };
 
 }  // namespace crown

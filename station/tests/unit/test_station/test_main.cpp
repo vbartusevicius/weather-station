@@ -35,6 +35,7 @@
 #include "../../../src/conditioning/Conditioners.hpp"
 #include "../../../src/core/Pipeline.hpp"
 #include "../../../src/crown/CrownDecode.hpp"
+#include "../../../src/crown/RawCapture.hpp"
 #include "../../../src/crown/StmI2cBootloader.hpp"
 #include "../../../src/environment/MetCalculations.hpp"
 #include "../../../src/environment/UvPhotodiodes.hpp"
@@ -572,6 +573,7 @@ void test_pipeline_missing_sensors_publish_null_not_defaults(void) {
     TEST_ASSERT_TRUE(doc["environment"]["qnh_hpa"].isNull());
     TEST_ASSERT_TRUE(doc["wind"]["speed_m_s"].isNull());
     TEST_ASSERT_TRUE(doc["air_quality"]["aqi"].isNull());
+    TEST_ASSERT_TRUE(doc["air_quality"]["co2_ppm"].isNull());
     TEST_ASSERT_TRUE(doc["solar"]["uv_index"].isNull());
     TEST_ASSERT_TRUE(doc["seismic"]["ppv_mm_s"].isNull());
     TEST_ASSERT_FALSE(doc["location_set"].as<bool>());
@@ -1048,6 +1050,122 @@ void test_crown_blocks_decode_into_pipeline_types(void) {
     TEST_ASSERT_EQUAL_UINT8(14, ls.distance_km);
     se.kind = 2;   // disturber
     TEST_ASSERT_FALSE(station::crown_link::to_strike(se, 5000, ls));
+}
+
+namespace {
+class MockRawIo final : public station::crown_link::RawCaptureIo {
+public:
+    std::uint32_t t{0};
+    bool armed{false};
+    bool never_ready{false};
+    int drop_chunk{-1};
+    int corrupt_chunk{-1};
+    int corrupt_attempts{0};
+    int chunk_calls[128]{};
+    std::uint8_t channel{0}, gain{0};
+    std::vector<std::uint16_t> data = std::vector<std::uint16_t>(crown::kRawSampleCount);
+
+    MockRawIo() {
+        for (std::size_t i = 0; i < data.size(); ++i) data[i] = static_cast<std::uint16_t>((i * 5U + 11U) & 0x0FFFU);
+    }
+
+    bool write_capture(std::uint8_t ch, std::uint8_t g) override {
+        channel = ch;
+        gain = g;
+        armed = true;
+        return true;
+    }
+
+    bool read_info(crown::RawInfo& info) override {
+        t += 5;
+        if (!armed) return false;
+        info = crown::RawInfo{};
+        info.state = never_ready ? crown::kRawRequested : crown::kRawReady;
+        info.channel = channel;
+        info.gain = gain;
+        info.sequence = 7;
+        info.sample_count = never_ready ? 0 : crown::kRawSampleCount;
+        crown::seal(info);
+        return true;
+    }
+
+    bool read_chunk(std::uint8_t index, std::uint8_t out[crown::kRawChunkWireSize]) override {
+        t += 2;
+        ++chunk_calls[index];
+        if (static_cast<int>(index) == drop_chunk) return false;
+        std::memset(out, 0, crown::kRawChunkWireSize);
+        const std::size_t byte_count = crown::kRawSampleCount * 2;
+        const std::size_t offset = static_cast<std::size_t>(index) * crown::kRawChunkPayload;
+        const std::size_t valid = std::min(crown::kRawChunkPayload, byte_count - offset);
+        out[0] = index;
+        out[1] = static_cast<std::uint8_t>(valid);
+        for (std::size_t i = 0; i < valid; ++i) {
+            const std::size_t bi = offset + i;
+            const std::uint16_t sample = data[bi / 2];
+            out[2 + i] = static_cast<std::uint8_t>((bi & 1U) ? (sample >> 8) : sample);
+        }
+        const std::uint16_t crc = crown::crc16_ccitt(out, 2 + crown::kRawChunkPayload);
+        out[30] = static_cast<std::uint8_t>(crc);
+        out[31] = static_cast<std::uint8_t>(crc >> 8);
+        if (static_cast<int>(index) == corrupt_chunk && chunk_calls[index] <= corrupt_attempts) {
+            out[5] ^= 0x40;
+        }
+        return true;
+    }
+
+    void delay_ms(std::uint32_t ms) override { t += ms; }
+    std::uint32_t now_ms() const override { return t; }
+};
+}  // namespace
+
+void test_crown_raw_capture_transfer_and_csv(void) {
+    MockRawIo io;
+    std::vector<std::uint16_t> got(crown::kRawSampleCount);
+    const auto r = station::crown_link::capture_raw(io, 2, 3, got.data(), got.size());
+    TEST_ASSERT_TRUE(r.status == station::crown_link::RawCaptureStatus::Ok);
+    TEST_ASSERT_EQUAL_UINT8(2, r.channel);
+    TEST_ASSERT_EQUAL_UINT8(3, r.gain);
+    TEST_ASSERT_EQUAL_UINT16(7, r.sequence);
+    TEST_ASSERT_EQUAL_UINT32(0, r.retries);
+    TEST_ASSERT_TRUE(r.elapsed_ms < 2000);
+    for (std::size_t i = 0; i < got.size(); ++i) {
+        TEST_ASSERT_EQUAL_UINT16(io.data[i], got[i]);
+    }
+    const std::string csv = station::crown_link::raw_capture_csv(2, 3, got.data(), got.size());
+    TEST_ASSERT_TRUE(csv.rfind("fs_hz,channel,gain,sample_count\n2000000,2,3,800\nindex,adc_count\n", 0) == 0);
+    TEST_ASSERT_TRUE(csv.find("0,11\n") != std::string::npos);
+    TEST_ASSERT_TRUE(csv.find("799,4006\n") != std::string::npos);
+
+    // A transient CRC/chunk failure is retried and the transfer still completes.
+    MockRawIo transient;
+    transient.corrupt_chunk = 9;
+    transient.corrupt_attempts = 2;
+    const auto rr = station::crown_link::capture_raw(transient, 0, 0, got.data(), got.size());
+    TEST_ASSERT_TRUE(rr.status == station::crown_link::RawCaptureStatus::Ok);
+    TEST_ASSERT_EQUAL_UINT32(2, rr.retries);
+    TEST_ASSERT_EQUAL_UINT16(transient.data[123], got[123]);
+}
+
+void test_crown_raw_capture_chunk_loss_crc_error_and_timeout(void) {
+    std::vector<std::uint16_t> got(crown::kRawSampleCount);
+    MockRawIo loss;
+    loss.drop_chunk = 4;
+    const auto missing = station::crown_link::capture_raw(loss, 1, 2, got.data(), got.size());
+    TEST_ASSERT_TRUE(missing.status == station::crown_link::RawCaptureStatus::ChunkMissing);
+    TEST_ASSERT_EQUAL_UINT32(3, missing.retries);
+
+    MockRawIo bad;
+    bad.corrupt_chunk = 5;
+    bad.corrupt_attempts = 3;
+    const auto crc = station::crown_link::capture_raw(bad, 1, 2, got.data(), got.size());
+    TEST_ASSERT_TRUE(crc.status == station::crown_link::RawCaptureStatus::CrcError);
+    TEST_ASSERT_EQUAL_UINT32(3, crc.retries);
+
+    MockRawIo slow;
+    slow.never_ready = true;
+    const auto timeout = station::crown_link::capture_raw(slow, 1, 2, got.data(), got.size(), 100);
+    TEST_ASSERT_TRUE(timeout.status == station::crown_link::RawCaptureStatus::Timeout);
+    TEST_ASSERT_TRUE(timeout.elapsed_ms <= 110);
 }
 
 namespace {
@@ -1713,6 +1831,8 @@ int main(void) {
     RUN_TEST(test_pipeline_photodiode_dome_uv_and_lux_fallback);
     RUN_TEST(test_heater_power_monitor_and_heat_check_noop);
     RUN_TEST(test_crown_blocks_decode_into_pipeline_types);
+    RUN_TEST(test_crown_raw_capture_transfer_and_csv);
+    RUN_TEST(test_crown_raw_capture_chunk_loss_crc_error_and_timeout);
     RUN_TEST(test_crown_rom_bootloader_flashes_and_verifies);
     RUN_TEST(test_still_air_wind_calibration);
     RUN_TEST(test_optics_cover_transmission);

@@ -8,6 +8,7 @@
 
 #include "../../crown/StmI2cBootloader.hpp"
 #include "I2cBus.hpp"
+#include "../../crown/RawCapture.hpp"
 #include "crown_protocol.hpp"
 
 namespace station {
@@ -28,6 +29,8 @@ public:
     bool read_diag(crown::DiagBlock& d);
     bool send_config(const crown::ConfigBlock& c);
     bool command(crown::Command c);
+    bool capture_raw(std::uint8_t channel, std::uint8_t gain, std::uint16_t* samples,
+                     crown_link::RawCaptureResult* result = nullptr);
     bool version(std::uint8_t out[4]);
 
     // Reflash the crown (blocks ~10-20 s for a 32 KB image). Other tasks must not use the link meanwhile:

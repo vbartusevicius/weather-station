@@ -3,7 +3,7 @@
   - U3: Sensirion SHT40-AD1F-R2 thermo-hygrometer between the two milled slots, then slot 2 (heater side, In1 ground
     plane cut in its side bridges)
   - U2 + U5: Sensirion SGP41-D-R4 VOC/NOx sensor + Bosch BMP585 barometer (thunder pressure waves)
-  - U1 (top): Sensirion SCD41-D-R2 photoacoustic true CO2 sensor with the backside closed-loop 0.42 W heater
+  - U1 (top): Sensirion SCD41-D-R1 photoacoustic true CO2 sensor with the backside closed-loop 0.42 W heater
     (B.Cu behind U1): 2x 680R 1206 in parallel on +12V_HEAT + TH1 10k NTC + LM2903 + AO3400A, -7.6 C setpoint
 
 RIBBON-BLADE v5: the J2 reflector T-socket and its HEAT_SW / NTC_SENSE pair are deleted (direct-path wind legs,

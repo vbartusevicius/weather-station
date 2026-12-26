@@ -21,7 +21,7 @@
 
 namespace {
 
-constexpr crown::FirmwareVersion kVersion{0, 4, 0};   // 0.4: direct-path D=55 mm 4-cycle burst, tightened capture window
+constexpr crown::FirmwareVersion kVersion{0, 5, 0};   // 0.5: diagnostic raw ultrasonic capture export
 // OPAMP1 PGA "inverting input used as bias" (VINM0 = PA3 = US_VREF): Vout = G (Vin - VREF) + VREF. These bits live in
 // the PGGAIN field together with the gain, so every gain change must keep them.
 constexpr std::uint32_t kPgaConnect = OPAMP_PGA_CONNECT_INVERTINGINPUT_IO0_BIAS;
@@ -425,11 +425,11 @@ std::uint32_t rain_sample_now() {
 }
 
 // One burst on `path`: returns the samples centred at 0 in `out`.
-bool shoot(std::uint8_t path, std::int16_t* out) {
+bool shoot(std::uint8_t path, std::int16_t* out, int gain_override = -1) {
     const std::uint8_t tx = kTx[path], rx = kRx[path];
     HAL_GPIO_WritePin(GPIOB, GPIO_PIN_6, (rx & 1U) ? GPIO_PIN_SET : GPIO_PIN_RESET);
     HAL_GPIO_WritePin(GPIOB, GPIO_PIN_7, (rx & 2U) ? GPIO_PIN_SET : GPIO_PIN_RESET);
-    set_gain(g_gain[path]);
+    set_gain(static_cast<std::uint8_t>(gain_override >= 0 ? gain_override : g_gain[path]));
     HAL_GPIO_WritePin(GPIOC, kEnPin[tx], GPIO_PIN_SET);
     __HAL_TIM_SET_AUTORELOAD(&htim8, kTimerHz / 40000U - 1U);
     htim8.Instance->RCR = static_cast<std::uint32_t>(g_bank.config().burst_cycles - 1U);   // 4 cycles -> RCR 3
@@ -467,6 +467,25 @@ bool shoot(std::uint8_t path, std::int16_t* out) {
         out[k] = static_cast<std::int16_t>(static_cast<int>(g_echo_raw[k]) - crown::dsp::kAdcFullScale);
     }
     return true;
+}
+
+
+// CAPTURE_RAW diagnostic: one burst at the requested path/gain. It runs synchronously in the main loop, so normal
+// quad measurement cannot overlap it; the regular schedule simply continues after the capture.
+void service_raw_capture() {
+    std::uint8_t channel = 0, gain = 0;
+    if (!g_bank.take_raw_request(channel, gain)) {
+        return;
+    }
+    if (!shoot(channel, g_echo[0], gain)) {
+        __disable_irq();
+        g_bank.fail_raw(channel, gain, crown::kRawErrCaptureTimeout);
+        __enable_irq();
+        return;
+    }
+    __disable_irq();
+    g_bank.publish_raw(channel, gain, g_echo_raw, kEchoN);
+    __enable_irq();
 }
 
 void measure_quad(std::uint32_t seq) {
@@ -624,6 +643,7 @@ int main() {
     for (;;) {
         HAL_IWDG_Refresh(&hiwdg);
         const std::uint32_t now = HAL_GetTick();
+        service_raw_capture();
         const std::uint8_t qps = g_bank.config().quads_per_s;   // 0 = bursts paused
         const std::uint32_t period = qps ? 1000U / qps : 1000U;
         if (qps && now - last_quad >= period) {

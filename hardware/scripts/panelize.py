@@ -135,21 +135,6 @@ def cut_edge(pcb: pcbnew.BOARD, horizontal: bool, coord: float, centre: float, h
     return False
 
 
-def part_boxes(pcb: pcbnew.BOARD) -> list[tuple[float, float, float, float]]:
-    """Part extents (x0, y0, x1, y1) in mm from the pads (+0.3 mm body overhang), panel helpers excluded."""
-    out = []
-    for fp in pcb.GetFootprints():
-        if fp.GetReference() in ("MOUSE_BITES", "TOOLING") or fp.GetReference().startswith("FID"):
-            continue
-        pads = list(fp.Pads())
-        if not pads:
-            continue
-        bbs = [p.GetBoundingBox() for p in pads]   # copper extent + 0.3 mm for the part body overhang
-        out.append((min(pcbnew.ToMM(b.GetLeft()) for b in bbs) - 0.3, min(pcbnew.ToMM(b.GetTop()) for b in bbs) - 0.3,
-                    max(pcbnew.ToMM(b.GetRight()) for b in bbs) + 0.3, max(pcbnew.ToMM(b.GetBottom()) for b in bbs) + 0.3))
-    return out
-
-
 def tab_clearance(boxes, horizontal: bool, coord: float, centre: float, margin: float = 1.0) -> float:
     """Distance from a tab (its TAB_H mouth on an edge at `coord`) to the nearest part, 0 if within `margin`."""
     hw = TAB_H / 2
@@ -780,9 +765,9 @@ def clip_segment_outside_band(x0, y0, x1, y1, lo, hi):
             t = (yy - y0) / (y1 - y0)
             if 0.0 < t < 1.0:
                 ts.append(t)
-    ts = sorted(set(round(t, 9) for t in ts))
+    ts = sorted({round(t, 9) for t in ts})
     pieces, crossings = [], []
-    for a, b in zip(ts, ts[1:]):
+    for a, b in itertools.pairwise(ts):
         tm = (a + b) / 2
         ym = y0 + (y1 - y0) * tm
         if ym < lo - 1e-7 or ym > hi + 1e-7:
@@ -1013,6 +998,18 @@ def build_panel(
             picks = [min(candidates, key=lambda c: abs(c - (lo + hi) / 2))]
         return sorted(picks)
 
+    def ranges_cover(ranges, need0, need1):
+        pos = need0
+        for a, b in sorted(ranges):
+            if b < pos - 0.05:
+                continue
+            if a > pos + 0.05:
+                return False
+            pos = max(pos, b)
+            if pos >= need1 - 0.05:
+                return True
+        return pos >= need1 - 0.05
+
     def valid_vertical(edge_x, other_x, lo, hi, holes_on_both):
         edges = (edge_x, other_x) if holes_on_both else (edge_x,)
         hw = TAB_H / 2
@@ -1020,7 +1017,7 @@ def build_panel(
         out = []
         ranges = vertical_edge_ranges(panel, edge_x)
         for c in cands:
-            if not any(a <= c - hw - 0.25 and b >= c + hw + 0.25 for a, b in ranges):
+            if not ranges_cover(ranges, c - hw - 0.25, c + hw + 0.25):
                 continue
             holes = [(x, c + d) for x in edges for d in HOLE_Y_OFFS]
             if clear_of_part_courtyards(parts_for_tabs, holes) and clear_of_copper(copper_for_tabs, holes):
@@ -1034,7 +1031,7 @@ def build_panel(
         out = []
         ranges = horizontal_edge_ranges(panel, edge_y)
         for c in cands:
-            if not any(a <= c - hw - 0.25 and b >= c + hw + 0.25 for a, b in ranges):
+            if not ranges_cover(ranges, c - hw - 0.25, c + hw + 0.25):
                 continue
             holes = [(c + d, y) for y in edges for d in HOLE_Y_OFFS]
             if clear_of_part_courtyards(parts_for_tabs, holes) and clear_of_copper(copper_for_tabs, holes):
@@ -1071,7 +1068,10 @@ def build_panel(
 
     # Rectangular-board support lattice.
     horizontal_tabs("crown", 7.0, top_inner, 7.0, 67.0, "top", limit=2)
-    vertical_tabs("crown", 7.0, left_inner, 7.0, 67.0, "left", limit=2)
+    vertical_tabs("crown", 7.0, left_inner, 14.0, 29.0, "left", limit=1)
+    vertical_tabs("crown", 7.0, left_inner, 45.0, 60.0, "left", limit=1)
+    vertical_tabs("crown", 67.0, 69.0, 34.5, 45.0, "right", holes_on_both=True, limit=1,
+                  other_board="probe", other_side="left")
     vertical_tabs("crown", 67.0, 69.0, 45.0, 60.0, "right", holes_on_both=True, limit=1,
                   other_board="probe", other_side="left")
 
@@ -1107,7 +1107,20 @@ def build_panel(
     for bname in boards:
         bx0, by0 = positions[bname]
         bw, bh = loaded[bname][3], loaded[bname][4]
-        samples = [(x, y) for x in (bx0, bx0 + bw / 2, bx0 + bw) for y in (by0, by0 + bh / 2, by0 + bh)]
+        samples = []
+        for drawing in panel.GetDrawings():
+            if drawing.GetLayer() != pcbnew.Edge_Cuts or not isinstance(drawing, pcbnew.PCB_SHAPE):
+                continue
+            sx, sy = pcbnew.ToMM(drawing.GetStart().x), pcbnew.ToMM(drawing.GetStart().y)
+            ex, ey = pcbnew.ToMM(drawing.GetEnd().x), pcbnew.ToMM(drawing.GetEnd().y)
+            mx, my = (sx + ex) / 2, (sy + ey) / 2
+            if not (bx0 - 0.2 <= mx <= bx0 + bw + 0.2 and by0 - 0.2 <= my <= by0 + bh + 0.2):
+                continue
+            length = ((ex - sx) ** 2 + (ey - sy) ** 2) ** 0.5
+            steps = max(1, int(length / 0.25) + 1)
+            samples += [(sx + (ex - sx) * i / steps, sy + (ey - sy) * i / steps) for i in range(steps + 1)]
+        if not samples:
+            samples = [(x, y) for x in (bx0, bx0 + bw / 2, bx0 + bw) for y in (by0, by0 + bh / 2, by0 + bh)]
         pts = tab_points[bname]
         if pts:
             farthest = max((min(((x-tx)**2+(y-ty)**2)**0.5 for tx,ty in pts), x, y) for x,y in samples)

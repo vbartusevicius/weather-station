@@ -1,87 +1,102 @@
 part,C-number,need,LCSC stock,JLC stock,unit price,source URL,time
-FS31X225K101EPG,C1021612,17,84745,86684,0.0981,https://www.lcsc.com/product-detail/C1021612.html,2026-12-26T01:52:32+00:00
-X49SM8MSD2SI,C106809,7,24000,24002,0.125,https://www.lcsc.com/product-detail/C106809.html,2026-12-26T01:52:32+00:00
-CC0805JRNPO9BN221,C107112,6,84850,87925,0.012,https://www.lcsc.com/product-detail/C107112.html,2026-12-26T01:52:32+00:00
-CC0805JRNPO9BN330,C107115,11,718600,815826,0.0072,https://www.lcsc.com/product-detail/C107115.html,2026-12-26T01:52:32+00:00
-"74HC4052D,653",C11350,7,39630,39814,0.1515,https://www.lcsc.com/product-detail/C11350.html,2026-12-26T01:52:32+00:00
-SMAJ36A,C113967,7,56900,61429,0.0437,https://www.lcsc.com/product-detail/C113967.html,2026-12-26T01:52:32+00:00
-CL31A226KAHNNNE,C12891,17,215760,1763819,0.0632,https://www.lcsc.com/product-detail/C12891.html,2026-12-26T01:52:32+00:00
-CL21C470JBANNNC,C14857,6,61540,150227,0.0096,https://www.lcsc.com/product-detail/C14857.html,2026-12-26T01:52:32+00:00
-0805W8F1003T5E,C149504,11,1461900,3389485,0.0035,https://www.lcsc.com/product-detail/C149504.html,2026-12-26T01:52:32+00:00
-Molex 1461530100,C152350,7,2690,UNKNOWN,1.6033,https://www.lcsc.com/product-detail/C152350.html,2026-12-26T01:52:32+00:00
-CL21A106KAYNNNE,C15850,39,1910840,9490994,0.0222,https://www.lcsc.com/product-detail/C15850.html,2026-12-26T01:52:32+00:00
-SS36,C16015,17,265860,272849,0.0383,https://www.lcsc.com/product-detail/C16015.html,2026-12-26T01:52:32+00:00
-JST SSH-003T-P0.2,C160231,282,55800,55850,0.0191,https://www.lcsc.com/product-detail/C160231.html,2026-12-26T01:52:32+00:00
-JST ZHR-6,C160379,7,34500,34500,0.0431,https://www.lcsc.com/product-detail/C160379.html,2026-12-26T01:52:32+00:00
-BM02B-SRSS-TB(LF)(SN),C160388,52,11035,13169,0.1503,https://www.lcsc.com/product-detail/C160388.html,2026-12-26T01:52:32+00:00
-BM10B-SRSS-TB(LF)(SN),C160396,22,47248,48593,0.3987,https://www.lcsc.com/product-detail/C160396.html,2026-12-26T01:52:32+00:00
-BM12B-SRSS-TB(LF)(SN),C160398,12,9407,9569,0.559,https://www.lcsc.com/product-detail/C160398.html,2026-12-26T01:52:32+00:00
-FXL0630-100-M,C167223,11,293515,296242,0.1695,https://www.lcsc.com/product-detail/C167223.html,2026-12-26T01:52:32+00:00
-CL21B103KBANNNC,C1710,28,176250,2167100,0.0066,https://www.lcsc.com/product-detail/C1710.html,2026-12-26T01:52:32+00:00
-CL21B223KBANNNC,C1729,11,61900,287562,0.0078,https://www.lcsc.com/product-detail/C1729.html,2026-12-26T01:52:32+00:00
-0805B333K500NT,C1739,6,27500,134953,0.0091,https://www.lcsc.com/product-detail/C1739.html,2026-12-26T01:52:32+00:00
-0805W8F1002T5E,C17414,88,23761600,34979337,0.0032,https://www.lcsc.com/product-detail/C17414.html,2026-12-26T01:52:32+00:00
-0805W8F100JT5E,C17415,11,937600,2949641,0.0037,https://www.lcsc.com/product-detail/C17415.html,2026-12-26T01:52:32+00:00
-0805W8F1200T5E,C17437,6,430600,1133159,0.0029,https://www.lcsc.com/product-detail/C17437.html,2026-12-26T01:52:32+00:00
-0805W8F1303T5E,C17450,6,53200,58829,0.0027,https://www.lcsc.com/product-detail/C17450.html,2026-12-26T01:52:32+00:00
-0805W8F1503T5E,C17470,6,180600,561180,0.0026,https://www.lcsc.com/product-detail/C17470.html,2026-12-26T01:52:32+00:00
-0805W8F1001T5E,C17513,17,25133700,31760550,0.0028,https://www.lcsc.com/product-detail/C17513.html,2026-12-26T01:52:32+00:00
-0805W8F1004T5E,C17514,22,604400,1614732,0.0028,https://www.lcsc.com/product-detail/C17514.html,2026-12-26T01:52:32+00:00
-0805W8F2201T5E,C17520,33,1153400,2113076,0.0035,https://www.lcsc.com/product-detail/C17520.html,2026-12-26T01:52:32+00:00
-0805W8F2202T5E,C17560,6,418100,832187,0.0051,https://www.lcsc.com/product-detail/C17560.html,2026-12-26T01:52:32+00:00
-0805W8F2702T5E,C17593,6,134900,275578,0.0028,https://www.lcsc.com/product-detail/C17593.html,2026-12-26T01:52:32+00:00
-0805W8F3002T5E,C17621,6,136900,359198,0.0046,https://www.lcsc.com/product-detail/C17621.html,2026-12-26T01:52:32+00:00
-0805W8F3303T5E,C17629,6,86400,200922,0.0028,https://www.lcsc.com/product-detail/C17629.html,2026-12-26T01:52:32+00:00
-0805W8F3300T5E,C17630,22,531500,1504968,0.0029,https://www.lcsc.com/product-detail/C17630.html,2026-12-26T01:52:32+00:00
-0805W8F3900T5E,C17655,11,590000,774397,0.0021,https://www.lcsc.com/product-detail/C17655.html,2026-12-26T01:52:32+00:00
-0805W8F4704T5E,C17674,11,8400,8461,0.003,https://www.lcsc.com/product-detail/C17674.html,2026-12-26T01:52:32+00:00
-0805W8F4703T5E,C17709,6,119400,340490,0.0028,https://www.lcsc.com/product-detail/C17709.html,2026-12-26T01:52:32+00:00
-0805W8F4702T5E,C17713,33,346600,1223937,0.0036,https://www.lcsc.com/product-detail/C17713.html,2026-12-26T01:52:32+00:00
-0805W8F6801T5E,C17772,17,239100,507118,0.0026,https://www.lcsc.com/product-detail/C17772.html,2026-12-26T01:52:32+00:00
-BMP585,C18184976,7,8208,8324,3.6136,https://www.lcsc.com/product-detail/C18184976.html,2026-12-26T01:52:32+00:00
-UCC27524ADR,C185857,22,71025,71420,0.2508,https://www.lcsc.com/product-detail/C185857.html,2026-12-26T01:52:32+00:00
-AO3400A,C20917,7,566150,1201506,0.0788,https://www.lcsc.com/product-detail/C20917.html,2026-12-26T01:52:32+00:00
-TSL25911FN,C22459879,7,61,61,3.3536,https://www.lcsc.com/product-detail/C22459879.html,2026-12-26T01:52:32+00:00
-B3U-1000P,C231329,7,53250,57245,0.1627,https://www.lcsc.com/product-detail/C231329.html,2026-12-26T01:52:32+00:00
-JST SHR-02V-S-B,C246754,32,44420,44438,0.0438,https://www.lcsc.com/product-detail/C246754.html,2026-12-26T01:52:32+00:00
-SS14,C2480,7,1987000,2479688,0.0192,https://www.lcsc.com/product-detail/C2480.html,2026-12-26T01:52:32+00:00
-0805W8F100KT5E,C25271,6,0,266218,0.0061,https://www.lcsc.com/product-detail/C25271.html,2026-12-26T01:52:32+00:00
-JST SZH-003T-P0.5,C263766,22,29600,29610,0.0086,https://www.lcsc.com/product-detail/C263766.html,2026-12-26T01:52:32+00:00
-JST SHR-12V-S-B(LF)(SN),C265336,12,2140,2141,0.1239,https://www.lcsc.com/product-detail/C265336.html,2026-12-26T01:52:32+00:00
-HV05W8F1005T5E,C2778934,6,11000,11170,0.0093,https://www.lcsc.com/product-detail/C2778934.html,2026-12-26T01:52:32+00:00
-0805W8F5101T5E,C27834,6,1646800,3342887,0.0027,https://www.lcsc.com/product-detail/C27834.html,2026-12-26T01:52:32+00:00
-CL21B104KCFNNNE,C28233,160,718240,2739138,0.0095,https://www.lcsc.com/product-detail/C28233.html,2026-12-26T01:52:32+00:00
-CL21B105KBFNNNE,C28323,66,486290,4219521,0.0175,https://www.lcsc.com/product-detail/C28323.html,2026-12-26T01:52:32+00:00
-PSM712-LF-T7,C32677,7,57000,125130,0.333,https://www.lcsc.com/product-detail/C32677.html,2026-12-26T01:52:32+00:00
-JK-mSMD075-33,C369169,6,104300,104870,0.043,https://www.lcsc.com/product-detail/C369169.html,2026-12-26T01:52:32+00:00
-ADS1115IDGSR,C37593,12,33726,33717,1.0462,https://www.lcsc.com/product-detail/C37593.html,2026-12-26T01:52:32+00:00
-JST SHR-10V-S-B,C394370,12,52085,52087,0.0936,https://www.lcsc.com/product-detail/C394370.html,2026-12-26T01:52:32+00:00
-TLV9062IDR,C398355,7,156675,158616,0.1151,https://www.lcsc.com/product-detail/C398355.html,2026-12-26T01:52:32+00:00
-TLV9062IDGKR,C398356,7,49400,50313,0.1721,https://www.lcsc.com/product-detail/C398356.html,2026-12-26T01:52:32+00:00
-MMC5983MA,C404329,7,23692,23936,3.0311,https://www.lcsc.com/product-detail/C404329.html,2026-12-26T01:52:32+00:00
-HX PZ2.54-1x4P TP-YQ,C41417361,7,47470,48654,0.0533,https://www.lcsc.com/product-detail/C41417361.html,2026-12-26T01:52:32+00:00
-HX PM2.54-1x4P TP-YQ,C42379197,7,9831,12475,0.222,https://www.lcsc.com/product-detail/C42379197.html,2026-12-26T01:52:32+00:00
-STM32G431RBT6,C431633,7,1869,1976,4.0095,https://www.lcsc.com/product-detail/C431633.html,2026-12-26T01:52:32+00:00
-TPS54360DDAR,C44377,7,32195,32755,0.6852,https://www.lcsc.com/product-detail/C44377.html,2026-12-26T01:52:32+00:00
-CL21B102KBCNNNC,C46653,6,84500,1125680,0.0084,https://www.lcsc.com/product-detail/C46653.html,2026-12-26T01:52:32+00:00
-B6B-ZR-SM4-TF(LF)(SN),C471473,7,3025,5879,0.3477,https://www.lcsc.com/product-detail/C471473.html,2026-12-26T01:52:32+00:00
-KF250-3.5-4P-1,C475156,7,1830,1830,0.2337,https://www.lcsc.com/product-detail/C475156.html,2026-12-26T01:52:32+00:00
-FRP1206F6800TS,C48533685,11,29700,30492,0.0077,https://www.lcsc.com/product-detail/C48533685.html,2026-12-26T01:52:32+00:00
-HNTC0805-103F3950FB,C49247662,7,26990,29696,0.0591,https://www.lcsc.com/product-detail/C49247662.html,2026-12-26T01:52:32+00:00
-2920L110/60V,C49318488,6,3330,3331,0.1221,https://www.lcsc.com/product-detail/C49318488.html,2026-12-26T01:52:32+00:00
-AP2112K-3.3TRG1,C51118,7,44300,48594,0.1675,https://www.lcsc.com/product-detail/C51118.html,2026-12-26T01:52:32+00:00
-XC6206P332MR-G,C5446,7,727985,949542,0.1262,https://www.lcsc.com/product-detail/C5446.html,2026-12-26T01:52:32+00:00
-LM2903DR2G,C57474,7,199440,199446,0.0551,https://www.lcsc.com/product-detail/C57474.html,2026-12-26T01:52:32+00:00
-CC0805JRNPO9BN471,C62771,11,64800,77466,0.0115,https://www.lcsc.com/product-detail/C62771.html,2026-12-26T01:52:32+00:00
-"PMBD7000,215",C81174,47,96500,96544,0.0189,https://www.lcsc.com/product-detail/C81174.html,2026-12-26T01:52:32+00:00
-MT3608,C84817,7,132150,138452,0.0498,https://www.lcsc.com/product-detail/C84817.html,2026-12-26T01:52:32+00:00
-SP3485EN-L/TR,C8963,7,143328,320202,0.2302,https://www.lcsc.com/product-detail/C8963.html,2026-12-26T01:52:32+00:00
-CL31A476MPHNNNE,C96123,17,0,428523,0.0911,https://www.lcsc.com/product-detail/C96123.html,2026-12-26T01:52:32+00:00
-LSM6DS3TR-C,C967633,7,23182,24913,1.3252,https://www.lcsc.com/product-detail/C967633.html,2026-12-26T01:52:32+00:00
-CL31B225KCHSNNE (assembly original; substituted or elsewhere in LCSC store order),C170101,17,0,999,0.1573,https://www.lcsc.com/product-detail/C170101.html,2026-12-26T01:52:32+00:00
-TSL25911FN (assembly original; substituted or elsewhere in LCSC store order),C176812,7,246,711,2.9396,https://www.lcsc.com/product-detail/C176812.html,2026-12-26T01:52:34+00:00
-"BAV99,215 (assembly original; substituted or elsewhere in LCSC store order)",C2500,47,6629250,7022671,0.0107,https://www.lcsc.com/product-detail/C2500.html,2026-12-26T01:52:35+00:00
-0805W8F1005T5E (assembly original; substituted or elsewhere in LCSC store order),C26108,6,0,0,0.0077,https://www.lcsc.com/product-detail/C26108.html,2026-12-26T01:52:36+00:00
-SCD41-D-R2 (assembly original; substituted or elsewhere in LCSC store order),C3659294,7,UNKNOWN,3,19.4162,https://www.lcsc.com/product-detail/C3659294.html,2026-12-26T01:52:38+00:00
-SGP41-D-R4 (assembly original; substituted or elsewhere in LCSC store order),C3659325,7,UNKNOWN,1321,7.152,https://www.lcsc.com/product-detail/C3659325.html,2026-12-26T01:52:39+00:00
-SHT40-AD1F-R2 (assembly original; substituted or elsewhere in LCSC store order),C7461846,7,UNKNOWN,3925,2.5611,https://www.lcsc.com/product-detail/C7461846.html,2026-12-26T01:52:40+00:00
+CL31A476MPHNNNE (panel BOM line; LCSC-store substitute C6119971),C96123,17,0,426552,0.0906,https://www.lcsc.com/product-detail/C96123.html,2026-12-26T09:11:01Z
+0805W8F100KT5E (panel BOM line; LCSC-store substitute C2758646),C25271,6,0,264958,0.006,https://www.lcsc.com/product-detail/C25271.html,2026-12-26T09:11:01Z
+FS31X225K101EPG,C1021612,17,84745,86684,0.0969,https://www.lcsc.com/product-detail/C1021612.html,2026-12-26T09:11:01Z
+X49SM8MSD2SI,C106809,7,24000,24002,0.1236,https://www.lcsc.com/product-detail/C106809.html,2026-12-26T09:11:01Z
+CC0805JRNPO9BN221,C107112,6,84750,87825,0.012,https://www.lcsc.com/product-detail/C107112.html,2026-12-26T09:11:01Z
+CC0805JRNPO9BN330,C107115,11,718400,815462,0.0071,https://www.lcsc.com/product-detail/C107115.html,2026-12-26T09:11:01Z
+"74HC4052D,653",C11350,7,39615,39799,0.1495,https://www.lcsc.com/product-detail/C11350.html,2026-12-26T09:11:01Z
+SMAJ36A,C113967,7,56880,61409,0.0435,https://www.lcsc.com/product-detail/C113967.html,2026-12-26T09:11:01Z
+CL31A226KAHNNNE,C12891,17,214380,1739342,0.0628,https://www.lcsc.com/product-detail/C12891.html,2026-12-26T09:11:01Z
+CL21C470JBANNNC,C14857,6,61020,148731,0.0095,https://www.lcsc.com/product-detail/C14857.html,2026-12-26T09:11:01Z
+0805W8F1003T5E,C149504,11,1458600,3378418,0.0034,https://www.lcsc.com/product-detail/C149504.html,2026-12-26T09:11:01Z
+Molex 1461530100,C152350,7,2690,UNKNOWN,1.6033,https://www.lcsc.com/product-detail/C152350.html,2026-12-26T09:11:01Z
+CL21A106KAYNNNE,C15850,39,1903920,9441780,0.0221,https://www.lcsc.com/product-detail/C15850.html,2026-12-26T09:11:01Z
+SS36,C16015,17,265900,272400,0.038,https://www.lcsc.com/product-detail/C16015.html,2026-12-26T09:11:01Z
+JST SSH-003T-P0.2,C160231,282,55600,55618,0.019,https://www.lcsc.com/product-detail/C160231.html,2026-12-26T09:11:01Z
+JST ZHR-6,C160379,7,34500,34500,0.0427,https://www.lcsc.com/product-detail/C160379.html,2026-12-26T09:11:01Z
+BM02B-SRSS-TB(LF)(SN),C160388,52,11035,13114,0.1834,https://www.lcsc.com/product-detail/C160388.html,2026-12-26T09:11:01Z
+BM10B-SRSS-TB(LF)(SN),C160396,22,47248,48584,0.4902,https://www.lcsc.com/product-detail/C160396.html,2026-12-26T09:11:01Z
+BM12B-SRSS-TB(LF)(SN),C160398,12,9407,9569,0.6667,https://www.lcsc.com/product-detail/C160398.html,2026-12-26T09:11:01Z
+FXL0630-100-M,C167223,11,291865,294025,0.0966,https://www.lcsc.com/product-detail/C167223.html,2026-12-26T09:11:01Z
+CL21B103KBANNNC,C1710,28,174200,2158238,0.0066,https://www.lcsc.com/product-detail/C1710.html,2026-12-26T09:11:01Z
+CL21B223KBANNNC,C1729,11,61900,287450,0.0078,https://www.lcsc.com/product-detail/C1729.html,2026-12-26T09:11:01Z
+0805B333K500NT,C1739,6,27500,133708,0.0091,https://www.lcsc.com/product-detail/C1739.html,2026-12-26T09:11:01Z
+0805W8F1002T5E,C17414,88,23737400,34899197,0.0031,https://www.lcsc.com/product-detail/C17414.html,2026-12-26T09:11:01Z
+0805W8F100JT5E,C17415,11,934800,2941717,0.0037,https://www.lcsc.com/product-detail/C17415.html,2026-12-26T09:11:01Z
+0805W8F1200T5E,C17437,6,429000,1125484,0.0029,https://www.lcsc.com/product-detail/C17437.html,2026-12-26T09:11:01Z
+0805W8F1303T5E,C17450,6,53200,58829,0.0027,https://www.lcsc.com/product-detail/C17450.html,2026-12-26T09:11:01Z
+0805W8F1503T5E,C17470,6,175600,555587,0.0026,https://www.lcsc.com/product-detail/C17470.html,2026-12-26T09:11:01Z
+0805W8F1001T5E,C17513,17,25117500,31702691,0.0028,https://www.lcsc.com/product-detail/C17513.html,2026-12-26T09:11:01Z
+0805W8F1004T5E,C17514,22,603400,1610232,0.0028,https://www.lcsc.com/product-detail/C17514.html,2026-12-26T09:11:01Z
+0805W8F2201T5E,C17520,33,1152400,2106016,0.0034,https://www.lcsc.com/product-detail/C17520.html,2026-12-26T09:11:01Z
+0805W8F2202T5E,C17560,6,417700,830913,0.0051,https://www.lcsc.com/product-detail/C17560.html,2026-12-26T09:11:01Z
+0805W8F2702T5E,C17593,6,134900,275446,0.0028,https://www.lcsc.com/product-detail/C17593.html,2026-12-26T09:11:01Z
+0805W8F3002T5E,C17621,6,135600,357408,0.0046,https://www.lcsc.com/product-detail/C17621.html,2026-12-26T09:11:01Z
+0805W8F3303T5E,C17629,6,86300,200787,0.0028,https://www.lcsc.com/product-detail/C17629.html,2026-12-26T09:11:01Z
+0805W8F3300T5E,C17630,22,530000,1499554,0.0029,https://www.lcsc.com/product-detail/C17630.html,2026-12-26T09:11:01Z
+0805W8F3900T5E,C17655,11,590000,772976,0.0021,https://www.lcsc.com/product-detail/C17655.html,2026-12-26T09:11:01Z
+0805W8F4704T5E,C17674,11,8400,8461,0.003,https://www.lcsc.com/product-detail/C17674.html,2026-12-26T09:11:01Z
+0805W8F4703T5E,C17709,6,148700,368405,0.0028,https://www.lcsc.com/product-detail/C17709.html,2026-12-26T09:11:01Z
+0805W8F4702T5E,C17713,33,345000,1219605,0.0036,https://www.lcsc.com/product-detail/C17713.html,2026-12-26T09:11:01Z
+0805W8F6801T5E,C17772,17,239000,505712,0.0026,https://www.lcsc.com/product-detail/C17772.html,2026-12-26T09:11:01Z
+BMP585,C18184976,7,8203,8319,3.5782,https://www.lcsc.com/product-detail/C18184976.html,2026-12-26T09:11:01Z
+UCC27524ADR,C185857,22,71020,71336,0.2484,https://www.lcsc.com/product-detail/C185857.html,2026-12-26T09:11:01Z
+AO3400A,C20917,7,561730,1185676,0.0783,https://www.lcsc.com/product-detail/C20917.html,2026-12-26T09:11:01Z
+TSL25911FN,C22459879,7,61,61,3.3119,https://www.lcsc.com/product-detail/C22459879.html,2026-12-26T09:11:01Z
+B3U-1000P,C231329,7,53300,56837,0.1618,https://www.lcsc.com/product-detail/C231329.html,2026-12-26T09:11:01Z
+JST SHR-02V-S-B,C246754,32,44440,44447,0.0433,https://www.lcsc.com/product-detail/C246754.html,2026-12-26T09:11:01Z
+SS14,C2480,7,1980800,2467804,0.019,https://www.lcsc.com/product-detail/C2480.html,2026-12-26T09:11:01Z
+NQ05W8F100KT5E,C2758646,6,4800,4810,0.0077,https://www.lcsc.com/product-detail/C2758646.html,2026-12-26T10:08:38Z
+JST SZH-003T-P0.5,C263766,22,29600,29610,0.0086,https://www.lcsc.com/product-detail/C263766.html,2026-12-26T09:11:01Z
+JST SHR-12V-S-B(LF)(SN),C265336,12,2140,2141,0.1223,https://www.lcsc.com/product-detail/C265336.html,2026-12-26T09:11:01Z
+HV05W8F1005T5E,C2778934,6,11000,11130,0.0092,https://www.lcsc.com/product-detail/C2778934.html,2026-12-26T09:11:01Z
+0805W8F5101T5E,C27834,6,1632900,3321171,0.0027,https://www.lcsc.com/product-detail/C27834.html,2026-12-26T09:11:01Z
+CL21B104KCFNNNE,C28233,160,685660,2643326,0.0123,https://www.lcsc.com/product-detail/C28233.html,2026-12-26T09:11:01Z
+CL21B105KBFNNNE,C28323,66,441310,4161780,0.0174,https://www.lcsc.com/product-detail/C28323.html,2026-12-26T09:11:01Z
+PSM712-LF-T7,C32677,7,56985,122773,0.3315,https://www.lcsc.com/product-detail/C32677.html,2026-12-26T09:11:01Z
+JK-mSMD075-33,C369169,7,104300,104400,0.0425,https://www.lcsc.com/product-detail/C369169.html,2026-12-26T09:11:01Z
+ADS1115IDGSR,C37593,12,33403,33424,1.1813,https://www.lcsc.com/product-detail/C37593.html,2026-12-26T09:11:01Z
+JST SHR-10V-S-B,C394370,12,52085,52087,0.0925,https://www.lcsc.com/product-detail/C394370.html,2026-12-26T09:11:01Z
+TLV9062IDR,C398355,7,156655,158520,0.1141,https://www.lcsc.com/product-detail/C398355.html,2026-12-26T09:11:01Z
+TLV9062IDGKR,C398356,7,49390,50313,0.1704,https://www.lcsc.com/product-detail/C398356.html,2026-12-26T09:11:01Z
+MMC5983MA,C404329,7,23692,23931,3.0015,https://www.lcsc.com/product-detail/C404329.html,2026-12-26T09:11:01Z
+HX PZ2.54-1x4P TP-YQ,C41417361,7,46470,47654,0.053,https://www.lcsc.com/product-detail/C41417361.html,2026-12-26T09:11:01Z
+HX PM2.54-1x4P TP-YQ,C42379197,7,9831,12455,0.2206,https://www.lcsc.com/product-detail/C42379197.html,2026-12-26T09:11:01Z
+STM32G431RBT6,C431633,7,923,936,3.9638,https://www.lcsc.com/product-detail/C431633.html,2026-12-26T09:11:01Z
+TPS54360DDAR,C44377,7,32185,32711,0.6814,https://www.lcsc.com/product-detail/C44377.html,2026-12-26T09:11:01Z
+CL21B102KBCNNNC,C46653,6,84160,1119299,0.0084,https://www.lcsc.com/product-detail/C46653.html,2026-12-26T09:11:01Z
+B6B-ZR-SM4-TF(LF)(SN),C471473,7,3025,5884,0.343,https://www.lcsc.com/product-detail/C471473.html,2026-12-26T09:11:01Z
+KF250-3.5-4P-1,C475156,7,1730,1730,0.2311,https://www.lcsc.com/product-detail/C475156.html,2026-12-26T09:11:01Z
+FRP1206F6800TS,C48533685,11,29700,30492,0.0076,https://www.lcsc.com/product-detail/C48533685.html,2026-12-26T09:11:01Z
+HNTC0805-103F3950FB,C49247662,7,26980,29678,0.0585,https://www.lcsc.com/product-detail/C49247662.html,2026-12-26T09:11:01Z
+2920L110/60V,C49318488,7,3330,3331,0.1206,https://www.lcsc.com/product-detail/C49318488.html,2026-12-26T09:11:01Z
+AP2112K-3.3TRG1,C51118,7,44320,48119,0.1664,https://www.lcsc.com/product-detail/C51118.html,2026-12-26T09:11:01Z
+XC6206P332MR-G,C5446,7,727925,948607,0.1254,https://www.lcsc.com/product-detail/C5446.html,2026-12-26T09:11:01Z
+LM2903DR2G,C57474,7,199400,199406,0.0548,https://www.lcsc.com/product-detail/C57474.html,2026-12-26T09:11:01Z
+CC0805JRNPO9BN471,C62771,11,64800,77446,0.0114,https://www.lcsc.com/product-detail/C62771.html,2026-12-26T09:11:01Z
+"PMBD7000,215",C81174,47,96450,96494,0.0187,https://www.lcsc.com/product-detail/C81174.html,2026-12-26T09:11:01Z
+MT3608,C84817,7,132010,138240,0.0494,https://www.lcsc.com/product-detail/C84817.html,2026-12-26T09:11:01Z
+SP3485EN-L/TR,C8963,7,142252,317435,0.2288,https://www.lcsc.com/product-detail/C8963.html,2026-12-26T09:11:01Z
+CGA1206X5R476M100NT,C6119971,17,45270,45589,0.0625,https://www.lcsc.com/product-detail/C6119971.html,2026-12-26T10:08:38Z
+LSM6DS3TR-C,C967633,7,23222,24806,1.3169,https://www.lcsc.com/product-detail/C967633.html,2026-12-26T09:11:01Z
+MCU module (hand-fitted into sockets) Seeed Studio XIAO ESP32C6 Pre-Soldered (SKU 102010636),UNKNOWN,7,UNKNOWN,UNKNOWN,5.20,"Seeed Studio direct: in stock, exact quantity not published; Digi-Key 1597-102010636-ND out of stock (checked 2026-12-26)",2026-12-26T09:11:01Z
+"XIAO sockets (hand-soldered) Samtec CES-107-02-G-S (1x7 2.54 mm closed-entry low-profile socket, 5.08 mm tall, gold)",UNKNOWN,12,UNKNOWN,UNKNOWN,2.867,"Samtec direct CES-107-02-G-S: 199 ship tomorrow, distributor stock 0; Mouser 200-CES10702GS indexed 92 (checked 2026-12-26)",2026-12-26T09:11:01Z
+"UV-B photodiode (hand-reflowed) Genicom GUVB-C21SD (COB2418 1.8 x 2.4 x 1.0 mm, pad 1 = anode)",UNKNOWN,7,UNKNOWN,UNKNOWN,UNKNOWN,"Digi-Key 2096-GUVB-C21SDCT-ND in stock but exact quantity not exposed; indexed distributor stock 5863, unauthorized broker stock >2700 (checked 2026-12-26)",2026-12-26T09:11:01Z
+"UV-A photodiode (hand-reflowed) Genicom GUVA-C22SD (COB2418 1.8 x 2.4 x 1.0 mm, pad 1 = anode)",UNKNOWN,7,UNKNOWN,UNKNOWN,6.44,"Digi-Key 2096-GUVA-C22SDCT-ND: 2682 in stock, $6.44 qty1 (checked 2026-12-26)",2026-12-26T09:11:01Z
+"AS3935 lightning antenna (hand-soldered) Coilcraft MA5532-AED (100 uH +/-2 %, 11.7 x 3.5 mm open ferrite rod) or Premo SDTR1103-HF1-0100J (100 uH, 11.8 x 3.6 mm, same pads; then R26 = 6.8k)",UNKNOWN,7,UNKNOWN,UNKNOWN,1.36,"Coilcraft direct MA5532-AED/MA5532-AEB: 2416 in stock, $1.36 qty1 (checked 2026-12-26)",2026-12-26T09:11:01Z
+"Waterproof 40 kHz Ultrasonic Transceivers (IP68) + 2-Pin JST-SH Pigtails Same Sky CUSA-TR65-065-2200-TH68 (Ø 14 x 9 mm aluminium, IP68, transceiver, 40 kHz, 150 Vp-p, -40..+80 C, 2200 pF, beam 120 x 65 deg at -6 dB: mount all four with the same pin orientation so the narrow 65 deg axis lies the same way) straight in the Ø 14.6 mm barrels + 4x 2-pin JST-SH pigtails (pin 1 = A, pin 2 = B; driven differentially). Not suitable: PUI UTR-1440K-TT-R (IP65 only); 10 mm EU10AIF40H07T/R (split transmitter / receiver pair, no drive or temperature rating)",UNKNOWN,22,UNKNOWN,UNKNOWN,4.72,"Digi-Key 2223-CUSA-TR65-065-2200-TH68-ND: 298 immediate/283 indexed, $4.72 qty1 (checked 2026-12-26)",2026-12-26T09:11:01Z
+"27 mm Piezoelectric Haptic Rain Discs (4-Axis Array on FR-4 Rain Ring) Same Sky CEB-27D44 (Ø 27 x 0.51 mm brass/ceramic piezo diaphragm, 4.6 kHz, 16 nF, UL1571 wire leads)",UNKNOWN,22,UNKNOWN,UNKNOWN,1.72,"Digi-Key 102-1127-ND CEB-27D44: 4114 in stock, $1.72 qty1; Mouser indexed 195 (checked 2026-12-26)",2026-12-26T09:11:01Z
+"Uncoated Double-Domed Sapphire Watch Crystal Ø 20.0 mm (default UV / light cover) Stock uncoated synthetic sapphire (Al2O3) double-domed watch crystal Ø 20.0 mm, 1.5 mm edge (1.0-1.5 mm fits), dome rise >= 2.5 mm (total H ~4.0 mm, NO AR coating) + 0.4 mm Hytrel/nylon watch L-gasket. See enclosure/drawings/sapphire_dome.svg",UNKNOWN,7,UNKNOWN,UNKNOWN,25.95,"McCaw double-domed sapphire 20.0 mm: in stock, exact quantity not published, $25.95; Jules Borel SRD200 low stock 2 at $36.25 (checked 2026-12-26)",2026-12-26T09:11:01Z
+"Particulate Matter Sensor Module (PM1.0/2.5/10) Plantower PMSA003I (I2C 0x12, 38.0x35.0x11.8 mm, inlet and fan exhaust on the same face, e.g. Adafruit 4505)",UNKNOWN,7,UNKNOWN,UNKNOWN,39.95,"Adafruit 4505 bare PMSA003I: in stock, exact quantity not published, $39.95; Mouser 485-4505 only 4 < need 7 (checked 2026-12-26)",2026-12-26T09:11:01Z
+"PMSA003I harness + duct gasket Samtec FFSD-05-D-06.00-01-N (2x5 1.27 mm Tiger Eye IDC ribbon, 152.4 mm, 30 AWG; cut off one end) + JST ZHR-6 at the main J4 end; 1.5 mm closed-cell EPDM foam strip (1.2 mm wide, on the duct chamber wall tops)",UNKNOWN,7,UNKNOWN,UNKNOWN,11.37,"Selected longer FFSD-05-D-06.00-01-N Samtec stock 4578 (exact 150 mm FFSD-05-D-05.91-01-N out of stock), $11.37 qty1 (checked 2026-12-26)",2026-12-26T09:11:01Z
+off-board:Franklin Lightning Sensor IC (hand-reflowed) ScioSense AS3935-BQFT,UNKNOWN,7,UNKNOWN,UNKNOWN,9.35,"Digi-Key AS3935-BQFTCT-ND: 1233 in stock, $9.35 qty1 (checked 2026-12-26)",2026-12-26T09:11:01Z
+probe:U1 fallback/spare Sensirion SCD41-D-R1 (only if the JLCPCB C3659362 pre-order is not used),UNKNOWN,7,UNKNOWN,UNKNOWN,28.53,"TME SCD41-D-R1: 63-68 in stock, $28.53 qty1; Digi-Key SCD41-D-R1 in stock at $22.39 (checked 2026-12-26)",2026-12-26T09:11:01Z
+probe:U2 Sensirion SGP41-D-R4,UNKNOWN,7,UNKNOWN,UNKNOWN,7.39,"Symmetry SGP41-D-R4: 151 in stock, $7.39 qty5 break; TME/Rutronik/RS also list stock (checked 2026-12-26)",2026-12-26T09:11:01Z
+probe:U3 Sensirion SHT40-AD1F-R2,UNKNOWN,7,UNKNOWN,UNKNOWN,2.08,"Symmetry SHT40-AD1F-R2: 857 in stock, $2.08 qty5 break; Farnell 4134535 4546 in stock at EUR2.31 qty1 (checked 2026-12-26)",2026-12-26T09:11:01Z
+CL31B225KCHSNNE (panel BOM line),C170101,17,165,860,0.1556,https://www.lcsc.com/product-detail/C170101.html,2026-12-26T09:11:01Z
+TSL25911FN (panel BOM line),C176812,7,241,706,2.9247,https://www.lcsc.com/product-detail/C176812.html,2026-12-26T09:11:01Z
+"BAV99,215 (panel BOM line)",C2500,47,6625950,7017647,0.0106,https://www.lcsc.com/product-detail/C2500.html,2026-12-26T09:11:01Z
+SGP41-D-R4 (panel BOM line),C3659325,7,UNKNOWN,1317,7.1498,https://www.lcsc.com/product-detail/C3659325.html,2026-12-26T09:11:01Z
+SHT40-AD1F-R2 (panel BOM line),C7461846,7,UNKNOWN,3907,2.5603,https://www.lcsc.com/product-detail/C7461846.html,2026-12-26T09:11:01Z
+SCD41-D-R1 (panel BOM line; JLCPCB pre-order/My Parts Lib),C3659362,7,UNKNOWN,186,20.3916,https://jlcpcb.com/parts/2nd/Sensors/Gas_Sensors_3296,2026-12-26T12:51:20Z

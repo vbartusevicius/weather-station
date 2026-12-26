@@ -14,3 +14,4 @@ station/managed_components/
 build/
 skidl.erc
 skidl.log
+skidl_REPL.*

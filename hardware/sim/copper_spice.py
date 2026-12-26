@@ -874,9 +874,9 @@ def build_extracted_spice_deck(
                     deck.lines.append(f"RAS_IN_{bname}_{ref} {pnode('3')} {pnode('2')} 200k")
                     deck.lines.append(f"CAS_TUN_{bname}_{ref} {pnode('3')} {pnode('2')} 60p")
                     deck.lines.append(f"RIQ_{bname}_{ref} {pnode('5')} {pnode('4')} 55k")
-                elif mpn in ("SCD41-D-R2", "SGP41-D-R4", "SHT40-AD1F-R2", "BMP585", "TSL25911FN", "MMC5983MA", "LSM6DS3TR-C"):
+                elif mpn in ("SCD41-D-R1", "SGP41-D-R4", "SHT40-AD1F-R2", "BMP585", "TSL25911FN", "MMC5983MA", "LSM6DS3TR-C"):
                     # Realistic sensor quiescent/measurement loads on their VDD pins
-                    vdd_p = {"SCD41-D-R2": ("19", "6", 190.0), "SGP41-D-R4": ("5", "2", 660.0),
+                    vdd_p = {"SCD41-D-R1": ("19", "6", 190.0), "SGP41-D-R4": ("5", "2", 660.0),
                              "SHT40-AD1F-R2": ("3", "4", 10000.0), "BMP585": ("8", "6", 2500.0),
                              "TSL25911FN": ("5", "3", 12000.0), "MMC5983MA": ("2", "9", 6000.0),
                              "LSM6DS3TR-C": ("8", "6", 5000.0)}[mpn]

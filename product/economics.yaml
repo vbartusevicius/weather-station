@@ -1,7 +1,7 @@
 # AeroMet V1 — Unit Economics & Landed COGS Ledger
 # All figures in EUR ex-VAT unless stated otherwise.
 # Cost basis (est.): hardware/releases/v1/panel/panel_assembly_check.csv (199 JLC placements:
-# 75 unique LCSC parts = 34 Basic + 41 Extended (C17629 is Extended because no 330k 0805 Basic part exists), panel_hand_fit.csv (6 active v1 parts),
+# 74 unique LCSC parts = 33 Basic + 41 Extended (C17629 is Extended because no 330k 0805 Basic part exists), panel_hand_fit.csv (6 active v1 parts),
 # hardware/releases/v1/assembly_parts.csv, order_elsewhere.csv, and REVIEW_CHECKLIST.md B5 (Oct 2026 est.).
 # Replace (est.) lines with live vendor quotes before committing to EVT or pilot spend.
 
@@ -11,10 +11,10 @@ last_updated: "2026-12-26"
 sku: aeromet-v1-complete
 pricing_status: ESTIMATE_UNQUOTED
 basis_qty5_2026_12_26:
-  smt_parts: "$386/order from product/orders/stock-2026-12-26.csv (sum need*price, USD, excl. JST harness crimps/housings; SCD41 $136/5u dominates)"
-  unique_parts: 75 # panel/panel_assembly_check.csv; 41 Extended per bom_summary
+  smt_parts: "$63.04/unit consumption from product/orders/stock-2026-12-26.csv (live LCSC/JLC prices incl. panel SGP41/SHT40 and the C3659362 SCD41 pre-order price)"
+  unique_parts: 74 # panel/panel_assembly_check.csv; 41 Extended per bom_summary
   pcba_tier: "Standard PCBA double-sided (104T/95B); panel carries 5 different designs -> extra-design fee $51.12 x 4 = $204.48 (jlcpcb.com/help/article/pcb-panelization, pcb-assembly-price, 2026-10-22)"
-  jlc_fees_usd: "setup 51.12 + extra-design 204.48 + stencil 16.42 + feeders 75x1.53=114.75 + handling 14.93 + joints ~1.6"
+  jlc_fees_usd: "setup 51.12 + extra-design 204.48 + stencil 16.42 + extended feeders 41x1.53=62.73 + handling 14.93 + joints ~1.6"
   bare_pcb_usd: 25 # 124x97.5 mm 4L ENIG 5pcs (est.)
   usd_to_eur: 0.93 # (est. 2026-12-26)
   note: "Separate single-board orders lose to the panel: 5x Standard orders pay 5x (setup+stencil+handling ~EUR 85-100) + per-order feeders > panel's $204.48 surcharge (est.)"
@@ -28,8 +28,8 @@ bom_summary:
   jlc_total_placements: 199
   jlc_top_placements: 104
   jlc_bottom_placements: 95
-  jlc_unique_parts: 75
-  jlc_basic_parts: 34
+  jlc_unique_parts: 74
+  jlc_basic_parts: 33
   jlc_extended_parts: 41
   jlc_extended_parts_without_dome_legacy: 41
   hand_fit_pcb_parts_active_v1: 6
@@ -40,21 +40,21 @@ bom_summary:
 tiers:
   qty_5:
     bare_pcb_eur: 23.30 # $25*0.93 (est.)
-    smt_parts_eur: 71.80 # $386*0.93/5 (stock-2026-12-26.csv)
-    pcba_setup_and_extended_feeders_eur: 56.71 # Std 2-side setup+4x extra-design+stencil+75 feeders+handling+joints $304.88*0.93/5 (JLCPCB fee page 2026-10-22)
-    hand_fit_and_offboard_electronics_eur: 111.80 # AS3935, GUVA/B, MA5532, 4x CUSA transducers, 4x CEB-27D44, sapphire, PMSA003I, FFSD harness, XIAO+sockets, antenna (assembly_parts.csv prices 2026-10-29, est.)
+    smt_parts_eur: 58.63 # $63.04/unit live consumption incl. panel SGP41+SHT40 and C3659362 SCD41 at the JLC pre-order price (stock-2026-12-26.csv)
+    pcba_setup_and_extended_feeders_eur: 47.05 # Std 2-side setup+4x extra-design+stencil+41 extended feeders+handling+joints (incl. C3659362 feeder $1.53/batch; JLCPCB fee page 2026-10-22)
+    hand_fit_and_offboard_electronics_eur: 128.77 # live 2026-12-26 consumption without SCD41 when the JLC pre-order is used: AS3935, GUVA/B, MA5532, 4x CUSA, 4x CEB-27D44, sapphire, PMSA003I, FFSD-05 harness, XIAO+sockets (stock-2026-12-26.csv)
     enclosure_mjf_and_ptfe_optics_eur: 64.00 # (est.)
     fasteners_seals_gland_coatings_packaging_eur: 24.00 # (est.)
     assembly_and_test_labor_eur: 75.00 # 150 min @ EUR 30/hr incl. crimped harnesses (est.)
     inbound_freight_and_duties_eur: 22.00 # incl. 21% LT VAT on inbound (est.)
     yield_and_rma_reserve_pct: 8.0
-    yield_and_rma_reserve_eur: 35.89
-    landed_cogs_eur: 484.50 # total order cash ~EUR 2420 for 5u (est.); ~EUR 75/u lower if shipped as separate per-board orders is NOT supported - panel still wins
-    gross_margin_eur: 14.50
-    gross_margin_pct: 2.9
-    contribution_margin_after_payment_fee_eur: -1.47
+    yield_and_rma_reserve_eur: 36.00
+    landed_cogs_eur: 478.76 # total production cash ~EUR 2394 for 5u (est., before spare inventory and vendor checkout/shipping quotes); panel still wins over separate per-board orders
+    gross_margin_eur: 20.24
+    gross_margin_pct: 4.1
+    contribution_margin_after_payment_fee_eur: 4.28
     margin_flag: FAIL
-    notes: "EVT batch (est.): 5-design Standard panel surcharge EUR 38.0/u + 75x$1.53 feeders + hand-fit off-board EUR 112 dominate; GM ~3% at EUR 499 ex-VAT"
+    notes: "EVT batch (est.): 5-design Standard panel surcharge EUR 38.0/u + 41x$1.53 extended feeders + hand-fit/off-board EUR 128.77 dominate; GM ~4% at EUR 499 ex-VAT"
   qty_25:
     bare_pcb_eur: 5.50
     smt_parts_eur: 50.00
@@ -133,7 +133,7 @@ fixed_nre_and_cert_est:
   notes: "All NRE and accredited EU EMC/RED lab numbers are (est.); obtain real lab quotes before DVT freeze"
 
 cost_down_levers:
-  - "Consolidate 57 Extended JLC parts to Basic equivalents and exclude dome_legacy from production panels (saves ~EUR 60-90/batch in feeder fees)"
+  - "Consolidate 41 Extended JLC parts to Basic equivalents and keep dome_legacy excluded from production panels (each Extended line costs a feeder fee)"
   - "Move AS3935, GUVB-C21SD, GUVA-C22SD, MA5532-AE to JLC Global Sourcing/consignment and outsource pre-crimped JST-SH/ZH harnesses (cuts assembly labor ~40-50%)"
   - "Obtain live JLC3DP MJF PA12 nesting quotes for the 8 enclosure plates and compare local lathe vs PCBWay CNC for the PTFE dome"
   - "Evaluate SKU split: Base Weather (no CO2/PM2.5, ~EUR 65 lower BOM) vs Pro Air-Quality (full SCD41 + SGP41 + PMSA003I)"

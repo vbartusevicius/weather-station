@@ -338,8 +338,8 @@ DATASHEET_MPN_RULES: dict[str, dict] = {
         },
         "default_unused": _is_nc,
     },
-    # Sensirion SCD41-D-R2 (LGA-20 + pad 21): Photoacoustic CO2 sensor (0x62)
-    "SCD41-D-R2": {
+    # Sensirion SCD41-D-R1 (LGA-20 + pad 21; D-R1/D-R2 are reel variants of one sensor): photoacoustic CO2 sensor (0x62)
+    "SCD41-D-R1": {
         "pins": {
             "6": {"GND"},
             "7": {"+3V3_PROBE"},
@@ -820,7 +820,7 @@ def _derive_i2c_devices(board: str) -> list[tuple[str, str, int]]:
             found.append((f"{board}:{ref}", mpn, 0x2A))
         elif mpn == "MMC5983MA":
             found.append((f"{board}:{ref}", mpn, 0x30))
-        elif mpn == "SCD41-D-R2":
+        elif mpn == "SCD41-D-R1":
             found.append((f"{board}:{ref}", mpn, 0x62))
         elif mpn == "SGP41-D-R4":
             found.append((f"{board}:{ref}", mpn, 0x59))

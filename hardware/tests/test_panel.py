@@ -7,7 +7,6 @@ import sys
 from pathlib import Path
 
 import pcbnew
-import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "hardware/scripts"))
@@ -94,7 +93,7 @@ def test_closed_frame_fiducials_tooling_and_outline():
     assert len(fid) == 3 + (3 if bottom_smt else 0)
     tools = [fp for fp in pcb.GetFootprints() if fp.GetReference().startswith("TOOLING")]
     assert len(tools) == 4
-    assert all(abs(mm(list(fp.Pads())[0].GetDrillSize().x) - 2.0) < 0.01 for fp in tools)
+    assert all(abs(mm(next(iter(fp.Pads())).GetDrillSize().x) - 2.0) < 0.01 for fp in tools)
     for fp in fid + tools:
         assert fp.IsExcludedFromBOM() and fp.IsExcludedFromPosFiles()
 
@@ -141,18 +140,14 @@ def test_holes_clear_copper_and_component_courtyards():
         assert all(dist(b, x, y) - drill / 2 >= 1.0 - 1e-6 for b in courtyards), (x, y)
 
 
-def test_support_distances_and_two_sides_except_documented_power_limit():
+def test_support_distances_and_two_sides():
     support = json.loads((PANEL.parent / "panel_support.json").read_text())
     assert set(support) == set(PANEL_BOARDS)
     for bname in PANEL_BOARDS:
-        assert support[bname]["tabs"] >= 1
-        if bname != "power":
-            assert support[bname]["tabs"] >= 2, support[bname]
-            assert len(support[bname]["sides"]) >= 2, support[bname]
-        assert support[bname]["max_point_to_tab_mm"] <= 46.0, support[bname]
+        assert support[bname]["tabs"] >= 2, support[bname]
+        assert len(support[bname]["sides"]) >= 2, support[bname]
+        assert support[bname]["max_point_to_tab_mm"] <= 45.0, support[bname]
         assert support[bname]["centroid_offset_mm"] <= 30.0, support[bname]
-    if len(support["power"]["sides"]) < 2:
-        pytest.xfail("power board has compliant positions only on its left edge; best bottom-edge courtyard clearance is 0.54 mm")
 
 
 def test_panel_cpl_is_sum_of_board_cpls_and_pad_nets_match():

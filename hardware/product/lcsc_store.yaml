@@ -32,7 +32,15 @@ substitutes:
   C26108:   # UNI-ROYAL 0805W8F1005T5E 10 MOhm 1 % 0805 (dome R1): LCSC store stock 0 (2026-11-11)
     lcsc: C2778934
     mpn: HV05W8F1005T5E
-    note: UNI-ROYAL 10 MOhm 1 % 0805 high-voltage series (same value / tolerance); stock 1300
+    note: UNI-ROYAL 10 MOhm 1 % 0805 high-voltage series (same value / tolerance); stock 11000
+  C25271:   # UNI-ROYAL 0805W8F100KT5E 1 Ohm 1 % 0805 (main R17): LCSC store stock 0 (2026-12-26)
+    lcsc: C2758646
+    mpn: NQ05W8F100KT5E
+    note: UNI-ROYAL 1 Ohm 1 % 125 mW 150 V 0805 AEC-Q200 (same rating); stock 4800
+  C96123:   # Samsung CL31A476MPHNNNE 47 uF 10 V X5R 1206 (power bulk): LCSC store stock 0 (2026-12-26)
+    lcsc: C6119971
+    mpn: CGA1206X5R476M100NT
+    note: HRE CGA 47 uF 20 % 10 V X5R 1206 (same rating/temperature class); stock 45270
   C170101:  # Samsung CL31B225KCHSNNE 2.2 uF 100 V X7R 1206 (power): LCSC store stock 0 (2026-11-11)
     lcsc: C1021612
     mpn: FS31X225K101EPG
@@ -45,21 +53,25 @@ substitutes:
 # Parts the LCSC store does not sell or stock (JLCPCB assembly still uses the board BOM number): ordered elsewhere.
 # Stock via findchips.com, 2026-10-29 (Mouser / Digi-Key product pages could not be checked automatically).
 elsewhere:
+  C3659362:   # Sensirion SCD41-D-R1 (60-piece reel): not sold in the LCSC store; JLCPCB pre-order is the primary source
+    part: Sensirion SCD41-D-R1 (the same sensor as SCD41-D-R2; Sensirion product number 3.000.960)
+    tme: SCD41-D-R1
+    source: "Fallback/spare only: TME SCD41-D-R1 63-68 in stock, $28.53 qty1; Digi-Key SCD41-D-R1 in stock at $22.39 (checked 2026-12-26)"
   C3659294:   # Sensirion SCD41-D-R2 (600-piece reel): not sold in the LCSC store
     part: Sensirion SCD41-D-R1 (the same sensor on a 60-piece reel; Sensirion product number 3.000.960)
     tme: SCD41-D-R1
-    source: TME SCD41-D-R1 (79 in stock) / Farnell 3677906 (58) / RS 2151860 (42)
+    source: "TME SCD41-D-R1: 63-68 in stock, $28.53 qty1; Digi-Key SCD41-D-R1 in stock at $22.39 (checked 2026-12-26)"
   C3659325:   # Sensirion SGP41-D-R4: not sold in the LCSC store; Farnell 3858683 has 0
     part: Sensirion SGP41-D-R4
     tme: SGP41-D-R4
-    source: TME SGP41-D-R4 (21 in stock) / Rutronik ICENVI1397 (75, Germany)
+    source: "Symmetry SGP41-D-R4: 151 in stock, $7.39 qty5 break; TME/Rutronik/RS also list stock (checked 2026-12-26)"
   C7461846:   # Sensirion SHT40-AD1F-R2: the LCSC store only has the Tokmas part C54823945
     part: Sensirion SHT40-AD1F-R2
-    source: Farnell 4134535 (6917 in stock)
+    source: "Symmetry SHT40-AD1F-R2: 857 in stock, $2.08 qty5 break; Farnell 4134535 4546 in stock at EUR2.31 qty1 (checked 2026-12-26)"
   C3178344:   # ScioSense AS3935-BQFT: LCSC stock 0
     part: ScioSense AS3935-BQFT
     digikey: AS3935-BQFTCT-ND
-    source: Digi-Key (product 3182213, ~1200 in stock, checked 2026-10-29)
+    source: "Digi-Key AS3935-BQFTCT-ND: 1233 in stock, $9.35 qty1 (checked 2026-12-26)"
 
 # Legacy-board parts without any LCSC number (hand-fitted): where to get them, by MPN (order_elsewhere.csv)
 legacy:

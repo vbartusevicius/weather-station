@@ -16,6 +16,8 @@ frame:
   isolators: []
   power_nets: [VIN_PROT, +5V, +12V_BOOST, +12V_HEAT, +3V3_PROBE, LOGIC_SW, HEAT_SW]
   power_track_width: 0.4          # 1 oz outer: ~1.3 A at 10 K rise; fits the 1.0 mm JST-SH J1 pitch
+  copper_keepout:
+    - { x0: 0.0, y0: 0.0, x1: 28.5, y1: 0.8 }   # mouse-bite hole strip on the panel bottom edge
   pours:
     - { net: GND, layers: [In1.Cu, B.Cu], region: { x0: 0.5, y0: 0.5, x1: 28.0, y1: 21.0 } }
     - { net: GND, layers: [F.Cu], region: { x0: 0.5, y0: 0.5, x1: 28.0, y1: 21.0 } }   # catch-diode / C_IN / EP return
@@ -28,7 +30,6 @@ frame:
     - { net: +12V_BOOST, layers: [F.Cu], priority: 1, region: { x0: 3.1,  y0: 7.4,  x1: 11.5,  y1: 9.9 } }
   connector_labels: { J1: "MAIN" }   # destination board / port, placed next to each connector
   silk_labels:
-    - { text: "5V BUCK",   x: 14.5, y: 7.9,  layer: F.SilkS }
     - { text: "12V BOOST", x: 5.5,  y: 20.5, layer: B.SilkS }
     - { text: "3V3 PROBE", x: 16.0, y: 20.5, layer: B.SilkS }
 
@@ -68,8 +69,8 @@ parts:
   # --- +5V 3.5 A buck (top row, y 0.3..7.5; feeds both electronics and U2 boost) ---
   C1:  { x: 2.8,   y: 1.6,   rot: 0,   block: buck_logic }
   C2:  { x: 2.8,   y: 4.2,   rot: 0,   block: buck_logic }
-  U1:  { x: 9.1,   y: 3.8,   rot: 0,   block: buck_logic }
-  D1:  { x: 14.8,  y: 3.8,   rot: 270, block: buck_logic }
+  U1:  { x: 9.1,   y: 4.15,  rot: 0,   block: buck_logic }
+  D1:  { x: 14.8,  y: 4.15,  rot: 270, block: buck_logic }
   L1:  { x: 21.2,  y: 3.9,   rot: 0,   block: buck_logic, locked: true }
   C5:  { x: 27.0,  y: 3.5,   rot: 90,  block: buck_logic }
   C6:  { x: 27.0,  y: 8.5,   rot: 90,  block: buck_logic }
@@ -82,7 +83,7 @@ parts:
   R6:  { x: 16.35, y: 5.75,  rot: 90,  side: back, block: buck_logic }
   C8:  { x: 19.7,  y: 6.65,  rot: 0,   side: back, block: buck_logic }
   R3:  { x: 20.5,  y: 1.9,   rot: 180, side: back, block: buck_logic }
-  R4:  { x: 12.3,  y: 1.5,   rot: 180, side: back, block: buck_logic }
+  R4:  { x: 12.9,  y: 2.0,   rot: 0,   side: back, block: buck_logic, locked: true }
   C9:  { x: 16.4,  y: 2.35,  rot: 0,   side: back, block: buck_logic }
 
   # --- +12V_HEAT 1.2 MHz MT3608 boost (middle row, right-to-left: +5V bank -> L2 -> U2/D2 -> +12V_BOOST -> F1 -> J1) ---

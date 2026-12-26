@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-12-26T02:42:37",
+    "date": "2026-12-26T13:01:49",
     "ignored_checks": [
         {
             "description": "Footprint has no courtyard defined",
@@ -42,7 +42,7 @@
                         "x": 61.404126,
                         "y": -58.190067
                     },
-                    "uuid": "86b55eb8-3d39-43a8-ac28-9c13ea0d2ed0"
+                    "uuid": "d53a56bc-adda-4c2c-95ba-c0b97af1979b"
                 }
             ],
             "severity": "warning",
@@ -57,67 +57,7 @@
                         "x": 56.351666,
                         "y": -26.71
                     },
-                    "uuid": "f4870fe7-a785-496b-b1cc-c53a46a2758b"
-                }
-            ],
-            "severity": "warning",
-            "type": "text_height"
-        },
-        {
-            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)",
-            "items": [
-                {
-                    "description": "Reference field of J1",
-                    "pos": {
-                        "x": 61.404126,
-                        "y": -49.572433
-                    },
-                    "uuid": "332decb5-e9c6-4056-864b-32a49e9fcaf9"
-                }
-            ],
-            "severity": "warning",
-            "type": "text_height"
-        },
-        {
-            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)",
-            "items": [
-                {
-                    "description": "Reference field of TP1",
-                    "pos": {
-                        "x": 61.79,
-                        "y": -37.003946
-                    },
-                    "uuid": "f604fd62-8d1e-4295-9ab1-193c8a5fd959"
-                }
-            ],
-            "severity": "warning",
-            "type": "text_height"
-        },
-        {
-            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)",
-            "items": [
-                {
-                    "description": "Value field of TP1 (CEB-27D44_E)",
-                    "pos": {
-                        "x": 63.09,
-                        "y": -35.351666
-                    },
-                    "uuid": "dde324df-3c29-41be-ae85-738c880dd40f"
-                }
-            ],
-            "severity": "warning",
-            "type": "text_height"
-        },
-        {
-            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)",
-            "items": [
-                {
-                    "description": "Value field of TP2 (CEB-27D44_N)",
-                    "pos": {
-                        "x": 51.848334,
-                        "y": -63.09
-                    },
-                    "uuid": "aa4d4acf-0af7-400d-907f-a20496f5e430"
+                    "uuid": "47a7720a-b6af-420a-a56c-79dac1c5a5ec"
                 }
             ],
             "severity": "warning",
@@ -132,7 +72,7 @@
                         "x": 25.41,
                         "y": -58.003946
                     },
-                    "uuid": "2074641f-ae5d-4c3a-9d65-a1a12871f8d8"
+                    "uuid": "00361b67-5652-424a-86e8-92a19d7546ea"
                 }
             ],
             "severity": "warning",
@@ -147,7 +87,67 @@
                         "x": 24.11,
                         "y": -51.848334
                     },
-                    "uuid": "8281d91a-d51d-4684-a2cc-44f1b9b93f0f"
+                    "uuid": "d5d8e52e-1426-4eb1-b0dc-5921aba0d3f1"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)",
+            "items": [
+                {
+                    "description": "Value field of TP2 (CEB-27D44_N)",
+                    "pos": {
+                        "x": 51.848334,
+                        "y": -63.09
+                    },
+                    "uuid": "062a0aa9-c4ff-44d5-aa5d-3915498126a0"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)",
+            "items": [
+                {
+                    "description": "Reference field of TP1",
+                    "pos": {
+                        "x": 61.79,
+                        "y": -37.003946
+                    },
+                    "uuid": "078c4cde-6a3f-4304-88c7-b7f469b329ee"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)",
+            "items": [
+                {
+                    "description": "Value field of TP1 (CEB-27D44_E)",
+                    "pos": {
+                        "x": 63.09,
+                        "y": -35.351666
+                    },
+                    "uuid": "4ff3ea48-25c6-4242-9951-24c916493a8d"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)",
+            "items": [
+                {
+                    "description": "Reference field of J1",
+                    "pos": {
+                        "x": 61.404126,
+                        "y": -49.572433
+                    },
+                    "uuid": "2808117a-6bb0-4611-9f17-780347218515"
                 }
             ],
             "severity": "warning",

@@ -5,7 +5,8 @@
   part: Seeed Studio XIAO ESP32C6 Pre-Soldered (SKU 102010636)
   description: ESP32-C6 module with pre-soldered 2x7 pin headers; plugs into two 5.0
     mm female sockets (main U3)
-  source: Digi-Key 1597-102010636-ND (17 in stock, checked 2026-10-29) / Seeed Studio
+  source: 'Seeed Studio direct: in stock, exact quantity not published; Digi-Key 1597-102010636-ND
+    out of stock (checked 2026-12-26)'
   category: electronics
 - item: XIAO sockets (hand-soldered)
   qty: 2
@@ -13,21 +14,23 @@
     tall, gold)
   description: 1x7 female header, 2.54 mm, 5.0 mm tall, soldered into main U3; XIAO
     stays detachable
-  source: Mouser 200-CES10702GS (95 in stock, checked 2026-10-29)
+  source: 'Samtec direct CES-107-02-G-S: 199 ship tomorrow, distributor stock low/zero;
+    Mouser 200-CES10702GS indexed 92 (checked 2026-12-26)'
   category: electronics
 - item: UV-B photodiode (hand-reflowed)
   qty: 1
   part: Genicom GUVB-C21SD (COB2418 1.8 x 2.4 x 1.0 mm, pad 1 = anode)
   description: AlGaN, 240-320 nm, 0.11 A/W at 300 nm Schottky photodiode, zero-bias
     into the TLV9062 transimpedance stage (dome D1); not stocked at LCSC / JLCPCB
-  source: Digi-Key 2096-GUVB-C21SDCT-ND (5863 in stock, checked 2026-10-29)
+  source: Digi-Key 2096-GUVB-C21SDCT-ND in stock, exact quantity not exposed; indexed
+    distributor stock 5863 (checked 2026-12-26)
   category: electronics
 - item: UV-A photodiode (hand-reflowed)
   qty: 1
   part: Genicom GUVA-C22SD (COB2418 1.8 x 2.4 x 1.0 mm, pad 1 = anode)
   description: GaN, 240-370 nm, 0.14 A/W at 350 nm Schottky photodiode, zero-bias
     into the TLV9062 transimpedance stage (dome D2); not stocked at LCSC / JLCPCB
-  source: Digi-Key 2096-GUVA-C22SDCT-ND (2717 in stock, checked 2026-10-29)
+  source: 'Digi-Key 2096-GUVA-C22SDCT-ND: 2682 in stock, $6.44 qty1 (checked 2026-12-26)'
   category: electronics
 - item: Franklin Lightning Sensor IC (hand-reflowed)
   qty: 1
@@ -42,7 +45,7 @@
   description: ScioSense AS3935-AN04 recommended antenna (crown L1); tuned with 2x
     470 pF C0G + the AS3935 internal 0..120 pF array
   source: 'Coilcraft direct (coilcraft.com, MA5532-AEB cut tape / MA5532-AED reel:
-    1738 in stock, 1.18 EUR, checked 2026-10-30) / Mouser 994-MA5532-AE (restricted:
+    2416 in stock, $1.36 qty1, checked 2026-12-26) / Mouser 994-MA5532-AE (restricted:
     not sold to the EU / LT region); not at Digi-Key or LCSC. alternative on the same
     pads: Premo SDTR1103-HF1-0100J (grupopremo.com; not at Digi-Key)'
   category: electronics
@@ -61,7 +64,8 @@
     plugged into crown J2..J5 (BM02B-SRSS-TB, LCSC C160388). Drive is ~22 Vp-p H-bridge
     bursts from +12V_HEAT (15 % of the 150 Vp-p rating). All four must be the same
     type; re-run the still-air calibration (us_delay_us) after changing it
-  source: Digi-Key 2223-CUSA-TR65-065-2200-TH68-ND (350 in stock, checked 2026-10-29)
+  source: 'Digi-Key 2223-CUSA-TR65-065-2200-TH68-ND: 298 immediate/283 indexed, $4.72
+    qty1 (checked 2026-12-26)'
   category: electronics
 - item: 27 mm Piezoelectric Haptic Rain Discs (4-Axis Array on FR-4 Rain Ring)
   qty: 4
@@ -72,7 +76,8 @@
     28.7 mm, leaving the SW AS3935 lightning antenna zone clear), trimmed leads soldered
     to TP1..TP4, wired via an open C-arc pair on B.Cu to rain_ring J1 -> single 45
     mm 2-pin JST-SH cable -> crown J6
-  source: Digi-Key 102-1127-ND / Mouser 490-CEB-27D44 (Same Sky)
+  source: 'Digi-Key 102-1127-ND: 4114 in stock, $1.72 qty1; Mouser 490-CEB-27D44 indexed
+    195 (checked 2026-12-26)'
   category: electronics
 - item: "Uncoated Double-Domed Sapphire Watch Crystal \xD8 20.0 mm (default UV / light\
     \ cover)"
@@ -86,8 +91,9 @@
     \ (280-315 nm), ~81-84 % UV-A (315-400 nm), and ~84-86 % visible (optics_transmission\
     \ ~0.82, ~7.5x brighter than PTFE at dawn/dusk) with <= -3 deg horizon view and\
     \ Mohs 9 hail resistance"
-  source: TPWatch / WatchGlass.cn / McCaw / Esslinger (~$7-26; order transparent WITHOUT
-    AR coating)
+  source: 'McCaw double-domed sapphire 20.0 mm: in stock, exact quantity not published,
+    $25.95; Jules Borel SRD200 low stock 2 at $36.25; order transparent WITHOUT AR
+    coating (checked 2026-12-26)'
   category: electronics
 - item: Flanged PTFE dome diffuser (alternative cover for crown_ptfe, turned part)
   qty: 0
@@ -111,12 +117,13 @@
   description: 'Lies face-down on the left half of the base.stl bay beside main, openings
     edge outward (fan toward the rear): the inlet/fan face seals onto two duct chambers
     whose floor slits draw and exhaust outside air only; held by two snap hooks'
-  source: Mouser 485-4505 (Adafruit 4505 = bare Plantower PMSA003I; 4 in stock, checked
-    2026-10-29; the 4632 breakout does not fit the duct bed)
+  source: 'Adafruit 4505 bare PMSA003I: in stock, exact quantity not published, $39.95;
+    Mouser 485-4505 only 4 < need 7 (checked 2026-12-26; the 4632 breakout does not
+    fit the duct bed)'
   category: electronics
 - item: PMSA003I harness + duct gasket
   qty: 1
-  part: Samtec FFSD-05-D-05.91-01-N (2x5 1.27 mm Tiger Eye IDC ribbon, 150 mm, 30
+  part: Samtec FFSD-05-D-06.00-01-N (2x5 1.27 mm Tiger Eye IDC ribbon, 152.4 mm, 30
     AWG; cut off one end) + JST ZHR-6 at the main J4 end; 1.5 mm closed-cell EPDM
     foam strip (1.2 mm wide, on the duct chamber wall tops)
   description: 'Harness: keep the IDC socket on the module, cut the other end and
@@ -124,8 +131,8 @@
     1 +5V -> wire 1 (VCC), pin 2 GND -> wire 3 (GND), pin 3 SDA -> wire 9, pin 4 SCL
     -> wire 7; cut wires 2, 4, 5, 6, 8, 10 back (module pins 1/2 and 3/4 are the same
     supply pins; 5/10 RESET/SET and 6/8 stay open: internal pull-ups)'
-  source: 'Mouser 200-FFSD05D059101N (127 in stock, checked 2026-10-29) / LCSC (ZHR-6,
-    crimps) / foam: local hardware'
+  source: 'Samtec FFSD-05-D-06.00-01-N stock 4578, $11.37 qty1 (exact 150 mm FFSD-05-D-05.91-01-N
+    out of stock, checked 2026-12-26) / LCSC (ZHR-6, crimps) / foam: local hardware'
   category: electronics
 - item: Crown cable (12-pin JST-SH) + probe jumper (10-pin JST-SH)
   qty: 2

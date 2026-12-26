@@ -49,7 +49,7 @@ ACCEPTED_COLD = {
     "B6B-ZR-SM4-TF(LF)(SN)": "JST ZH -25 C: passive contacts in the base bay; S5",
     "B3U-1000P": "Omron B3U -25 C: service button, only pressed during maintenance",
     "TSL25911FN": "-30 C: optical sensor under the dome, measurement degrades only (S4)",
-    "SCD41-D-R2": "-10 C: probe heater holds the SCD41 zone at -7.6 C or warmer (S5)",
+    "SCD41-D-R1": "-10 C: probe heater holds the SCD41 zone at -7.6 C or warmer (S5)",
     "SGP41-D-R4": "datasheet -20 C: next to the heated SCD41 zone; readings flagged in deep cold (S5)",
     "GUVB-C31SM": "GenUV -30 C (distributor data): UV measurement only, inside the sun-warmed dome (S4)",
     "GUVB-C21SD": "Genicom GUVB-C21SD / GUVA-C22SD (same COB2418 record) -30 C operating, -40 C storage: passive "

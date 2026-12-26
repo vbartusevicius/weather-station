@@ -80,7 +80,7 @@ printing and weatherproofing: [building.md](building.md); bring-up and calibrati
 <details>
 <summary><b>True CO₂</b> · Sensirion SCD41 with winter heater · 400–5000 ppm</summary>
 
-- **Sensor / circuit:** `Sensirion SCD41-D-R2` (rated `−10…+60 °C`) + closed-loop `−7.6 °C` backside heater (`2× 680 Ω 1206` on `+12V_HEAT`, `0.42 W`, + `LM2903` on `+12V_HEAT` with `~2.3 K` hysteresis + `TH1`; off above `−8 °C` so it cannot warm the SHT40 in the common winter range)
+- **Sensor / circuit:** `Sensirion SCD41-D-R1` (rated `−10…+60 °C`) + closed-loop `−7.6 °C` backside heater (`2× 680 Ω 1206` on `+12V_HEAT`, `0.42 W`, + `LM2903` on `+12V_HEAT` with `~2.3 K` hysteresis + `TH1`; off above `−8 °C` so it cannot warm the SHT40 in the common winter range)
 - **Range & resolution:** `400–5,000 ppm`
 - **Location & protection:** Top section of `probe` PCB; backside pocket in `probe_sleeve_back.stl` traps warmth in winter.
 
@@ -254,7 +254,7 @@ Four printed concentric adapter sleeves (`Ø 14.0 × 9.0 mm` OD with `2.0 mm` re
 
 ## 5-Board 4-Layer PCB Stack on One Breakaway Panel (`hardware/releases/v1/`)
 
-All five active 4-layer `1.6 mm` PCBs (`crown`, `main`, `probe`, `power`, `dome`) are packed onto one **`124.0 × 97.5 mm` closed-frame mouse-bite breakaway panel** (`0 DRC errors`, 75 consolidated BOM lines, 199 SMT placements, 5 mm rails/crossbars, fiducials and tooling holes; the `rain_ring` 0.8 mm 2-layer board is ordered separately). `dome_legacy` keeps its own single-board release but is not panelled or ordered. The round `dome` uses two opposite outline-following chord tabs. `power` has a compliant tab only on its left edge: every other edge is blocked by SMT courtyards (best bottom-edge courtyard clearance 0.54 mm), so this residual mechanical limitation is recorded in `panel_support.json` rather than hidden by a violating tab. Each board also has its own release folder (Gerbers, BOM, CPL).
+All five active 4-layer `1.6 mm` PCBs (`crown`, `main`, `probe`, `power`, `dome`) are packed onto one **`124.0 × 97.5 mm` closed-frame mouse-bite breakaway panel** (`0 DRC errors`, 74 consolidated BOM lines, 199 SMT placements, 5 mm rails/crossbars, fiducials and tooling holes; the `rain_ring` 0.8 mm 2-layer board is ordered separately). `dome_legacy` keeps its own single-board release but is not panelled or ordered. The round `dome` uses two opposite outline-following chord tabs. Every panel board has tabs on at least two sides and a real-outline point-to-tab distance of at most 45 mm in `panel_support.json`; `power` is held by left and bottom tabs. Each board also has its own release folder (Gerbers, BOM, CPL).
 
 | Panel Top (`panel/renders/top.svg`) | Panel Bottom (`panel/renders/bottom.svg`) |
 | :---: | :---: |
@@ -272,7 +272,7 @@ All five active 4-layer `1.6 mm` PCBs (`crown`, `main`, `probe`, `power`, `dome`
 <details>
 <summary><b>2. crown</b> · 60 × 60 mm (N/E/S/W M14 wire-access notches)</summary>
 
-`STM32G431RBT6` I²C peripheral (`0x2A`, firmware `0.4.0` in `crown/`, reflashed by the ESP32 through the ROM I²C bootloader; SWD debug port `J12` (Tag-Connect TC2030-NL footprint, optional: a blank crown is flashed by the station)), 4× `UCC27524` H-bridge drivers + `BAV99` T/R isolation (4-cycle `100 µs` bursts), transducer headers `J2..J5` (1 = A, 2 = B), AC-coupled receive → `74HC4052` → `TLV9062` → STM32 PGA / ADC, 4× piezo headers (`J6..J9`) + charge amplifier, `AS3935` + `MA5532-AE` lightning antenna (SPI), `MMC5983MA` compass, `XC6206` 3.3 V LDO, center 4-pin B2B socket `J10` (`to dome`).
+`STM32G431RBT6` I²C peripheral (`0x2A`, firmware `0.5.0` in `crown/`, reflashed by the ESP32 through the ROM I²C bootloader; SWD debug port `J12` (Tag-Connect TC2030-NL footprint, optional: a blank crown is flashed by the station)), 4× `UCC27524` H-bridge drivers + `BAV99` T/R isolation (4-cycle `100 µs` bursts), transducer headers `J2..J5` (1 = A, 2 = B), AC-coupled receive → `74HC4052` → `TLV9062` → STM32 PGA / ADC, 4× piezo headers (`J6..J9`) + charge amplifier, `AS3935` + `MA5532-AE` lightning antenna (SPI), `MMC5983MA` compass, `XC6206` 3.3 V LDO, center 4-pin B2B socket `J10` (`to dome`).
 
 [`hardware/releases/v1/crown/`](../hardware/releases/v1/crown/) · [Top SVG](../hardware/releases/v1/crown/renders/top.svg) · [Bottom SVG](../hardware/releases/v1/crown/renders/bottom.svg) · [circuit source (SKiDL)](../hardware/circuits/variants/v1/crown.py)
 
@@ -290,7 +290,7 @@ Elevated UV, visible & NIR micro-PCB under the stock uncoated `Ø 20.0 × 1.5 mm
 <details>
 <summary><b>4. probe</b> · 14.0 × 56.0 mm</summary>
 
-Vertical pagoda stem, bottom to top: `SHT40-AD1F-R2` (`Temp/RH`) between slot 1 and slot 2, `SGP41-D-R4` ($\text{VOC}/\text{NO}_x$) + `BMP585` barometer, slot 3 (`y = 31.6..32.8 mm`), `SCD41-D-R2` ($\text{CO}_2$, `y = 39.2 mm`) with the backside `0.42 W` parallel heater (`2× 680 Ω 1206` on `+12V_HEAT`) + `TH1` NTC, and the `LM2903`/`AO3400A` `−8.1 °C` thermostat relocated into the vacated upper `J2` zone (`y = 48.5..55.3 mm`, `35–41 mm` above `SHT40`); `In1.Cu` ground plane is cut across both upper slot bridges (slots 2 and 3) to form a 2-stage thermal-isolation cascade.
+Vertical pagoda stem, bottom to top: `SHT40-AD1F-R2` (`Temp/RH`) between slot 1 and slot 2, `SGP41-D-R4` ($\text{VOC}/\text{NO}_x$) + `BMP585` barometer, slot 3 (`y = 31.6..32.8 mm`), `SCD41-D-R1` ($\text{CO}_2$, `y = 39.2 mm`) with the backside `0.42 W` parallel heater (`2× 680 Ω 1206` on `+12V_HEAT`) + `TH1` NTC, and the `LM2903`/`AO3400A` `−8.1 °C` thermostat relocated into the vacated upper `J2` zone (`y = 48.5..55.3 mm`, `35–41 mm` above `SHT40`); `In1.Cu` ground plane is cut across both upper slot bridges (slots 2 and 3) to form a 2-stage thermal-isolation cascade.
 
 [`hardware/releases/v1/probe/`](../hardware/releases/v1/probe/) · [Top SVG](../hardware/releases/v1/probe/renders/top.svg) · [Bottom SVG](../hardware/releases/v1/probe/renders/bottom.svg) · [circuit source (SKiDL)](../hardware/circuits/variants/v1/probe.py)
 

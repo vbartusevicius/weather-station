@@ -1,6 +1,7 @@
 // Host tests of the crown DSP / protocol core with a simulated 40 kHz transducer link.
 #include <unity.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <vector>
@@ -297,6 +298,62 @@ void test_register_bank_protocol(void) {
     TEST_ASSERT_EQUAL(kCmdNone, bank.take_command());
 }
 
+void test_register_bank_raw_capture_protocol(void) {
+    RegisterBank bank({0, 5, 0});
+    std::uint8_t buf[64];
+    const std::uint8_t req[3] = {kRawCommand, 2, 3};
+    bank.write(req, sizeof req);
+    RawInfo info{};
+    TEST_ASSERT_TRUE(decode(buf, bank.read(kRawInfo, buf, sizeof buf), info));
+    TEST_ASSERT_EQUAL_UINT8(kRawRequested, info.state);
+    TEST_ASSERT_EQUAL_UINT8(2, info.channel);
+    TEST_ASSERT_EQUAL_UINT8(3, info.gain);
+
+    std::uint8_t channel = 0, gain = 0;
+    TEST_ASSERT_TRUE(bank.take_raw_request(channel, gain));
+    TEST_ASSERT_EQUAL_UINT8(2, channel);
+    TEST_ASSERT_EQUAL_UINT8(3, gain);
+    TEST_ASSERT_FALSE(bank.take_raw_request(channel, gain));
+
+    std::uint16_t samples[kRawSampleCount];
+    for (std::size_t i = 0; i < kRawSampleCount; ++i) samples[i] = static_cast<std::uint16_t>((i * 7U + 13U) & 0x0FFFU);
+    bank.publish_raw(channel, gain, samples, kRawSampleCount);
+    TEST_ASSERT_TRUE(decode(buf, bank.read(kRawInfo, buf, sizeof buf), info));
+    TEST_ASSERT_EQUAL_UINT8(kRawReady, info.state);
+    TEST_ASSERT_EQUAL_UINT16(1, info.sequence);
+    TEST_ASSERT_EQUAL_UINT16(kRawSampleCount, info.sample_count);
+
+    for (std::size_t index : {std::size_t(0), std::size_t(1), kRawChunkCount - 1}) {
+        const std::uint8_t sel[2] = {kRawChunk, static_cast<std::uint8_t>(index)};
+        bank.write(sel, sizeof sel);
+        TEST_ASSERT_EQUAL(kRawChunkWireSize, bank.read(kRawChunk, buf, sizeof buf));
+        TEST_ASSERT_EQUAL_UINT8(index, buf[0]);
+        const std::size_t offset = index * kRawChunkPayload;
+        const std::size_t expect_len = std::min(kRawChunkPayload, kRawSampleCount * 2 - offset);
+        TEST_ASSERT_EQUAL_UINT8(expect_len, buf[1]);
+        TEST_ASSERT_EQUAL_UINT16(crc16_ccitt(buf, 2 + kRawChunkPayload),
+                                 static_cast<std::uint16_t>(buf[30] | (buf[31] << 8)));
+        for (std::size_t i = 0; i + 1 < expect_len; i += 2) {
+            const std::size_t si = (offset + i) / 2;
+            TEST_ASSERT_EQUAL_UINT16(samples[si], static_cast<std::uint16_t>(buf[2 + i] | (buf[2 + i + 1] << 8)));
+        }
+    }
+
+    // A normal wind publish/read still works after the diagnostic capture: acquisition is not left stopped.
+    WindBlock w{};
+    w.seq = 99;
+    bank.publish_wind(w);
+    WindBlock got{};
+    TEST_ASSERT_TRUE(decode(buf, bank.read(kWind, buf, sizeof buf), got));
+    TEST_ASSERT_EQUAL_UINT32(99, got.seq);
+
+    const std::uint8_t bad[3] = {kRawCommand, 4, 3};
+    bank.write(bad, sizeof bad);
+    TEST_ASSERT_TRUE(decode(buf, bank.read(kRawInfo, buf, sizeof buf), info));
+    TEST_ASSERT_EQUAL_UINT8(kRawError, info.state);
+    TEST_ASSERT_EQUAL_UINT8(kRawErrBadChannel, info.error);
+}
+
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_crc8_matches_sensirion_vector);
@@ -308,5 +365,6 @@ int main(void) {
     RUN_TEST(test_rain_detector_impacts);
     RUN_TEST(test_rain_detector_ignores_burst_window);
     RUN_TEST(test_register_bank_protocol);
+    RUN_TEST(test_register_bank_raw_capture_protocol);
     return UNITY_END();
 }
