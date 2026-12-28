@@ -1,3 +1,3 @@
-Designator,Value,Manufacturer part,Notes
-D1,GUVB-C21SD,GUVB-C21SD,"AlGaN UV-B photodiode 240-320 nm (COB2418), zero-bias into U1A"
-D2,GUVA-C22SD,GUVA-C22SD,"GaN UV-A photodiode 240-370 nm (COB2418), zero-bias into U1B"
+Designator,Value,Manufacturer part,LCSC,Notes
+D1,GUVB-C21SD,GUVB-C21SD,,"AlGaN UV-B photodiode 240-320 nm (COB2418), zero-bias into U1A"
+D2,GUVA-C22SD,GUVA-C22SD,,"GaN UV-A photodiode 240-370 nm (COB2418), zero-bias into U1B"

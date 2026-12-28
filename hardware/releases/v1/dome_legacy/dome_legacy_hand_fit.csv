@@ -1,2 +1,2 @@
-Designator,Value,Manufacturer part,Notes
-U3,GUVB-C31SM,GUVB-C31SM,AlGaN true UV-B (240-320 nm) digital I2C sensor on dome PCB (I2C 0x39)
+Designator,Value,Manufacturer part,LCSC,Notes
+U3,GUVB-C31SM,GUVB-C31SM,,AlGaN true UV-B (240-320 nm) digital I2C sensor on dome PCB (I2C 0x39)

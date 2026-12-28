@@ -1,2 +1,2 @@
-Ref,Val,Package,PosX,PosY,Rot,Side
-"J1","CROWN_PIEZO","JST_BM02B-SRSS-TB",61.350000,53.850000,-60.000000,bottom
+Designator,Mid X,Mid Y,Rotation,Layer,Value,Package,Type
+J1,61.350,53.850,-60.0,Bottom,CROWN_PIEZO,JST_BM02B-SRSS-TB,SMD
