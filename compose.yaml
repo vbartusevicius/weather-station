@@ -1,39 +1,25 @@
+# Shared toolchain images: https://github.com/vbartusevicius/hardware-toolchains
 services:
   eda:
     profiles: ["hardware"]
-    image: weather-station-eda
-    build:
-      context: .
-      dockerfile: docker/eda/Dockerfile
+    image: valentas/hardware-eda:2026.12.28.1125@sha256:26bb4bd779f19b829792c3f8b5581ae64f3c7c482b84e3893ab703481bc8cb69
     volumes: [".:/work"]
-    working_dir: /work
 
   cad:
     profiles: ["hardware"]
-    image: weather-station-cad
-    build:
-      context: .
-      dockerfile: docker/cad/Dockerfile
+    image: valentas/hardware-cad:2026.12.28.1125@sha256:72ffc1b2f9ca674e3a3163a2aa6cb772a0cd7c7468b91c38ab10e712d97fd843
     volumes: [".:/work"]
-    working_dir: /work
 
   lint:
     profiles: ["lint"]
-    image: weather-station-lint
-    build:
-      context: .
-      dockerfile: docker/lint/Dockerfile
+    image: ghcr.io/astral-sh/ruff:0.17.0
     volumes: [".:/work"]
     working_dir: /work
 
   cpp-lint:
     profiles: ["lint"]
-    image: weather-station-cpp-lint
-    build:
-      context: .
-      dockerfile: docker/cpp-lint/Dockerfile
-    volumes: [".:/work", "platformio-cache:/root/.platformio"]
-    working_dir: /work
+    image: valentas/hardware-firmware:2026.12.28.1125@sha256:e94f8164c30c04e613ed4c4fff1f22cbb2394c63ae278cbcd7b9032080ace3d3
+    volumes: [".:/work", "platformio-cache:/opt/platformio"]
 
 volumes:
   platformio-cache:

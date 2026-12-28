@@ -34,7 +34,8 @@ Run the checks for what you changed. The hardware tools (KiCad, SKiDL, fastroute
 
 ### Generated files
 - Never edit generated files by hand: `station/src/firmware/WebAssets.hpp` (`pack_webui.py`),
-  `station/src/firmware/CrownImage.hpp` (`pack_crown_image.py`), `hardware/releases/v1/` (`release.py`),
+  `station/src/firmware/CrownImage.hpp` (`pack_crown_image.py`), `hardware/releases/v1/`
+  (`release.py`; its README comes from `hardware/product/release_readme.md`),
   `hardware/product/jlc_reference.json` (`jlc_parts.py snapshot`).
 - Never commit `station/build/firmware/`; CI builds and publishes the firmware.
 
@@ -52,6 +53,12 @@ Run the checks for what you changed. The hardware tools (KiCad, SKiDL, fastroute
   (it breaks the JXA test harness). Code that runs at load goes after the definitions it uses.
 
 ### Hardware
+- After stopping an `eda` container early, delete `hardware/layout/**/~*.lck`: a stale lock makes KiCad open the project
+  read-only, and the panel then fails DRC with the wrong via limit.
+- The board tools (`gen_circuits`, `release`, `jlc_parts`, `order_parts`, `panelize`, `render_board`, ...) are the
+  shared `boardkit` package in the `eda` image; the files here only point to it. Fix shared behaviour in
+  [hardware-toolchains](https://github.com/vbartusevicius/hardware-toolchains), then move the pins in `compose.yaml`.
+  Facts about this product go in `hardware/circuits/project.py` or under `tooling:` in `spec.yaml`.
 - Passives are 0805 or larger. Use a leaded IC package where one exists, otherwise edge pads (hand-soldering policy
   in docs/development.md).
 - Every new part must pass the JLCPCB pin-for-pin check in the release. After part changes, refresh the snapshot with

@@ -210,6 +210,33 @@ checks:
   component_air_gap: 1.5
   component_to_cover_min_gap: 0.8
 
+# Settings of the shared board tools (boardkit in the eda image)
+tooling:
+  cathode_pads: {Genicom_COB2418: 2}   # UV photodiodes: pad 1 is the anode
+  panel:
+    separate: [rain_ring]              # 0.8 mm board, ordered on its own
+    ref_offsets: {crown: 100, dome: 300, probe: 400, power: 500, dome_legacy: 600}
+    tidy_references: true
+    rotate: {dome: 90}
+    frame: [124, 97.5]
+    positions:
+      crown: [7, 7]
+      main: [85, 7]
+      power: [24.2, 69]
+      probe: [69, 34.5]
+      dome: [7, 71]
+    tabs:
+      - {board: crown, side: top, between: [7, 67]}
+      - {board: crown, side: left, between: [14, 29], count: 1}
+      - {board: crown, side: left, between: [45, 60], count: 1}
+      - {board: crown, side: right, to: probe, between: [34.5, 45], count: 1}
+      - {board: crown, side: right, to: probe, between: [45, 60], count: 1}
+      - {board: main, side: top, between: [85, 117]}
+      - {board: main, side: right, between: [7, 59], count: 1}
+      - {board: probe, side: bottom, between: [69, 83]}
+      - {board: power, side: bottom, between: [24.2, 52.7], count: 1}
+      - {board: dome, round: {left: frame, right: power}}
+
 # --- BEGIN GENERATED (hardware/scripts/gen_circuits.py) ---
 derived:
   mcu_pins:

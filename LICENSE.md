@@ -9,7 +9,6 @@ follows; the SPDX identifier links to the full licence text.
 | `crown/`      | [MIT](https://spdx.org/licenses/MIT.html)                        | STM32G431 crown co-processor firmware (ultrasonic, rain, lightning)   |
 | `shared/`     | [MIT](https://spdx.org/licenses/MIT.html)                        | Shared station/crown I²C protocol headers                             |
 | `scripts/`    | [MIT](https://spdx.org/licenses/MIT.html)                        | Release packaging and build helper scripts                            |
-| `docker/`     | [MIT](https://spdx.org/licenses/MIT.html)                        | Container definitions for every tool                                  |
 | `hardware/`   | [CERN-OHL-P-2.0](https://spdx.org/licenses/CERN-OHL-P-2.0.html)  | Circuits, PCBs, releases and hardware tooling                         |
 | `mechanical/` | [CERN-OHL-P-2.0](https://spdx.org/licenses/CERN-OHL-P-2.0.html)  | Parametric roof enclosure and fit checks                              |
 | documentation | [CC-BY-4.0](https://spdx.org/licenses/CC-BY-4.0.html)            | `README.md`, `AGENTS.md`, `CALIBRATION.md`, `REVIEW_CHECKLIST.md`, `docs/`, `bench/`, `product/` |

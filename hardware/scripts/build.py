@@ -28,7 +28,8 @@ def run_eda(boards, *, fresh=False, do_release=False, do_test=False):
 
     import layout
 
-    gen_circuits.main()
+    if gen_circuits.main():
+        sys.exit(1)
     os.chdir(REPO)
     variant = layout.VARIANT
     v = layout.SPEC["variants"][variant]
@@ -43,12 +44,8 @@ def run_eda(boards, *, fresh=False, do_release=False, do_test=False):
             layout.route(b)
         layout.tidy_silk(b)
         render_board.render(b, "routed", placement=False)
-    if do_release:
-        try:
-            release.main(variant, target_boards)
-        except SystemExit as exc:
-            if exc.code:
-                raise
+    if do_release and release.main(target_boards):
+        sys.exit(1)
     if do_test:
         subprocess.run([
             sys.executable, "-m", "pytest",
@@ -61,10 +58,14 @@ def run_cad(*, do_test=False):
     sys.path.insert(0, str(REPO / "mechanical/scripts"))
     import build_enclosure
     import drawings
+    import fit_drawing
+    import front_legend
     import render_assembly3d
 
     build_enclosure.export_parts(REPO / "mechanical/build" / build_enclosure.VARIANT)
     drawings.export_drawings(REPO / "mechanical/build" / build_enclosure.VARIANT)
+    fit_drawing.main()
+    front_legend.main()
     render_assembly3d.main()
     if do_test:
         subprocess.run([

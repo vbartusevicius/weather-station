@@ -28,7 +28,7 @@ def panel():
 def mouse_holes(pcb):
     out = []
     for fp in pcb.GetFootprints():
-        if fp.GetReference() != "MOUSE_BITES":
+        if not fp.GetReference().startswith("MB"):
             continue
         for pad in fp.Pads():
             out.append((mm(pad.GetPosition().x), mm(pad.GetPosition().y), mm(pad.GetDrillSize().x)))
@@ -104,7 +104,7 @@ def test_holes_clear_copper_and_component_courtyards():
     hand_refs = {panelize.offset_ref(b, p["ref"]) for b in PANEL_BOARDS for p in release.parts(b) if p.get("assembly") == "hand"}
     copper, courtyards = [], []
     for fp in pcb.GetFootprints():
-        if fp.GetReference() in ("MOUSE_BITES",) or fp.GetReference().startswith(("TOOLING", "FID_")):
+        if fp.GetReference().startswith(("MB", "TOOLING", "FID_")):
             continue
         fp.BuildCourtyardCaches()
         boxes = []
