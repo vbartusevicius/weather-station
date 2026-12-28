@@ -31,6 +31,7 @@ frame:
     - { x0: 2.5, y0: 8.5, x1: 11.5, y1: 10.7 }
     - { x0: 0.0, y0: 18.3, x1: 2.5, y1: 20.5, layers: [In1.Cu] }    # middle slot bridges: no ground plane
     - { x0: 11.5, y0: 18.3, x1: 14.0, y1: 20.5, layers: [In1.Cu] }
+    - { x0: 12.9, y0: 36.0, x1: 14.0, y1: 43.0, layers: [F.Cu, In2.Cu, B.Cu] }    # panel tab to main
   pours:
     - { net: GND, layers: [In1.Cu], region: { x0: 0.5, y0: 0.5, x1: 13.5, y1: 55.5 } }
   no_coat_keepouts:
@@ -43,7 +44,7 @@ frame:
 
 heights:
   default: 1.2
-  J1: 4.25
+  J1: 2.9
   U1: 6.5
   U2: 0.9
   U3: 0.5
@@ -52,11 +53,15 @@ heights:
   Q1: 1.1
   R1: 0.7
   R2: 0.7
-  TH1: 0.6
+  TH1: 1.05
+
+placement:   # part height the enclosure leaves room for, mm
+  front_max_height: 6.6
+  back_max_height: 1.5
 
 parts:
   # --- Front (+z): Bottom SHT40 intake zone | Slot 2 | SGP41/BMP585 | Slot 3 | SCD41 | Thermostat in vacated J2 zone ---
-  J1:  { x: 7.0,   y: 4.5,   rot: 0,   block: int_main, locked: true }
+  J1:  { x: 7.0,   y: 3.3,   rot: 0,   block: int_main, locked: true }   # side entry, mouth at the bottom edge
   U3:  { x: 5.5,   y: 13.5,  rot: 0,   block: thermo_hygro, locked: true }
   C5:  { x: 8.6,   y: 13.5,  rot: 90,  block: thermo_hygro }
 

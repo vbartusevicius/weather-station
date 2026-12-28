@@ -301,8 +301,10 @@ def test_bayonet_o_rings_are_squeezed_15_to_40_percent():
              ("pagoda->wind_tunnel", be.build_pagoda(), be.build_wind_tunnel(), 120.1 + ef.RAISE),
              ("crown_base->crown", be.build_crown_base(), be.build_crown(), 186.0 + ef.UPPER))
     for name, lower, upper, groove_top in pairs:
-        for deg in (10.0, 100.0, 190.0):   # between the J-slot entry drops (open at the skirt bottom)
-            x, z = r_seal * math.cos(math.radians(deg)), r_seal * math.sin(math.radians(deg))
+        # between the J-slot entry drops (10, 100, 190) and in the middle of one (24.5, 159.5), over the pressed ring width
+        for deg, dr in itertools.product((10.0, 24.5, 100.0, 159.5, 190.0), (-0.4, 0.0, 0.4)):
+            r_probe = r_seal + dr
+            x, z = r_probe * math.cos(math.radians(deg)), r_probe * math.sin(math.radians(deg))
             column = be.box(x - 0.05, x + 0.05, groove_top - 4.0, groove_top - 0.05, z - 0.05, z + 0.05)
             floor = max(s.BoundingBox().ymax for v in lower.intersect(column).vals() for s in v.Solids())
             face = _gap_below(upper, x, z, floor, groove_top + 3.0)
@@ -315,6 +317,16 @@ def test_bayonet_o_rings_are_squeezed_15_to_40_percent():
             assert fill <= 0.85, f"{name}: gland overfilled ({fill:.0%}) when pushing through the detent"
 
 
+def test_bayonets_turn_through_the_detent():
+    """Pushed 0.4 mm down (the detent needs 0.27 mm) and halfway through the turn, nothing else stops the joint."""
+    for name, lower, upper in (("base->pagoda", be.build_base(), be.build_pagoda()),
+                               ("pagoda->wind_tunnel", be.build_pagoda(), be.build_wind_tunnel()),
+                               ("crown_base->crown", be.build_crown_base(), be.build_crown())):
+        turned = upper.rotate((0, 0, 0), (0, 1, 0), -10.0).translate((0, -0.4, 0))
+        clash = _volume(lower.intersect(turned))
+        assert clash < 0.5, f"{name}: {clash:.1f} mm3 in the way while turning through the detent"
+
+
 def test_printed_strut_nuts_keep_a_wall_at_the_flats():
     """M14x1.75 printed nuts (Ø 17.8 mm OD round + 2-slot spanner drive): a 1.0 mm annulus just outside the internal
     thread groove (r = 7.1..8.1 mm; groove reaches r = 7.0 mm, nut OD r = 8.9 mm) must be one closed ring of material
@@ -324,9 +336,8 @@ def test_printed_strut_nuts_keep_a_wall_at_the_flats():
     assert be.M14_NUT_R - (be.M14_NUT_BORE_R + 0.90) >= 1.0   # OD to thread-groove root wall
     cable_deg = ef.SPEC["envelope"]["wind_tunnel"]["cable_conduit_strut_deg"]
     for st in ef.strut_centres():
-        # top ring nut mid y = 176.9; bottom nut mid y = 124.35 (open) / 123.95 (cap, above its 1.4 mm floor)
-        ys = (124.35 + ef.UPPER,) if st["deg"] == cable_deg else (123.95 + ef.UPPER,)
-        ys += (176.9 + ef.UPPER,)
+        # above the cap floor and the slots, below the O-ring gland of the cap nut
+        ys = (be.BOT_NUT_TOP_Y - (0.5 if st["deg"] == cable_deg else 2.0) + ef.UPPER, 176.9 + ef.UPPER)
         for y in ys:
             ring = be.ring_cone_y(y - 0.05, y + 0.05, 7.1, 8.1, 7.1, 8.1).translate((st["x"], 0, st["z"]))
             pieces = [s for v in struts.intersect(ring).vals() for s in v.Solids()]
@@ -413,7 +424,7 @@ def test_crown_cable_and_probe_jumper_sweep_clear():
              (0, 140.0, sz), (0, 151.5, -34.2),
              (0, 162.0, -43.3), (0, 184.5, -43.3),
              (0, 193.0, -34.2), (0, 208.5, -33.5), (14, 205.5, 13)]
-    probe = [(24, 62, 16.5), (24, 70, 16.5), (6, 76, 3), (0, 66 + r, 2.8)]
+    probe = [(24, 62, 16.5), (24, 58 + be.UMB, 16.5), (6, 76, 3), (0, 66 + r, 2.8)]
     parts = {n: b() for n, b in be.ALL_PARTS if n not in ("mast_shims", "mast_clamp")}
     boards = _board_solids()
     # Parts the crown cable is routed *through*: rear conduit, skirt notch + deck hole, conduit bore, the 4.0 x 8.0
@@ -480,6 +491,16 @@ def _face_thickness(shape, face):
     return sorted(vals)[len(vals) // 2], where
 
 
+def _is_nut_thread_tooth(body, face):
+    """A face wholly inside the thread depth of an M14 nut: the first and last tooth taper to an edge by nature.
+    The nut wall outside the thread is checked by test_printed_strut_nuts_keep_a_wall_at_the_flats."""
+    if body.BoundingBox().ylen > 8.0:
+        return False
+    root = be.M14_NUT_BORE_R + 0.9 + 0.05
+    return any(all(math.hypot(v.X - st["x"], v.Z - st["z"]) <= root for v in face.Vertices())
+               for st in ef.strut_centres())
+
+
 def test_printed_walls_are_at_least_the_process_minimum():
     """Checklist T5: no printed wall thinner than MIN_WALL_MM on any print plate (louvers, grille bars, strut
     tongue / groove, sleeve conduit walls, piezo rims, clips...)."""
@@ -490,9 +511,20 @@ def test_printed_walls_are_at_least_the_process_minimum():
         for i, body in enumerate(be.print_bodies(solid)):
             for face in body.Faces():
                 t, where = _face_thickness(body.wrapped, face)
-                if t is not None and t < MIN_WALL_MM:
+                if t is not None and t < MIN_WALL_MM and not _is_nut_thread_tooth(body, face):
                     thin.append((plate, i, round(t, 2), where))
     assert not thin, f"{len(thin)} faces back walls < {MIN_WALL_MM} mm, e.g. {thin[:6]}"
+
+
+def _dome_part_solids():
+    """(ref, solid) of the front parts under the crystal: the body at full height, its pads at solder height (0.3 mm)."""
+    for ref, c in ef.components("dome").items():
+        if c["side"] != "front":
+            continue
+        for outline, height in ((c["body"], c["height"]), (c["bbox"], min(c["height"], 0.3))):
+            points = [ef.board_point("dome", x, y, n) for x in (outline["x0"], outline["x1"])
+                      for y in (outline["y0"], outline["y1"]) for n in (0.0, height)]
+            yield ref, be.box(*(pick(q[k] for q in points) for k in range(3) for pick in (min, max)))
 
 
 def test_uv_sapphire_crown_top_fits():
@@ -538,10 +570,12 @@ def test_uv_sapphire_crown_top_fits():
         assert len(crystal.val().Solids()) == 1
         assert lid.intersect(crystal).val().Volume() < 1e-3, f"Ø {d} sapphire crystal hits crown"
         assert dome_board.intersect(crystal).val().Volume() < 1e-3, f"Ø {d} sapphire crystal hits dome PCB"
+        for ref, part in _dome_part_solids():
+            assert crystal.translate((0, -0.2, 0)).intersect(part).val().Volume() < 1e-3, (
+                f"dome:{ref} is within 0.2 mm of the Ø {d} sapphire crystal")
         for p in ef.part_boxes():
             if p["board"] == "dome":
                 part = be.box(p["x0"], p["x1"], p["y0"], p["y1"], p["z0"], p["z1"])
-                assert crystal.intersect(part).val().Volume() < 1e-3, f"dome:{p['ref']} hits Ø {d} sapphire crystal"
                 assert lid.intersect(part).val().Volume() < 1e-3, f"dome:{p['ref']} hits crown"
     assert gasket.intersect(be.uv_sapphire_dome(20.0)).val().Volume() < 1e-3, "L-gasket overlaps Ø 20.0 crystal"
 
@@ -602,7 +636,7 @@ def test_ribbon_blade_v5_waterproofing_and_leg_architecture():
     F1 perimeter seal groove (0.90 mm closed pocket), F2 ID15 x CS1.5 stud O-ring glands (~28 % squeeze),
     F3 sheltered downward weep mouth (2.0 x 1.6 mm under a 1.5 mm proud drip brow, >= 12 mm below the wire exit),
     F4 wet/dry partition inside the upper M14 bore (Ø 2.8 mm pigtail throat + 8 mm PU potting well vs dry channel),
-    F5/F6 Ø 1.0 mm front-rim PU trough + ID12 x CS1.0 blind-cap O-ring seat, R1 360-deg clamping collar
+    F5/F6 Ø 1.0 mm front-rim PU trough + ID15 x CS1.5 blind-cap O-ring, R1 360-deg clamping collar
     (x = 25.4..29.2, four 0.15 mm interference ribs), R2 rounded sump floor + adapter PU bond lip.
     Plus: 4 identical legs at 0/90/180/270 deg, r = 33.2 mm studs, Ø 8.0 mm hollow bores, 4.0 x 8.0 mm raceway."""
     import cadquery as cq
@@ -656,10 +690,10 @@ def test_ribbon_blade_v5_waterproofing_and_leg_architecture():
     #     z = 1.25..2.85 R-half only) — ZERO holes through the waterproof wind_tunnel deck!
     mx, my, mz = rot_local(cable_deg, 25.8, 132.1, 2.0)
     assert not inside(mx, my, mz), "F3 external weep mouth blocked at lower nose arch"
-    # wind_tunnel 15-deg dome deck inboard of the leg foot (x = 23.0, y = 126.0..129.0) MUST remain 100% solid!
+    # wind_tunnel 15-deg dome deck inboard of the leg foot (x = 22.0, y = 126.0..129.0) MUST remain 100% solid!
     wv = wind.val()
     for yy in (126.0, 129.0):
-        wx0, wy0, wz0 = rot_local(cable_deg, 23.0, yy, 2.0)
+        wx0, wy0, wz0 = rot_local(cable_deg, 22.0, yy, 2.0)
         assert wv.isInside(cq.Vector(wx0, wy0, wz0), 0.01), f"wind_tunnel deck punctured at y={yy}!"
     # wind_tunnel deck at x = 44.5 (outside M14 stud) & outer skirt MUST remain 100% unbroken (no extra cable hole/notch!)
     for xx in (44.5, 46.0):
@@ -732,3 +766,167 @@ def test_ribbon_blade_v5_waterproofing_and_leg_architecture():
         wv = wind.val()
         # stud through-hole spans global y ~143.5..154 (design 122.5..133.0 + TOP_RAISE + RAISE)
         assert not wv.isInside(cq.Vector(stc["x"], 150.0, stc["z"]), 0.01), f"wind_tunnel: {deg} M14 hole closed"
+
+
+def _leg_local(shape, deg, lift):
+    """An assembled part turned back so that the leg at `deg` lies along +X, in the design frame."""
+    return shape.translate((0, -lift, 0)).rotate((0, 0, 0), (0, 1, 0), deg)
+
+
+def _volume(shape):
+    return sum(s.Volume() for v in shape.vals() for s in v.Solids())
+
+
+def test_leg_feet_stand_on_a_solid_deck():
+    """The foot O-ring (r 7.5..9.5) needs the full deck between the leg and the nut under every leg."""
+    deck = be.build_wind_tunnel()
+    land = be.ring_cone_y(be.DECK_BOTTOM_Y + 0.05, be.LEG_FOOT_Y - 0.05, 7.4, 9.5, 7.4, 9.5).translate((be.R_STUD, 0, 0))
+    for deg in ef.SPEC["envelope"]["wind_tunnel"]["strut_angles_deg"]:
+        solid = _volume(_leg_local(deck, deg, ef.UPPER).intersect(land))
+        assert solid > 0.999 * _volume(land), f"leg {deg}: deck cut away under the foot"
+
+
+def test_leg_oring_grooves_are_closed_all_round():
+    """Both leg ends keep the outer groove wall and the groove floor around the full O-ring, also at the narrow nose."""
+    leg, gland = be.build_ribbon_leg(), be.STUD_ORING
+    halves = [_workplane(s) for name in ("half_L", "half_R") for s in leg[name].val().Solids()]
+    def filled(y0, y1, r0, r1):
+        ring = be.ring_cone_y(y0, y1, r0, r1, r0, r1).translate((be.R_STUD, 0, 0))
+        return sum(_volume(half.intersect(ring)) for half in halves) / _volume(ring)
+    for face, up in ((be.LEG_FOOT_Y, 1.0), (174.0, -1.0)):
+        depth = gland["depth"]
+        rim = sorted((face + up * 0.02, face + up * depth))
+        floor = sorted((face + up * (depth + 0.02), face + up * (depth + 0.6)))
+        assert filled(*rim, gland["r_out"] + 0.02, be.STUD_LAND_R - 0.02) > 0.995, f"groove wall open at y {face}"
+        assert filled(*floor, gland["r_in"], gland["r_out"]) > 0.995, f"groove floor open at y {face}"
+
+
+def test_leg_ends_slide_into_their_sockets():
+    """The studs pass the D-shaped holes over the whole way in, not only in the seated position."""
+    leg = be.build_ribbon_leg()
+    for name, part, lift in (("wind_tunnel", be.build_wind_tunnel(), 1.0), ("crown_base", be.build_crown_base(), -1.0)):
+        for deg in ef.SPEC["envelope"]["wind_tunnel"]["strut_angles_deg"]:
+            local = _leg_local(part, deg, ef.UPPER)
+            for step in (0.0, 0.9, 1.8, 2.7, 3.6, 4.5, 5.4, 6.3, 7.2, 8.1, 9.0):
+                clash = sum(_volume(local.intersect(leg[half].translate((0, lift * step, 0)))) for half in ("half_L", "half_R"))
+                assert clash < 0.5, f"{name} at leg {deg}: {clash:.2f} mm3 in the way {step} mm before the seat"
+
+
+def test_m14_nuts_run_on_their_studs():
+    """Every nut carries a real thread and neither the studs nor the closed cap floor block it."""
+    leg = be.build_ribbon_leg()
+    halves = leg["half_L"].val().Solids() + leg["half_R"].val().Solids()
+    for name in ("top_nut", "bot_nut_open", "bot_nut_cap"):
+        nut = leg[name]
+        assert len(nut.val().Solids()) == 1, name
+        box = nut.val().BoundingBox()
+        bore_y0 = box.ymin + (be.CAPNUT_FLOOR if name == "bot_nut_cap" else 0.0)
+        groove = be.ring_cone_y(bore_y0 + 0.01, box.ymax - 0.01, be.M14_NUT_BORE_R, be.M14_NUT_BORE_R + 0.9,
+                                be.M14_NUT_BORE_R, be.M14_NUT_BORE_R + 0.9).translate((be.R_STUD, 0, 0))
+        assert _volume(groove) - _volume(nut.intersect(groove)) > 40.0, f"{name}: no thread"
+        clash = sum(_volume(nut.intersect(cq_solid)) for cq_solid in map(_workplane, halves))
+        assert clash < 0.5, f"{name}: {clash:.1f} mm3 inside the stud"
+    assert leg["bot_nut_open"].val().BoundingBox().ymax < be.DECK_BOTTOM_Y
+
+
+def test_cap_nuts_seal_on_the_deck_all_round():
+    """The O-ring sits in a closed gland and presses on the solid deck around the stud hole, with the rim as the stop."""
+    cap, deck, gland = be.build_ribbon_leg()["bot_nut_cap"], be.build_wind_tunnel(), be.STUD_ORING
+    def ring(y0, y1, r0, r1):
+        return be.ring_cone_y(y0, y1, r0, r1, r0, r1).translate((be.R_STUD, 0, 0))
+    top = be.DECK_BOTTOM_Y
+    assert abs(cap.val().BoundingBox().ymax - top) < 1e-6
+    assert _volume(cap.intersect(ring(top - gland["depth"] + 0.02, top, be.M14_NUT_BORE_R + 0.02, be.CAPNUT_GLAND_R - 0.02))) < 1e-3
+    for name, land in (("floor", ring(top - gland["depth"] - 0.4, top - gland["depth"] - 0.02, gland["r_in"], be.CAPNUT_GLAND_R)),
+                       ("rim", ring(top - gland["depth"], top - 0.02, be.CAPNUT_GLAND_R + 0.02, be.STUD_LAND_R - 0.02))):
+        assert _volume(cap.intersect(land)) > 0.999 * _volume(land), f"cap nut gland {name} is open"
+    seat = ring(top + 0.02, top + 1.0, gland["r_in"], be.STUD_LAND_R)
+    cable_deg = ef.SPEC["envelope"]["wind_tunnel"]["cable_conduit_strut_deg"]
+    for deg in ef.SPEC["envelope"]["wind_tunnel"]["strut_angles_deg"]:
+        if deg == cable_deg:
+            continue
+        local = _leg_local(deck, deg, ef.UPPER)
+        assert _volume(local.intersect(seat)) > 0.999 * _volume(seat), f"leg {deg}: deck open under the cap nut O-ring"
+        assert _volume(local.intersect(cap)) < 0.05, f"leg {deg}: cap nut hits the deck or its skirt"
+
+
+def test_nut_slots_face_the_spanner():
+    """Bottom nuts are tightened from below, top nuts from above."""
+    leg = be.build_ribbon_leg()
+    for name, at_bottom in (("top_nut", False), ("bot_nut_open", True), ("bot_nut_cap", True)):
+        box = leg[name].val().BoundingBox()
+        y0, y1 = (box.ymin, box.ymin + 0.8) if at_bottom else (box.ymax - 0.8, box.ymax)
+        x0, x1 = be.R_STUD + be.M14_NUT_R - 0.9, be.R_STUD + be.M14_NUT_R
+        assert _volume(leg[name].intersect(be.box(x0, x1, y0, y1, -1.0, 1.0))) < 1e-3, f"{name}: slot on the wrong face"
+
+
+def _workplane(solid):
+    import cadquery as cq
+    return cq.Workplane(obj=solid)
+
+
+def test_bottom_nuts_clear_the_pagoda():
+    pagoda, nuts = be.build_pagoda(), be.build_ribbon_leg()
+    cable_deg = ef.SPEC["envelope"]["wind_tunnel"]["cable_conduit_strut_deg"]
+    for deg in ef.SPEC["envelope"]["wind_tunnel"]["strut_angles_deg"]:
+        nut = nuts["bot_nut_open" if deg == cable_deg else "bot_nut_cap"]
+        room = _leg_local(pagoda, deg, ef.UPPER).intersect(nut.translate((0, -1.0, 0)))
+        assert _volume(room) < 1e-3, f"leg {deg}: nut within 1 mm of the pagoda"
+
+
+def test_transducer_wires_reach_the_crown_board():
+    """A Ø 2.6 mm pigtail passes from every leg throat through the crown_base floor into the cavity."""
+    floor, struts = be.build_crown_base(), be.build_struts()
+    wires = be.cone_y(168.0, 178.0, 1.3, 1.3).translate((be.PIGTAIL_X, 0, 0))
+    for deg in ef.SPEC["envelope"]["wind_tunnel"]["strut_angles_deg"]:
+        for name, part in (("crown_base", floor), ("struts", struts)):
+            assert _volume(_leg_local(part, deg, ef.UPPER).intersect(wires)) < 1e-3, f"leg {deg}: {name} blocks the wires"
+
+
+SH_PLUG_HEIGHT = 6.3   # JST eSH catalogue p. 1, assembly layout, top entry with SHR housing
+WIRE_BEND = 1.0        # largest insulation SH takes (0.8 mm) turned flat over the housing + 0.2 mm
+
+
+def _sh_plugs():
+    """(board, ref, box) of the plug and wires on every top-entry JST SH header."""
+    for board in ef.SPEC["variants"][ef.VARIANT]["boards"]:
+        for ref, c in ef.components(board).items():
+            if "SRSS" not in c["footprint"] or "Horizontal" in c["footprint"]:
+                continue
+            thick, h, b = ef.SPEC["boards"][board]["thickness"], SH_PLUG_HEIGHT + WIRE_BEND, c["bbox"]
+            n0, n1 = (-thick - h, -thick - 0.1) if c["side"] == "back" else (0.1, h)
+            p = [ef.board_point(board, x, y, n) for x in (b["x0"], b["x1"]) for y in (b["y0"], b["y1"]) for n in (n0, n1)]
+            yield board, ref, [f(q[k] for q in p) for k in range(3) for f in (min, max)]
+
+
+def test_plugged_cables_fit():
+    """Every SH plug with its wires clears the enclosure and the plugs and parts of the other boards."""
+    plugs = list(_sh_plugs())
+    assert len(plugs) >= 10
+    enclosure = {n: b() for n, b in be.ALL_PARTS if n not in ("mast_shims", "mast_clamp", "crown_ptfe")}
+    boxes = [(p["board"], p["ref"], [p[k] for k in ("x0", "x1", "y0", "y1", "z0", "z1")]) for p in ef.part_boxes()]
+    for board, ref, a in plugs:
+        solid = be.box(*a)
+        for name, part in enclosure.items():
+            assert _volume(part.intersect(solid)) < 0.05, f"{board} {ref} plug hits {name}"
+        for other, oref, b in plugs + boxes:
+            if other != board:
+                assert not all(a[2 * k] < b[2 * k + 1] and b[2 * k] < a[2 * k + 1] for k in range(3)), (
+                    f"{board} {ref} plug hits {other} {oref}")
+
+
+def test_rain_ring_header_clears_the_piezo_discs():
+    (x0, x1, _, _, z0, z1), = [b for board, _, b in _sh_plugs() if board == "rain_ring"]
+    disc = be.PIEZO_27
+    for deg in disc["angles"]:
+        cx, cz = disc["r"] * math.cos(math.radians(deg)), disc["r"] * math.sin(math.radians(deg))
+        gap = math.hypot(max(x0 - cx, 0.0, cx - x1), max(z0 - cz, 0.0, cz - z1)) - disc["d"] / 2
+        assert gap >= 0.5, f"J1 is {gap:.1f} mm from the disc at {deg} deg"
+
+
+def test_dome_riser_fills_the_gap_between_the_boards():
+    """Two 5.3 mm sockets and the 2.54 mm header body stand between crown and dome, +/-0.3 mm of pin travel."""
+    boards = ef.SPEC["boards"]
+    gap = boards["dome"]["y"] - boards["dome"]["thickness"] - boards["crown"]["y"]
+    stack = ef.components("crown")["J10"]["height"] + ef.components("dome")["J1"]["height"] + 2.54
+    assert abs(stack - gap) <= 0.3, f"riser stack {stack:.2f} mm in a {gap:.2f} mm gap"

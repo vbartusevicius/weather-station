@@ -91,8 +91,8 @@ installs the crown firmware on the crown. Later updates use `firmware.bin` in **
 2. `/api/config` → `crown.present = true`, `crown.diag_ok = true`, `crown.bursts_per_s ≈ 16`, `crown.i2c_errors` not
    increasing.
 3. Step 1's flash confirms checklist Q2 (`{"ok":true,...,"crown_present":true}`). If it reports
-   `NoBootloader`, the STM32 ROM did not answer at 0x52 or 0x56: check BOOT0 (main GPIO2) with a scope during the
-   reset pulse and note the address that works.
+   `NoBootloader`, the STM32 ROM did not answer at 0x54: check BOOT0 (main GPIO2) with a scope during the
+   reset pulse.
 4. AS3935 antenna: `crown.as3935_lco_hz` within 482 500–517 500 Hz (500 kHz ± 3.5 %) and `crown.as3935_tun_cap`
    0–15. Outside the range: check the MA5532-AE and the two 470 pF caps; nothing is adjustable in software.
 5. First board only (checklist Q1 / N1 / N6), scope on the crown: the preamp output (U8 pin 1 / PA1) idles at

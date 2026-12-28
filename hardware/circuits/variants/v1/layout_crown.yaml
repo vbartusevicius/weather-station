@@ -74,7 +74,7 @@ heights:
   J7: 4.25
   J8: 4.25
   J9: 4.25
-  J10: 11.5
+  J10: 5.3
   J11: 4.25
   L1: 3.5
   U1: 1.6
@@ -89,6 +89,10 @@ heights:
   U10: 1.25
   Y1: 4.2            # HC-49S-SMD (X49SM8MSD2SI) height
   C13: 1.6
+
+placement:   # part height the enclosure leaves room for, mm
+  front_max_height: 7.0
+  back_max_height: 4.4
 
 parts:
   # ======================= TOP (F.Cu, faces the crown lid) =======================
@@ -156,7 +160,7 @@ parts:
   C7:  { x: 29.45, y: 38.5, rot: 0,   side: back, block: crown_mcu }
   R25: { x: 36.26, y: 21.5, rot: 0,   side: back, block: crown_mcu }   # BOOT0 (pin 61 lands on the lower edge when flipped)
   R28: { x: 40.76, y: 22.4, rot: 0,   side: back, block: crown_mcu }   # PA10 bootloader USART1_RX pull-up
-  R29: { x: 40.03, y: 37.62, rot: 90,  side: back, block: crown_mcu }   # PB12 bootloader SPI2_NSS pull-up
+  R29: { x: 40.03, y: 37.62, rot: 90,  side: back, block: crown_mcu }   # PB11 (unused) pull-up
   C10: { x: 22.13, y: 35.64, rot: 90,  side: back, block: crown_mcu }
   Y1:  { x: 20.3, y: 27.0, rot: 90,  side: back, block: crown_mcu, locked: true }   # HC-49S-SMD between the crown_base post at (15.2, 23.9) and U1   # next to PF0 / PF1 (pins 5-6, lower left when flipped)
   C11: { x: 18.55, y: 34.92, rot: 0,   side: back, block: crown_mcu }

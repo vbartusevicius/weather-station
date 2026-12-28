@@ -58,8 +58,8 @@ def build():
     nets = {"+3V3": v3, "GND": gnd, "I2C_SDA": sda, "I2C_SCL": scl}
     block("int_crown")
     j1 = part("Connector_Generic", "Conn_01x04", "CROWN_RISER", B2B_HDR4,
-              src(mpn="HX PZ2.54-1x4P TP-YQ", mfr="HCTL", lcsc="C41417361",
-                  source="4-pin 2.54 mm SMD riser receptor on bottom of Ø13.6 mm `dome` Micro-PCB"),
+              src(mpn="HX PM2.54-1x4P TP-YQ", mfr="hanxia", lcsc="C42379197",
+                  source="4-pin 2.54 mm vertical SMD female socket, same as crown J10; a loose pin header joins the two"),
               ref="J1")
     wire(j1, DOME_B2B_LINK, nets)
 

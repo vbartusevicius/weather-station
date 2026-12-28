@@ -772,7 +772,7 @@ def build_extracted_spice_deck(
                 r_ntc = 10000.0 * math.exp(3950.0 * (1.0 / (temp_c + 273.15) - 1.0 / 298.15))
                 deck.lines.append(f"R_{bname}_{ref} {pnode('1')} {pnode('2')} {r_ntc:.4f}")
             elif pfx == "F":
-                # PTC resettable fuse cold R_typ: Littelfuse 2920L110/60V ~0.14 Ohm, Jinrui JK-mSMD075-33 ~0.20 Ohm
+                # PTC resettable fuse cold R_typ: Littelfuse 2920L110/60MR ~0.14 Ohm, Jinrui JK-mSMD075-33 ~0.20 Ohm
                 n1, n2 = pnode("1"), pnode("2")
                 r_cu = eb.net_trace_r_ohm.get(n1, 0.0) + eb.net_trace_r_ohm.get(n2, 0.0)
                 r_ptc = 0.20 if mpn == "JK-mSMD075-33" else 0.14

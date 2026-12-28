@@ -107,16 +107,16 @@ def assembly_parts(variant, spec, parts):
         items.append({
             "item": "MCU module (hand-fitted into sockets)",
             "qty": len(hand_by_mpn["102010636"]["locs"]),
-            "part": "Seeed Studio XIAO ESP32C6 Pre-Soldered (SKU 102010636)",
-            "description": f"ESP32-C6 module with pre-soldered 2x7 pin headers; plugs into two 5.0 mm female sockets ({locs})",
-            "source": "Seeed Studio direct: in stock, exact quantity not published; Digi-Key 1597-102010636-ND out of stock (checked 2026-12-26)",
+            "part": "Seeed Studio XIAO ESP32C6 (SKU 113991254, plus two 1x7 2.54 mm pin headers) or Pre-Soldered (SKU 102010636)",
+            "description": f"ESP32-C6 module; plugs into two 5.08 mm sockets ({locs}). Cut the header pins to 3-4 mm below their plastic body. Flash it over USB before plugging it in: main J1 blocks the USB-C plug",
+            "source": "Plain: Seeed Studio / Antratek in stock; pre-soldered: Digi-Key 1597-102010636-ND out of stock (checked 2026-12-28)",
         })
         items.append({
             "item": "XIAO sockets (hand-soldered)",
             "qty": 2 * len(hand_by_mpn["102010636"]["locs"]),
-            "part": "Samtec CES-107-02-G-S (1x7 2.54 mm closed-entry low-profile socket, 5.08 mm tall, gold)",
-            "description": f"1x7 female header, 2.54 mm, 5.0 mm tall, soldered into {locs}; XIAO stays detachable",
-            "source": "Samtec direct CES-107-02-G-S: 199 ship tomorrow, distributor stock low/zero; Mouser 200-CES10702GS indexed 92 (checked 2026-12-26)",
+            "part": "Samtec CES-107-01-G-S (1x7 2.54 mm closed-entry low-profile socket, 5.08 mm tall, gold)",
+            "description": f"1x7 female header soldered into {locs}; XIAO stays detachable. Not the -02 version: its longer tails reach 4 mm below main",
+            "source": "Digi-Key: 230 in stock (checked 2026-12-28)",
         })
     if "LTR-390UV-01" in hand_by_mpn:
         locs = ", ".join(hand_by_mpn["LTR-390UV-01"]["locs"])
@@ -168,19 +168,27 @@ def assembly_parts(variant, spec, parts):
             "source": "Coilcraft direct (coilcraft.com, MA5532-AEB cut tape / MA5532-AED reel: 2416 in stock, $1.36 qty1, checked 2026-12-26) / Mouser 994-MA5532-AE (restricted: not sold to the EU / LT region); not at Digi-Key or LCSC. alternative on the same pads: Premo SDTR1103-HF1-0100J (grupopremo.com; not at Digi-Key)",
         })
 
+    items.append({
+        "item": "Dome riser pin header (loose, joins crown J10 and dome J1)",
+        "qty": 1,
+        "part": "Samtec TSW-104-08-G-S (1x4 2.54 mm, 0.64 mm square pins, 2.54 mm body, 5.08 / 5.84 mm pins)",
+        "description": "Cut the pins to 4.0-4.5 mm on both sides, push it into crown J10, then push the dome on until both sockets touch the body. The sockets are not keyed: pin 1 of dome J1 must sit over pin 1 of crown J10 (turned round, 3V3 meets SCL)",
+        "source": "Digi-Key / Mouser (stock NOT CHECKED); any 1x4 2.54 mm header with >= 4 mm pins on both sides fits",
+    })
+
     # Off-board sensors & transducers
     items.append({
         "item": "Waterproof 40 kHz Ultrasonic Transceivers (IP68) + 2-Pin JST-SH Pigtails",
         "qty": 4,
-        "part": "Same Sky CUSA-TR65-065-2200-TH68 (Ø 14 x 9 mm aluminium, IP68, transceiver, 40 kHz, 150 Vp-p, -40..+80 C, 2200 pF, beam 120 x 65 deg at -6 dB: mount all four with the same pin orientation so the narrow 65 deg axis lies the same way) straight in the Ø 14.6 mm barrels + 4x 2-pin JST-SH pigtails (pin 1 = A, pin 2 = B; driven differentially). Not suitable: PUI UTR-1440K-TT-R (IP65 only); 10 mm EU10AIF40H07T/R (split transmitter / receiver pair, no drive or temperature rating)",
-        "description": "4 horizontal transceivers in a direct horizontal path (D = 55.0 mm, cos_alpha = 1.0, no reflector), seated in the N/E/S/W covered barrels of crown_base.stl, locked from the back by the 4 slotted press-fit rings in transducer_adapters.stl, plugged into crown J2..J5 (BM02B-SRSS-TB, LCSC C160388). Drive is ~22 Vp-p H-bridge bursts from +12V_HEAT (15 % of the 150 Vp-p rating). All four must be the same type; re-run the still-air calibration (us_delay_us) after changing it",
+        "part": "Same Sky CUSA-TR65-065-2200-TH68 (Ø 14 x 9 mm aluminium, IP68, transceiver, 40 kHz, 150 Vp-p, -40..+80 C, 2200 pF, beam 120 x 65 deg at -6 dB: mount all four with the same pin orientation so the narrow 65 deg axis lies the same way) in the Ø 15.6 mm leg bores + 4x 2-pin JST-SH pigtails (pin 1 = A, pin 2 = B; driven differentially). Cut the pins to ~2 mm and solder the wires on: the bay behind the can is 3.8 mm deep. Not suitable: PUI UTR-1440K-TT-R (IP65 only); 10 mm EU10AIF40H07T/R (split transmitter / receiver pair, no drive or temperature rating)",
+        "description": "4 horizontal transceivers in a direct horizontal path (D = 55.0 mm, cos_alpha = 1.0, no reflector), seated in the bores of the four split legs in struts.stl and held by their front clamping collars; the pigtails go up through the leg throats and the crown_base floor into crown J2..J5 (BM02B-SRSS-TB, LCSC C160388). Drive is ~22 Vp-p H-bridge bursts from +12V_HEAT (15 % of the 150 Vp-p rating). All four must be the same type; re-run the still-air calibration (us_delay_us) after changing it",
         "source": "Digi-Key 2223-CUSA-TR65-065-2200-TH68-ND: 298 immediate/283 indexed, $4.72 qty1 (checked 2026-12-26)",
     })
     items.append({
         "item": "27 mm Piezoelectric Haptic Rain Discs (4-Axis Array on FR-4 Rain Ring)",
         "qty": 4,
         "part": "Same Sky CEB-27D44 (Ø 27 x 0.51 mm brass/ceramic piezo diaphragm, 4.6 kHz, 16 nF, UL1571 wire leads)",
-        "description": "4 discs bonded dry (brass face only, thin rigid cyanoacrylate Loctite 401) to the underside of the 0.8 mm white FR-4 `rain_ring` PCB at E/N/W/S (r = 28.7 mm, leaving the SW AS3935 lightning antenna zone clear), trimmed leads soldered to TP1..TP4, wired via an open C-arc pair on B.Cu to rain_ring J1 -> single 45 mm 2-pin JST-SH cable -> crown J6",
+        "description": "4 discs bonded dry (brass face only, thin rigid cyanoacrylate Loctite 401) to the underside of the 0.8 mm white FR-4 `rain_ring` PCB at E/N/W/S (r = 28.7 mm, leaving the SW AS3935 lightning antenna zone clear), trimmed leads soldered to TP1..TP4, wired via an open C-arc pair on B.Cu to rain_ring J1 -> single 60 mm 2-pin JST-SH cable -> crown J6",
         "source": "Digi-Key 102-1127-ND: 4114 in stock, $1.72 qty1; Mouser 490-CEB-27D44 indexed 195 (checked 2026-12-26)",
     })
     items.append({
@@ -212,17 +220,17 @@ def assembly_parts(variant, spec, parts):
         "source": "Samtec FFSD-05-D-06.00-01-N stock 4578, $11.37 qty1 (exact 150 mm FFSD-05-D-05.91-01-N out of stock, checked 2026-12-26) / LCSC (ZHR-6, crimps) / foam: local hardware",
     })
     items.append({
-        "item": "Crown cable (12-pin JST-SH) + probe jumper (10-pin JST-SH)",
-        "qty": 2,
-        "part": "260 mm 12-conductor 30 AWG cable, OD <= 3.2 mm (or 12 loose 30 AWG wires with insulation OD <= 0.6 mm, UL10064 / UL1571, in a thin PTFE sleeve; pre-crimped 28 AWG SH leads at 0.8-1.0 mm OD also fit the South universal leg), SHR-12V-S-B plug on both ends wired pin 1 <-> pin 1 (main J2 <-> crown J1, ~202 mm routed path + service loop) + 60 mm 10-wire SHR-10V-S-B jumper, pin 1 <-> pin 1 (main J3 <-> probe J1). Crimping the crown end after threading needs SSH-003T-P0.2 contacts and an SH-capable crimper (JST WC-240, or an Engineer PA-09 / IWISS SN-01BM class tool)",
+        "item": "Crown cable (12-pin JST-SH) + probe and power jumpers (10-pin JST-SH)",
+        "qty": 3,
+        "part": "300 mm 12-conductor 30 AWG cable, OD <= 3.2 mm (or 12 loose 30 AWG wires with insulation OD <= 0.6 mm, UL10064 / UL1571, in a thin PTFE sleeve; pre-crimped 28 AWG SH leads at 0.8-1.0 mm OD also fit the South universal leg), SHR-12V-S-B plug on both ends wired pin 1 <-> pin 1 (main J2 <-> crown J1, ~234 mm routed path + slack to plug it with the pagoda lifted) + 90 mm 10-wire SHR-10V-S-B jumper, pin 1 <-> pin 1 (main J3 <-> probe J1) + a second 60 mm 10-wire SHR-10V-S-B jumper, pin 1 <-> pin 1 (main J5 <-> power J1). Crimping the crown end after threading needs SSH-003T-P0.2 contacts and an SH-capable crimper (JST WC-240, or an Engineer PA-09 / IWISS SN-01BM class tool)",
         "description": "main J2 and crown J1 are 12-pin BM12B-SRSS-TB. The crown cable passes the 13x11 mm umbrella cutout, the 4.1 mm deep rear conduit of probe_sleeve_back (tested with a Ø 3.2 mm cable on a 10 mm bend radius; a Ø 4.2 mm cable does NOT fit) and the South 270 deg universal leg; crimp one end after threading it through the leg's ring nut",
         "source": "Digi-Key / Mouser / LCSC / AliExpress",
     })
     for item, qty, part in (
             ("JST SH 12-pin housing (crown cable, both ends)", 2, "JST SHR-12V-S-B(LF)(SN) (LCSC C265336)"),
-            ("JST SH 10-pin housing (probe jumper, both ends)", 2, "JST SHR-10V-S-B (LCSC C394370)"),
+            ("JST SH 10-pin housing (probe and power jumpers, both ends)", 4, "JST SHR-10V-S-B (LCSC C394370)"),
             ("JST SH 2-pin housing (4 transducer pigtails + 2-end rain_ring J1 <-> crown J6 cable)", 6, "JST SHR-02V-S-B (LCSC C246754)"),
-            ("JST SH crimp contacts, 28-32 AWG (24 crown cable + 20 probe jumper + 12 transducer/rain pigtails)", 56, "JST SSH-003T-P0.2 (LCSC C160231)"),
+            ("JST SH crimp contacts, 28-32 AWG (24 crown cable + 40 probe and power jumpers + 12 transducer/rain pigtails)", 76, "JST SSH-003T-P0.2 (LCSC C160231)"),
             ("JST ZH 6-pin housing (PMSA003I harness, main J4 end)", 1, "JST ZHR-6 (LCSC C160379)"),
             ("JST ZH crimp contacts, 28-32 AWG (PMSA003I harness, 30 AWG ribbon wires)", 4, "JST SZH-003T-P0.5 (LCSC C263766)")):
         items.append({"item": item, "qty": qty, "part": part,
@@ -236,10 +244,10 @@ def assembly_parts(variant, spec, parts):
         "source": "Local hardware / McMaster-Carr / Mouser",
     })
     items.append({
-        "item": "Elastomeric O-Ring Seal Set (5 Rings)",
+        "item": "Elastomeric O-Ring Seal Set (24 Rings)",
         "qty": 1,
-        "part": "3x 88 x 2.0 mm EPDM/NBR 70A O-rings (base<->pagoda, pagoda<->wind_tunnel, crown_base<->crown: glands sized for 2.0 mm, a 1.5 mm ring does not seal) + 1x 21 x 1.5 mm O-ring (probe_sleeve bottom) + 1x 18 x 1.0 mm O-ring (alternative crown_ptfe PTFE dome flange; default spider crown uses a 0.4 mm watch L-gasket + flexible silicone-free PU sealant Sikaflex-291i/221)",
-        "description": "Standard metric EPDM/nitrile O-rings (or 3D-printed in TPU 95A from orings.stl) sealing all 3 bayonet joints, the bottom pagoda bulkhead, and the optional PTFE dome flange",
+        "part": "3x 90 x 2.0 mm EPDM/NBR 70A O-rings (base<->pagoda, pagoda<->wind_tunnel, crown_base<->crown: glands sized for 2.0 mm, a 1.5 mm ring does not seal) + 1x 21 x 1.5 mm O-ring (probe_sleeve bottom) + 11x 15 x 1.5 mm O-rings (top and bottom stud of each leg, 3 blind cap nuts) + 8x 13 x 1.0 mm O-rings (transducer cans) + 1x 18 x 1.0 mm O-ring (alternative crown_ptfe PTFE dome flange; default spider crown uses a 0.4 mm watch L-gasket + flexible silicone-free PU sealant Sikaflex-291i/221)",
+        "description": "Standard metric EPDM/nitrile O-rings (or 3D-printed in TPU 95A from orings.stl) sealing all 3 bayonet joints, the bottom pagoda bulkhead, the leg studs, the cap nuts, the transducer cans, and the optional PTFE dome flange",
         "source": "Local hardware / McMaster-Carr / TPU 95A print",
     })
     items.append({

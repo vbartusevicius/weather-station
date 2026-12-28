@@ -330,8 +330,11 @@ def main():
     sap_gasket = be.uv_sapphire_gasket()
     pu_seals = be.rain_ring_pu_seals()
     uv_retainer_nut = be.uv_dome_nut()   # for alternative `crown_ptfe` renders below
-    # Vertical 4-pin 2.54 mm board-to-board riser posts connecting `crown J10` (y=181.5) to round `dome J1` (y=196.0)
-    b2b_riser = box(-5.1, 5.1, 181.5 + ef.UPPER, 196.0 + ef.UPPER, -1.25, 1.25)
+    # Loose pin header between the sockets `crown J10` and `dome J1`
+    crown_top = ef.SPEC["boards"]["crown"]["y"] + ef.UPPER
+    dome_bottom = ef.SPEC["boards"]["dome"]["y"] - ef.SPEC["boards"]["dome"]["thickness"] + ef.UPPER
+    b2b_riser = box(-5.1, 5.1, crown_top + ef.components("crown")["J10"]["height"],
+                    dome_bottom - ef.components("dome")["J1"]["height"], -1.25, 1.25)
     # 4x M6x55 mm Stainless Steel Through-Bolts + Bottom M6 Hex Nuts clamping the Pagoda stack through the Ø 6.2 mm bores (at r = 23.0 mm)
     # Top M6 bolt head (y = 117.8..120.2 mm) sits recessed inside the Ø 10.4 mm counterbore well, 12.5 mm radially clear of the r = 35.5 mm strut nuts!
     m4_bolts = None

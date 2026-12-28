@@ -51,6 +51,10 @@ heights:
   C14: 1.6
   C15: 1.6
 
+placement:   # part height the enclosure leaves room for, mm
+  front_max_height: 6.5
+  back_max_height: 5.0
+
 parts:
   # Power stages on top (F.Cu), small-signal parts on the bottom next to their converter (short vias to the
   # BOOT / VIN / RT / FB / COMP pins), never under the PowerPAD thermal vias. The bottom face rests on the base posts at the 4 corners (keep 2 mm clear).

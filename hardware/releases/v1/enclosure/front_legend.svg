@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-28T12:40:47.288409</dc:date>
+    <dc:date>2026-12-28T19:02:24.867064</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -41,7 +41,7 @@ C 13.8528 215.864236 30.676343 256.479863 60.61824 286.42176
 C 90.560137 316.363657 131.175764 333.1872 173.52 333.1872 
 L 173.52 333.1872 
 z
-" clip-path="url(#p7c1dca7c44)" style="fill: none; stroke: #00acc1; stroke-width: 1.2; stroke-linejoin: miter"/>
+" clip-path="url(#p5fb6a813fd)" style="fill: none; stroke: #00acc1; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 173.52 203.4576 
@@ -55,7 +55,7 @@ C 143.5824 181.459544 146.736814 189.074974 152.35092 194.68908
 C 157.965026 200.303186 165.580456 203.4576 173.52 203.4576 
 L 173.52 203.4576 
 z
-" clip-path="url(#p7c1dca7c44)" style="fill: none; stroke: #00acc1; stroke-linejoin: miter"/>
+" clip-path="url(#p5fb6a813fd)" style="fill: none; stroke: #00acc1; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
     <path d="M 168.304621 64.581232 
@@ -70,7 +70,7 @@ L 171.148693 76.221968
 L 168.304621 76.221968 
 L 168.304621 64.581232 
 z
-" clip-path="url(#p7c1dca7c44)"/>
+" clip-path="url(#p5fb6a813fd)"/>
    </g>
    <g id="patch_5">
     <path d="M 176.868645 271.858831 
@@ -103,7 +103,7 @@ Q 171.465844 271.35457 173.308254 271.35457
 Q 174.14869 271.35457 175.034967 271.481181 
 Q 175.921245 271.607792 176.868645 271.858831 
 z
-" clip-path="url(#p7c1dca7c44)"/>
+" clip-path="url(#p5fb6a813fd)"/>
    </g>
    <g id="patch_6">
     <path d="M 273.02016 168.427178 
@@ -120,7 +120,7 @@ L 280.25664 178.612822
 L 273.02016 178.612822 
 L 273.02016 168.427178 
 z
-" clip-path="url(#p7c1dca7c44)"/>
+" clip-path="url(#p5fb6a813fd)"/>
    </g>
    <g id="patch_7">
     <path d="M 63.123645 168.427178 
@@ -138,12 +138,12 @@ L 68.574471 178.612822
 L 65.544536 178.612822 
 L 63.123645 168.427178 
 z
-" clip-path="url(#p7c1dca7c44)"/>
+" clip-path="url(#p5fb6a813fd)"/>
    </g>
   </g>
  </g>
  <defs>
-  <clipPath id="p7c1dca7c44">
+  <clipPath id="p5fb6a813fd">
    <rect x="7.2" y="7.2" width="332.64" height="332.64"/>
   </clipPath>
  </defs>

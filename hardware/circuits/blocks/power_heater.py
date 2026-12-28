@@ -1,6 +1,6 @@
 """12-32 V DC roof input protection and VIN_ADC supply monitor.
 The two supply rails (+5V electronics, +12V_HEAT probe heater / transducer drive) come from the separate `power` board
-(two 60 V TPS54360 bucks) over main J5; no 12-32 V conductor leaves the base bay. Every part on VIN is rated >= 60 V (TVS clamp 58.1 V).
+(60 V TPS54360 buck to +5V, MT3608 boost from +5V to +12V_HEAT) over main J5; no 12-32 V conductor leaves the base bay. Every part on VIN is rated >= 60 V (TVS clamp 58.1 V).
 RIBBON-BLADE v5: the reflector de-icing heater MOSFET driver (Q1 AO3400A + D3 flyback + gate resistors) is deleted."""
 
 from common import block, part, power_flag, src
@@ -47,7 +47,7 @@ def build(gnd):
     j1[4] += rs485_b
 
     f1 = part("Device", "Polyfuse", "1.1A", FUSE2920,
-              src(mpn="2920L110/60V", mfr="Littelfuse", lcsc="C49318488",
+              src(mpn="2920L110/60MR", mfr="Littelfuse", lcsc="C315903",
                   source="1.1 A hold / 60 V resettable PTC fuse (rated above the 58 V TVS clamp)"),
               ref="F1")
     f1[1] += vin_raw

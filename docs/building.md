@@ -11,7 +11,7 @@ Part details: [hardware.md](hardware.md). After assembly: first flash and bring-
 | **Option A: JLC3DP Industrial Printing (Recommended)** | **MJF (Multi-Jet Fusion) `PA12-HP Nylon`** or **SLS `PA1172 / PA12 Nylon`**<br>*(Do NOT pick standard SLA 8000/9000 resin — UV sunlight makes SLA resin brittle outdoors)* | **Color:** Natural Grey (or Dyed Black for `base`/`mast_clamp`), then spray outside of `pagoda`/`crown` with 2 coats of **white UV-resistant acrylic/polyurethane clear-coat**.<br>*Upload the print plates from `enclosure/print/` (`base.stl`, `pagoda.stl`, `struts.stl`, …: each part's bodies laid out `≥ 6 mm` apart on the bed): the assembled `base.stl`, `pagoda.stl`, `struts.stl` and `mast_shims.stl` contain several bodies only `0.1–0.4 mm` apart that would fuse.* | MJF/SLS `PA12` has `100%` isotropic z-strength (threads and bayonet lugs never delaminate), `±0.15 mm` accuracy, and survives `-40..+120 °C`. |
 | **Option B: Local FDM Printer (or JLC3DP FDM)** | **UV-Stabilized `ASA` Filament** (`Polymaker Polylite ASA` White / Titanium Grey) | **Nozzle:** `0.4 mm` · **Layer height:** `0.16 mm` (`0.12 mm` on threads)<br>**Wall loops:** `4` (`1.6 mm`) · **Top/Bottom shells:** `5` · **Infill:** `35%` Gyroid<br>**Supports:** expect supports for the base clip hooks, the crown_base transducer barrels and the umbrella; lay the 8 C-strut halves flat on their backs. | `ASA` is inherently UV-stable and weather-resistant; `0.16 mm` layers print the `45°` `M12 × 1.75` and `M22 × 1.5` helical threads cleanly. |
 
-**FDM print orientation** (MJF / SLS need no supports and print the plates as laid out):
+**FDM print orientation** (MJF / SLS need no supports and print the plates as laid out; prefer them for `wind_tunnel`: its deck underside is the sealing face of the cap nuts, and FDM prints it as an `88 mm` bridge that must be sanded flat and coated):
 
 | Plate | Orientation | Supports |
 | :--- | :--- | :--- |
@@ -20,17 +20,17 @@ Part details: [hardware.md](hardware.md). After assembly: first flash and bring-
 | `wind_tunnel` | cone up | none (bayonet slots bridge) |
 | `probe_sleeve` | each half on its flat inner face | none |
 | `mast_clamp` | ears flat | none; shims standing up |
-| `struts` | RIBBON-BLADE v5 leg halves flat on their `Z = 0` split faces; `M14` ring/cap nuts & Front Clamping Collars flat; `Ø 10` adapters standing | none |
+| `struts` | RIBBON-BLADE v5 leg halves flat on their `Z = 0` split faces; `M14` ring/cap nuts & Front Clamping Collars flat; `Ø 10` adapters standing | under the cap-nut flanges |
 | `crown` | `crown_base` floor down, `crown` lid dome up | lid bayonet lugs only (no tilted barrels!) |
 | `orings` | flat | none (TPU) |
 
 ### 2. Ordering / Printing the Elastomeric O-Rings (`orings.stl`)
 
 - **Option A — Standard Off-the-Shelf Silicone-Free EPDM Rubber O-Rings (Best Long-Term Seal):**
-  - `3×` **`ID 88 mm × CS 2.0 mm`** (`OD 92 mm`, EPDM 70A) for `base ↔ pagoda`, `pagoda ↔ wind_tunnel`, and `crown_base ↔ crown` bayonet joints (the glands are sized for `2.0 mm`).
+  - `3×` **`ID 90 mm × CS 2.0 mm`** (`OD 94 mm`, EPDM 70A) for `base ↔ pagoda`, `pagoda ↔ wind_tunnel`, and `crown_base ↔ crown` bayonet joints (the glands are sized for `2.0 mm`).
   - `8×` **`ID 15 mm × CS 1.5 mm`** (EPDM 70A) for the top and bottom `M14` universal-leg stud face seals (`1.08 mm` groove depth → `28%` squeeze).
-  - `3×` **`ID 12 mm × CS 1.0 mm`** (EPDM 70A) inside the three closed-bottom `M14` blind cap nuts sealing the unused N/E/W bottom bores.
-  - `8×` **`ID 13 mm × CS 1.5 mm`** (EPDM 60A, strictly silicone-free) radial acoustic decoupling rings for the 4× `Ø 14 × 9 mm` transducer cans (plus `Ø 1.0 mm` EPDM cord or silicone-free `Sikaflex-291i` PU bead in the `Z = 0` perimeter sealing groove of each leg).
+  - `3×` more **`ID 15 mm × CS 1.5 mm`** (EPDM 70A) in the flange groove of the three closed-bottom `M14` blind cap nuts sealing the unused N/E/W bottom bores; tighten each nut until its rim touches the deck. Before fitting, measure the printed groove depth of legs and cap nuts: `1.00–1.25 mm` is good; if it is shallower, scrape it, do not force the nut. These three are not in `orings.stl`: buy them, or print three more leg rings.
+  - `8×` **`ID 13 mm × CS 1.0 mm`** (`20%` squeeze in the `0.8 mm` gap, EPDM 60A, strictly silicone-free) radial acoustic decoupling rings for the 4× `Ø 14 × 9 mm` transducer cans (plus `Ø 1.0 mm` EPDM cord or silicone-free `Sikaflex-291i` PU bead in the `Z = 0` perimeter sealing groove of each leg).
   - `1×` **`ID 21 mm × CS 1.5 mm`** (`OD 24 mm`, EPDM 70A) for the `probe_sleeve ↔ pagoda` bottom M22 bulkhead.
   - `1×` **`ID 18 mm × CS 1.0 mm`** (`OD 20 mm`, EPDM 70A), squeezed flat on the PTFE dome flange if using the alternative `crown_ptfe` top (the default 4-spoke spider `crown` uses a `0.4 mm` watch L-gasket + flexible silicone-free PU sealant `Sikaflex-291i/221` for the sapphire crystal and `rain_ring` PCB).
 - **Option B — 3D-Printing `orings.stl`:**
@@ -85,7 +85,8 @@ Every board folder (and `panel/`) carries the same set; pick by fab house:
 
 2. **Weatherproofing Exposed PCBs (`probe`, `dome`, `crown`) & Universal Leg Sealing:**
    - After assembly and testing, brush or spray a **non-silicone polyurethane or acrylic conformal coating** (`Humiseal 1A33`, `Electrolube URC` or `MG Chemicals 419D` acrylic) across both sides of `probe`, `crown`, and the underside of `dome`.
-   - **Universal leg waterproofing (all 4 legs, strictly silicone-free `Sikaflex-291i` PU):** (a) apply `2×` coats of UV-blocking non-silicone PU/acrylic clearcoat on all MJF PA12 surfaces including `Z = 0` mating faces and drain interiors (or `5`-perimeter `100%`-infill ASA + internal epoxy wipe); (b) run a continuous `Ø 1.0 mm` EPDM cord or `Sikaflex-291i` bead in the `Z = 0` perimeter groove around the dry B2B raceway and both `M14` stud bosses; (c) pot the `8 mm`-deep upper transducer pigtail water-block well (strip `10 mm` jacket so PU seals individual strands against capillary wicking); (d) apply a continuous `Sikaflex-291i` fillet in the `0.75 mm` front transducer/adapter rim trough, inside the Front Clamping Collar's 4 PU bondline pockets + `0.6 mm` rear sealing chamfer, inside the `Ø 10` adapter's inner front chamfer / `0.35 mm` CTE cushion groove & outer trough (if using `Ø 10` cans — absorbs `0.08 mm` Al/PA12 CTE over `ΔT = 90 K`), and on the last 2 turns of every `M14` nut before torquing (`product/reviews/waterproofing-audit-2026-12-16.md`).
+   - **Universal leg waterproofing (all 4 legs, strictly silicone-free `Sikaflex-291i` PU):** (a) apply `2×` coats of UV-blocking non-silicone PU/acrylic clearcoat on all MJF PA12 surfaces including `Z = 0` mating faces and drain interiors (or `5`-perimeter `100%`-infill ASA + internal epoxy wipe); (b) run a continuous `Ø 1.0 mm` EPDM cord or `Sikaflex-291i` bead in the `Z = 0` perimeter groove around the dry B2B raceway and both `M14` stud bosses, let the cord run out through the leg end faces and trim it flush, **and coat the full `Z = 0` faces of both leg ends (the last `6 mm` at top and bottom) with `Sikaflex-291i`, wiped flush in the O-ring grooves: the cord alone does not stop water that enters the seam beside the O-ring, and the open South nut would let it drip into the station**; (c) pot the `8 mm`-deep upper transducer pigtail water-block well (strip `10 mm` jacket so PU seals individual strands against capillary wicking); (d) apply a continuous `Sikaflex-291i` fillet in the `0.75 mm` front transducer/adapter rim trough, inside the Front Clamping Collar's 4 PU bondline pockets + `0.6 mm` rear sealing chamfer, inside the `Ø 10` adapter's inner front chamfer / `0.35 mm` CTE cushion groove & outer trough (if using `Ø 10` cans — absorbs `0.08 mm` Al/PA12 CTE over `ΔT = 90 K`), and on the last 2 turns of every `M14` nut before torquing (`product/reviews/waterproofing-audit-2026-12-16.md`).
+   - **Tighten the `M14` nuts by hand force only:** two opposite `2.2 mm` wide, `0.9 mm` deep slots take an adjustable two-pin spanner (`Ø 2 mm` pins) or a `2 mm` steel strip `17 mm` wide with a central notch `14 mm` wide and `2.5 mm` deep (the stud end stands proud of the slots; cut it deeper where a cable passes). Fit the four bottom nuts from below **before** the pagoda goes on, and the four top nuts from above **before** the crown board goes in.
    - **Keep-Out Windows (`F.SilkS` / `B.SilkS` boxes marked on the boards):** Keep conformal coating **OFF** the optical/gas/pressure apertures of `SHT40` (`probe U3`), `SCD41` (`probe U1`), `SGP41` (`probe U2`), `BMP585` (`probe U5`), `LTR-390UV` (`dome U1`), `TSL25911FN` (`dome U2`), `GUVB-C31SM` (`dome U3`), and the connector pins (`J1..J11`).
    - Fill the `2.0 mm` sealant groove (`y = 77.2..79.2 mm`) inside `probe_sleeve_front` + `probe_sleeve_back` with a **silicone-free sealant** (PTFE grease such as `Krytox GPL 205`, or a 2-part polyurethane potting resin) before closing the two sleeve halves around the `probe` PCB.
    - **Never use silicone (RTV, silicone grease, Molykote 111) anywhere inside the station:** siloxane vapours permanently poison the `SGP41` MOX gas sensor and drift the `SHT40` (Sensirion handling guidelines).
@@ -100,13 +101,22 @@ Every board folder (and `panel/`) carries the same set; pick by fab house:
 
 | Harness | Ends | Length | Conductors / pinout |
 | :--- | :--- | :--- | :--- |
-| Crown cable | main `J2` ↔ crown `J1`, JST SH 12-pin (`SHR-12V-S-B`) | `260 mm` (fits standard pre-crimped 28 AWG flat bundles OR `<= 3.2 mm` jacketed 30 AWG inside the `3.6 × 8.0 mm` raceway & `Ø 8.0 mm` `M14` stud bore!) | 1–2 `+12V_HEAT`, 3–4 `GND`, 5 `+5V`, 6 `GND`, 7 `SDA`, 8 `GND`, 9 `SCL`, 10 `CROWN_IRQ`, 11 `CROWN_NRST`, 12 `CROWN_BOOT0`; lay directly into the open `Z = 0` clamshell raceway of the South (`270°`) universal leg before closing |
-| Probe jumper | main `J3` ↔ probe `J1`, JST SH 10-pin (`SHR-10V-S-B`) | `60 mm` | 1–2 `+12V_HEAT`, 3–6 `GND`, 7 `+3V3_PROBE`, 8 `CO2_HEAT_RTN`, 9 `SDA`, 10 `SCL` |
-| Power jumper | main `J5` ↔ power `J1`, JST SH 10-pin (`SHR-10V-S-B`) | `28 mm` | 1–2 `VIN_PROT`, 3–4 `GND`, 5–6 `+5V`, 7–8 `+12V_HEAT`, 9 `GND`, 10 `+3V3_PROBE` |
+| Crown cable | main `J2` ↔ crown `J1`, JST SH 12-pin (`SHR-12V-S-B`) | `300 mm` (fits standard pre-crimped 28 AWG flat bundles OR `<= 3.2 mm` jacketed 30 AWG inside the `3.6 × 8.0 mm` raceway & `Ø 8.0 mm` `M14` stud bore!) | 1–2 `+12V_HEAT`, 3–4 `GND`, 5 `+5V`, 6 `GND`, 7 `SDA`, 8 `GND`, 9 `SCL`, 10 `CROWN_IRQ`, 11 `CROWN_NRST`, 12 `CROWN_BOOT0`; lay directly into the open `Z = 0` clamshell raceway of the South (`270°`) universal leg before closing |
+| Probe jumper | main `J3` ↔ probe `J1`, JST SH 10-pin (`SHR-10V-S-B`) | `90 mm` | 1–2 `+12V_HEAT`, 3–6 `GND`, 7 `+3V3_PROBE`, 8 `CO2_HEAT_RTN`, 9 `SDA`, 10 `SCL` |
+| Power jumper | main `J5` ↔ power `J1`, JST SH 10-pin (`SHR-10V-S-B`) | `60 mm` | 1–2 `VIN_PROT`, 3–4 `GND`, 5–6 `+5V`, 7–8 `+12V_HEAT`, 9 `GND`, 10 `+3V3_PROBE` |
 | PM sensor | main `J4` JST ZH 6-pin (`ZHR-6`) → PMSA003I `2 × 5` `1.27 mm` IDC | `100 mm` | ZH 1 `+5V` → module 1+2, ZH 2 `GND` → 3+4, ZH 3 `SDA` → 9, ZH 4 `SCL` → 7; module 5, 6, 8, 10 open |
-| Transducers ×4 | crown `J2..J5` JST SH 2-pin (`SHR-02V-S-B`) | pigtail | 1 = A, 2 = B (driven differentially, neither is ground; keep all four the same way round) |
-| Rain ring cable | crown `J6` ↔ `rain_ring J1`, JST SH 2-pin (`SHR-02V-S-B` both ends) | `45 mm` twisted | 1 = `PIEZO_IN`, 2 = `GND`; combines all 4× `CEB-27D44` discs via the `rain_ring` `B.Cu` open C-arc pair |
+| Transducers ×4 | crown `J2..J5` JST SH 2-pin (`SHR-02V-S-B`) | pigtail; feed the crimped wires through the `Ø 3.4 mm` floor hole first, then push them into the housing (the housing does not pass) | 1 = A, 2 = B (driven differentially, neither is ground; keep all four the same way round) |
+| Rain ring cable | crown `J6` ↔ `rain_ring J1`, JST SH 2-pin (`SHR-02V-S-B` both ends) | `60 mm` twisted | 1 = `PIEZO_IN`, 2 = `GND`; combines all 4× `CEB-27D44` discs via the `rain_ring` `B.Cu` open C-arc pair |
 
+* **XIAO:** flash it over USB **before** plugging it into its sockets (`main J1` blocks the USB-C plug), with the header
+  pins cut to `3–4 mm`. Later updates go over Wi-Fi.
+* **Dome riser:** crown `J10` and dome `J1` are the same socket, joined by a loose `1 × 4` pin header with its pins cut to
+  `4.0–4.5 mm` on both sides. The sockets are **not keyed**: put dome `J1` pin 1 over crown `J10` pin 1 and check
+  `3V3`–`GND` with a meter before power-up. Turned round, `3V3` meets `SCL`.
+* **UV photodiodes (`GUVB-C21SD`, `GUVA-C22SD`):** before reflow, confirm with a diode tester that the marked side is the
+  cathode; it belongs on pad 2.
+* **Crown programming:** the first flash or a recovery needs a `TC2030-CTX-NL` cable and an ST-Link on crown `J12`. Try the
+  I2C update from the XIAO on one crown before assembling all of them.
 * **UV cover, `rain_ring` PCB & hand-fit parts:** the default crown (`crown.stl`) is the 4-spoke PA12 spider lid with a
   stock uncoated double-domed sapphire watch crystal `Ø 20.0 × 1.5 mm` (`drawings/sapphire_dome.svg`; order transparent
   WITHOUT AR coating — watch AR coatings cut UV-B) seated in a `0.4 mm` watch L-gasket, plus the separate `0.8 mm`
@@ -118,3 +128,23 @@ Every board folder (and `panel/`) carries the same set; pick by fab house:
   consign them to JLCPCB or use its Global Sourcing so they are placed with the rest; see `REVIEW_CHECKLIST.md` B2 / B5
   for current stock, prices and the per-station budget. `SCD41-D-R1` is the JLCPCB pre-order exception documented
   above, not a routine hand-fit part.
+
+### 5. Final Assembly Order
+
+The order matters: some parts only pass before the next one is fitted. Dry-fit every joint without sealant first.
+
+1. **Base:** fit the reset button and the cable gland with the supply cable, then `power` and `main` with the power jumper and the PM sensor, then clip in the umbrella.
+2. **Probe:** plug the probe jumper into `probe` `J1`, close the two sleeve halves around the board, and lower the sleeve
+   into the pagoda's **bottom deck from above**, before stacking the louver plates (it does not pass from below). Put the
+   `21 × 1.5 mm` ring on it and screw it in, about three turns.
+3. **Pagoda:** stack the louver plates and fit the four `M6` through-bolts.
+4. **Legs:** thread the transducer wires, lay the crown cable in the South leg, and close the halves with sealant and the
+   front collars. Put the O-rings in and push the feet into the `wind_tunnel` deck. Fit the bottom nuts: the open nut on
+   the South leg, cap nuts on the other three. The 12-pin housing passes the open nut only **on end**, not flat.
+5. **Crown tray:** put the top O-rings in, lower `crown_base` over the four studs, feed the wires through and tighten the
+   four top nuts. Then clip in the `crown` board and plug in its cables.
+6. **Join `wind_tunnel` to the pagoda:** put a `90 × 2.0 mm` ring in the groove of the lower part (also in steps 7 and 8), run the crown cable down the rear conduit of the probe sleeve, push down, and turn
+   until it clicks.
+7. **Join the pagoda to the base:** hold the pagoda just above the base, plug the crown cable into `main` `J2` and the probe
+   jumper into `main` `J3` through the umbrella window, push the slack into the base bay, push down, and turn until it clicks.
+8. **Cover:** fit the dome riser and `dome`, plug in the rain cable, and lock the crown lid.

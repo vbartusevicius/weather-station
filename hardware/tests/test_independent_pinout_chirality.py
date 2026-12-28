@@ -195,7 +195,7 @@ DATASHEET_MPN_RULES: dict[str, dict] = {
             "29": {"+3V3A"},         # VDDA
             "31": {"GND"},           # VSS
             "32": {"+3V3"},          # VDD
-            "33": {"BL_PB12"},       # PB12 SPI2_NSS pull-up
+            "33": {"BL_PB11"},       # PB11, unused (DS12589 pin table)
             "38": {"TX_P"},          # PC6 TIM8_CH1
             "39": {"XD_EN_N"},       # PC7
             "40": {"XD_EN_E"},       # PC8

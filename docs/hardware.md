@@ -26,7 +26,7 @@ printing and weatherproofing: [building.md](building.md); bring-up and calibrati
 <details>
 <summary><b>Rain & Hail</b> · 4 piezo discs under the lid · 0–200 mm/h, hail size</summary>
 
-- **Sensor / circuit:** 4× `Ø 27 mm` `Same Sky CEB-27D44` piezo discs (`4.6 kHz`, `16 nF`) bonded dry to the underside of the `0.8 mm` white FR-4 `rain_ring` acoustic roof PCB (E/N/W/S, wired in parallel via an open C-arc `B.Cu` pair to `rain_ring J1` → single `45 mm` JST-SH cable → `crown J6`, leaving the SW `AS3935` antenna quadrant copper- and brass-free) + `TLV9062` charge amp
+- **Sensor / circuit:** 4× `Ø 27 mm` `Same Sky CEB-27D44` piezo discs (`4.6 kHz`, `16 nF`) bonded dry to the underside of the `0.8 mm` white FR-4 `rain_ring` acoustic roof PCB (E/N/W/S, wired in parallel via an open C-arc `B.Cu` pair to `rain_ring J1` → single `60 mm` JST-SH cable → `crown J6`, leaving the SW `AS3935` antenna quadrant copper- and brass-free) + `TLV9062` charge amp
 - **Range & resolution:** `0–200 mm/h`, `0.01 mm` step, hail hit counter
 - **Location & protection:** Sealed flush into the default 4-spoke PA12 spider `crown.stl` with silicone-free flexible polyurethane sealant (`Sikaflex-291i/221` in `0.6 mm` CTE shear channels); `0.8 mm` acoustic air gap over the 4 radial spider ribs (`45°, 135°, 225°, 315°`); `crown` PCB stays completely dry and unpotted.
 
@@ -142,7 +142,7 @@ Detachable front pole saddle (`40 mm` tall, `6× Ø 6.4 mm` M6 bolt holes in 3 r
 
 **Files:** [`orings.stl`](../hardware/releases/v1/enclosure/orings.stl) · [`orings.step`](../hardware/releases/v1/enclosure/orings.step)
 
-Five elastomeric rings (buy standard EPDM/NBR 70A O-rings; TPU prints are a fallback): three `88 × 2.0 mm` bayonet face seals (`base ↔ pagoda`, `pagoda ↔ wind_tunnel`, `crown_base ↔ crown`; glands give `15 %` squeeze at rest and `38 %` while pushing through the detent — a `1.5 mm` ring does not seal), one `21 × 1.5 mm` `probe_sleeve` bottom seal, and one `18 × 1.0 mm` UV-dome flange seal (`crown_sapphire` uses a `0.4 mm` watch L-gasket or perimeter PU adhesive instead).
+Five elastomeric rings (buy standard EPDM/NBR 70A O-rings; TPU prints are a fallback): three `90 × 2.0 mm` bayonet face seals (`base ↔ pagoda`, `pagoda ↔ wind_tunnel`, `crown_base ↔ crown`; glands give `15 %` squeeze at rest and `38 %` while pushing through the detent — a `1.5 mm` ring does not seal), one `21 × 1.5 mm` `probe_sleeve` bottom seal, and one `18 × 1.0 mm` UV-dome flange seal (`crown_sapphire` uses a `0.4 mm` watch L-gasket or perimeter PU adhesive instead).
 <br clear="right">
 
 </details>
@@ -202,7 +202,7 @@ Convex `15°` anti-multipath wind-tunnel floor deck (`y = 120.6..135.4 mm`, no r
 
 **Files:** [`struts.stl`](../hardware/releases/v1/enclosure/struts.stl) · [`struts.step`](../hardware/releases/v1/enclosure/struts.step)
 
-Four identical universal **RIBBON-BLADE v5** `Z = 0` radial-split hollow legs strictly within `Ø 96.0 mm` (`R <= 48.0 mm`), each consisting of a Left Half + Right Half clamped `360°` by top & bottom printed **`M14 × 1.75` ring locknuts (`Ø 17.8 mm` OD)** and a 1-piece mid-span **Front Clamping Collar** (`3.8 mm` axial grip over the `r = 8.65 mm` split nose spigot). Every leg contains: a `360°`-enclosed horizontal transducer pocket (`D = 55.0 mm` face-to-face, `0.75 mm` front silicone-free PU sealing trough + EPDM acoustic decoupling rings), a **`3.8 mm`-deep open rear pin & wire-bend bay**, a **`1.2 mm` solid watertight bulkhead**, a **`3.6 × 8.0 mm` (`28.8 mm²`) dry board-to-board wire raceway** (fits pre-crimped 28 AWG 12-pin JST-SH leads!), a fully enclosed continuous `Z = 0` perimeter sealing groove (`0.85 mm` inner land + `1.1 × 0.9 mm` EPDM/PU groove + `0.95 mm` unbroken outer skin at `R = 48.0 mm`), a sheltered external gravity drain weep mouth exiting above the `15°` convex `wind_tunnel` dome (`32 mm` vertical anti-blowback isolation, zero holes through the `wind_tunnel` deck), and an integral wet/dry upper `M14` bore partition (`Ø 8.0 mm` stud bore) with an `8 mm`-deep PU water-block potting well for the transducer pigtail. Three unused bottom `M14` studs seal with closed-bottom **`M14` blind cap nuts** (`ID 12 × 1.0 mm` EPDM seat); the South cable leg uses one open-bottom **`M14` pass-through ring nut**.
+Four identical universal **RIBBON-BLADE v5** `Z = 0` radial-split hollow legs strictly within `Ø 96.0 mm` (`R <= 48.0 mm`), each consisting of a Left Half + Right Half clamped `360°` by top & bottom printed **`M14 × 1.75` ring locknuts (`Ø 17.8 mm` OD)** and a 1-piece mid-span **Front Clamping Collar** (`3.8 mm` axial grip over the `r = 8.65 mm` split nose spigot). Every leg contains: a `360°`-enclosed horizontal transducer pocket (`D = 55.0 mm` face-to-face, `0.75 mm` front silicone-free PU sealing trough + EPDM acoustic decoupling rings), a **`3.8 mm`-deep open rear pin & wire-bend bay**, a **`1.2 mm` solid watertight bulkhead**, a **`3.6 × 8.0 mm` (`28.8 mm²`) dry board-to-board wire raceway** (fits pre-crimped 28 AWG 12-pin JST-SH leads!), a fully enclosed continuous `Z = 0` perimeter sealing groove (`0.85 mm` inner land + `1.1 × 0.9 mm` EPDM/PU groove + `0.95 mm` unbroken outer skin at `R = 48.0 mm`), a sheltered external gravity drain weep mouth exiting above the `15°` convex `wind_tunnel` dome (`32 mm` vertical anti-blowback isolation, zero holes through the `wind_tunnel` deck), and an integral wet/dry upper `M14` bore partition (`Ø 8.0 mm` stud bore) with an `8 mm`-deep PU water-block potting well for the transducer pigtail. Three unused bottom `M14` studs seal with closed-bottom **`M14` blind cap nuts** (`ID 15 × 1.5 mm` EPDM ring in the `Ø 20.8 mm` flange, pressed on the solid deck around the stud hole); the South cable leg uses one open-bottom **`M14` pass-through ring nut**.
 <br clear="right">
 
 </details>
@@ -214,7 +214,7 @@ Four identical universal **RIBBON-BLADE v5** `Z = 0` radial-split hollow legs st
 
 **Files:** [`crown_base.stl`](../hardware/releases/v1/enclosure/crown_base.stl) · [`crown_base.step`](../hardware/releases/v1/enclosure/crown_base.step)
 
-Lower `crown` PCB tray (`y = 171.2..189.8 mm`) with a shallow convex anti-multipath underside (all four `29°` tilted ceiling barrels removed). Open on top so you can seat the four `ID 15 × 1.5 mm` stud face O-rings, tighten the four top `M14 × 1.75` ring locknuts (`3.0 mm` below the `crown` PCB), plug `J2..J5` and `J1` through the N/E/S/W PCB notches, and lock on `crown.stl` via the upper `Ø 88 mm` O-ring and 8-lug Push-Turn-Click bayonet (`20.5°` turn).
+Lower `crown` PCB tray (`y = 171.2..189.8 mm`) with a shallow convex anti-multipath underside (all four `29°` tilted ceiling barrels removed). Open on top so you can seat the four `ID 15 × 1.5 mm` stud face O-rings, tighten the four top `M14 × 1.75` ring locknuts (`3.0 mm` below the `crown` PCB), plug `J2..J5` and `J1` through the N/E/S/W PCB notches, and lock on `crown.stl` via the upper `Ø 90 mm` O-ring and 8-lug Push-Turn-Click bayonet (`20.5°` turn).
 <br clear="right">
 
 </details>
@@ -272,7 +272,7 @@ All five active 4-layer `1.6 mm` PCBs (`crown`, `main`, `probe`, `power`, `dome`
 <details>
 <summary><b>2. crown</b> · 60 × 60 mm (N/E/S/W M14 wire-access notches)</summary>
 
-`STM32G431RBT6` I²C peripheral (`0x2A`, firmware `0.5.0` in `crown/`, reflashed by the ESP32 through the ROM I²C bootloader; SWD debug port `J12` (Tag-Connect TC2030-NL footprint, optional: a blank crown is flashed by the station)), 4× `UCC27524` H-bridge drivers + `BAV99` T/R isolation (4-cycle `100 µs` bursts), transducer headers `J2..J5` (1 = A, 2 = B), AC-coupled receive → `74HC4052` → `TLV9062` → STM32 PGA / ADC, 4× piezo headers (`J6..J9`) + charge amplifier, `AS3935` + `MA5532-AE` lightning antenna (SPI), `MMC5983MA` compass, `XC6206` 3.3 V LDO, center 4-pin B2B socket `J10` (`to dome`).
+`STM32G431RBT6` I²C peripheral (`0x2A`, firmware `0.5.1` in `crown/`, reflashed by the ESP32 through the ROM I²C bootloader; SWD debug port `J12` (Tag-Connect TC2030-NL footprint, optional: a blank crown is flashed by the station)), 4× `UCC27524` H-bridge drivers + `BAV99` T/R isolation (4-cycle `100 µs` bursts), transducer headers `J2..J5` (1 = A, 2 = B), AC-coupled receive → `74HC4052` → `TLV9062` → STM32 PGA / ADC, 4× piezo headers (`J6..J9`) + charge amplifier, `AS3935` + `MA5532-AE` lightning antenna (SPI), `MMC5983MA` compass, `XC6206` 3.3 V LDO, center 4-pin B2B socket `J10` (`to dome`).
 
 [`hardware/releases/v1/crown/`](../hardware/releases/v1/crown/) · [Top SVG](../hardware/releases/v1/crown/renders/top.svg) · [Bottom SVG](../hardware/releases/v1/crown/renders/bottom.svg) · [circuit source (SKiDL)](../hardware/circuits/variants/v1/crown.py)
 

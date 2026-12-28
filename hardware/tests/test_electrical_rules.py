@@ -46,6 +46,7 @@ ACCEPTED_COLD = {
     "BM08B-SRSS-TB(LF)(SN)": "JST SH -25 C (base bay next to the bucks); S5",
     "BM10B-SRSS-TB(LF)(SN)": "JST SH -25 C (base bay next to the bucks); S5",
     "BM12B-SRSS-TB(LF)(SN)": "JST SH -25 C: passive contacts; S5",
+    "SM10B-SRSS-TB(LF)(SN)": "JST SH -25 C: passive contacts at the probe foot, inside the base; S5",
     "B6B-ZR-SM4-TF(LF)(SN)": "JST ZH -25 C: passive contacts in the base bay; S5",
     "B3U-1000P": "Omron B3U -25 C: service button, only pressed during maintenance",
     "TSL25911FN": "-30 C: optical sensor under the dome, measurement degrades only (S4)",

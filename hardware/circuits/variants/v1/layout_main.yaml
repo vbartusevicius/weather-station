@@ -50,6 +50,10 @@ heights:
   J2: 4.25
   J3: 4.25
 
+placement:   # part height the enclosure leaves room for, mm
+  front_max_height: 13.5
+  back_max_height: 5.0
+
 parts:
   # 32 x 52 mm main board on the right half of the base bay (enc x = -0.5..31.5); the PMSA003I lies on the left.
   # --- Front (+y): 4-pole push-in terminal J1 (12-32 V + RS-485) at the front edge, input protection row ---

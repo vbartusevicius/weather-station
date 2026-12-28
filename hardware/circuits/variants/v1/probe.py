@@ -11,10 +11,12 @@ no reflector heater board); the 14 x 56 mm outline is unchanged so probe_sleeve 
 """
 
 from blocks import probe_sensors
-from common import block, power, power_flag
+from common import block, part, power, power_flag, src
 from skidl import Net
 
-from variants.v1.main import PROBE_LINK, jst_sh10, wire
+from variants.v1.main import PROBE_LINK, wire
+
+JST_SH10_SIDE = "Connector_JST:JST_SH_SM10B-SRSS-TB_1x10-1MP_P1.00mm_Horizontal"
 
 
 def build():
@@ -32,7 +34,11 @@ def build():
         "+3V3_PROBE": v3, "I2C_SDA": sda, "I2C_SCL": scl,
     }
     block("int_main")
-    wire(jst_sh10("Main board", "J1", "10-pin JST-SH cable from main J3"), PROBE_LINK, nets)
+    # side entry: a plug in a top-entry header is taller than the pocket in the probe sleeve
+    j1 = part("Connector", "Conn_01x10_Pin", "Main board", JST_SH10_SIDE,
+              src(mpn="SM10B-SRSS-TB(LF)(SN)", mfr="JST", lcsc="C160409", source="10-pin JST-SH cable from main J3"),
+              ref="J1")
+    wire(j1, PROBE_LINK, nets)
 
     probe_sensors.build(gnd, v3, sda, scl, v5, heat_rtn)
 

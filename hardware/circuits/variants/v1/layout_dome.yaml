@@ -65,12 +65,16 @@ frame:
 
 heights:
   default: 0.6
-  J1: 2.5
+  J1: 5.3
   D1: 1.0
   D2: 1.0
   U2: 0.8
-  U1: 0.8
-  U3: 0.4
+  U1: 1.1
+  U3: 1.1
+
+placement:   # part height the enclosure leaves room for, mm
+  front_max_height: 1.2
+  back_max_height: 5.5
 
 parts:
   # --- Top (+y, F.Cu, under the PTFE dome / JGS1 window): the three optical sensors in one row through the centre,

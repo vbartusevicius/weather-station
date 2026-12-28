@@ -48,7 +48,7 @@ Severity: **B** = blocker (board/part will not work or cannot be assembled) · *
 - [x] **E10 (H) AS3935 over I²C is known-unreliable** (vendor/breakout notes). Consider SPI (needs pins — see E1) or verify on prototype.
   - **Status:** DONE (Phase 2): AS3935 on the crown STM32 SPI1 (SI = GND), automatic TUN_CAP tuning by counting LCO/16; AS3935 + MA5532 removed from main.
 - [x] **E11 (B) Input surge protection cannot protect SCT2430 (40 V max).** SMAJ33A clamps at 53.3 V; PTC rated 33 V.
-  - **Status:** DONE (Phase 1, updated 2026-12-16): 12–32 V kept; power board = `U1` TPS54360 (60 V, `+5V` buck) + `U2` MT3608 (`+5V → +12.07 V` boost behind `0.75 A` PTC `F1`), SMAJ36A (58.1 V clamp), 2920L110/60V PTC, 100 V input MLCCs on main and power.
+  - **Status:** DONE (Phase 1, updated 2026-12-16): 12–32 V kept; power board = `U1` TPS54360 (60 V, `+5V` buck) + `U2` MT3608 (`+5V → +12.07 V` boost behind `0.75 A` PTC `F1`), SMAJ36A (58.1 V clamp), 2920L110/60MR PTC, 100 V input MLCCs on main and power.
   - Fix: 60 V-class regulators (e.g. LMR36015/TPS54560 class) or lower the input spec (e.g. 12–24 V) with a matching TVS; consider SMBJ/SMCJ size for a roof cable.
 - [x] **E12 (H) No surge/ESD protection on RS485_A/B** (outdoor cable, lightning region). Add SM712-type TVS + optional series PTC/resistors.
   - **Status:** DONE (Phase 1): D4 = PSM712 (C32677, basic part) at J1.
@@ -81,7 +81,7 @@ Severity: **B** = blocker (board/part will not work or cannot be assembled) · *
   - **Status:** DONE: per-pin labels at each pad; every connector now carries a silk label with the board/port it connects to (`connector_labels`).
 
 - [x] **M1 (B) Bayonet O-rings have zero compression.** Gland 1.70 mm (up to 1.90 mm with lug play) vs 1.5 mm CS, on base↔pagoda, pagoda↔wind_tunnel, crown_base↔crown.
-  - **Status:** DONE (Phase 1): 88 x 2.0 mm O-rings; glands 1.5 mm modelled / 1.7 mm at rest (15 %) / 1.23 mm pushed (38 %, 77 % fill); `test_bayonet_o_rings_are_squeezed_15_to_40_percent`.
+  - **Status:** DONE (Phase 1): 90 x 2.0 mm O-rings; glands 1.5 mm modelled / 1.7 mm at rest (15 %) / 1.23 mm pushed (38 %, 77 % fill); `test_bayonet_o_rings_are_squeezed_15_to_40_percent`.
   - Fix: design the gland for 15–25 % squeeze of a real O-ring (e.g. depth ≈ 1.15–1.25 mm with CS 1.5 at the locked position, or CS 2.0 mm ring); make lug shelf hold the compressed state.
   - Accept: new test computing gland height at the locked lug position vs purchasable O-ring CS.
 - [x] **M2 (B) Printed M12 strut nuts: thread groove (r 6.22) cuts through the 12 mm flats** — nut section splits into pieces. Pockets Ø15.2/Ø16.4 cannot take real M12 nuts (18 AF).
@@ -135,7 +135,7 @@ Severity: **B** = blocker (board/part will not work or cannot be assembled) · *
 ## 4b. Phase 2 items still open (crown v2 / 12 V rail)
 
 - [ ] **Q1 (H)** Crown firmware HAL glue (`crown/src/main.cpp`) compiles but has never run: bring up on the first board with SWD (`J12`, Tag-Connect TC2030-NL): clock, TIM8 burst + dead time on a scope, ADC/TIM6 sample timing, I²C peripheral, AS3935 SPI + tuning.
-- [ ] **Q2 (H)** STM32G431 ROM I²C bootloader address: firmware tries 0x52 and 0x56; confirm against AN2606 / the first board (CALIBRATION.md step 2). `kCmdEnterBootloader` relies on a `.noinit` RAM flag the default linker script may zero; the BOOT0 line is the primary path. BOOT0 pin: RM0440 factory option bytes (`FLASH_OPTR` = 0xFFEF F8AA: nSWBOOT0 = 1, nBOOT0 = 1) take BOOT0 from PB8, so a factory-fresh chip honours CROWN_BOOT0 — confirm on the first board.
+- [ ] **Q2 (H)** STM32G431 ROM I²C bootloader address: 0x54 per AN2606 Rev 71 Table 116 (until 2026-12-28 the firmware tried 0x52 / 0x56 and could never flash a blank crown); confirm the flash on the first board before assembling the others (CALIBRATION.md step 2). `kCmdEnterBootloader` relies on a `.noinit` RAM flag the default linker script may zero; the BOOT0 line is the primary path. BOOT0 pin: RM0440 factory option bytes (`FLASH_OPTR` = 0xFFEF F8AA: nSWBOOT0 = 1, nBOOT0 = 1) take BOOT0 from PB8, so a factory-fresh chip honours CROWN_BOOT0 — confirm on the first board.
 - [ ] **Q3 (H)** Echo amplitude: ngspice uses an estimated ~50 mVpp EMF; measure with the real transducers + printed reflector, then trim the preamp gain (R21) if needed. Wind-tunnel calibration (S1) still required.
 - [ ] **Q4 (M)** AS3935 vs ultrasonic bursts: log disturber / noise events with bursts on and off on the prototype (actions `crown_bursts_off` / `crown_bursts_on`, counters in `/api/config` → `crown.disturbers`; CALIBRATION.md step 9).
 - [x] **Q5 (M)** Transducer adapters (M5): barrels now Ø 14.6 mm (Ø 12 mm aperture, 8.8 mm shroud clipped below the crown PCB), crown notches 16 mm wide; printed `transducer_adapters` = 4 Ø 10 mm sleeves (installed by default) + 4 rings for Ø 14 mm cans. Tested: both can sizes, rings and apertures clear barrels, sleeves and the crown PCB. OPEN: confirm against the real transducer drawings (can height, pigtail exit) before printing.
@@ -187,7 +187,7 @@ Severity: **B** = blocker (board/part will not work or cannot be assembled) · *
 - [x] **N12 (M) Crown cable sourcing / crimping.** Pre-crimped 28 AWG SH leads (OD 0.8–1.0 mm) bundle to ~4 mm and do not fit the conduit.
   - **Status:** RESOLVED (2026-12-16, RIBBON-BLADE v5): universal `Z = 0` clamshell leg now provides a `4.0 × 8.0 mm` (`32.0 mm²`) lay-in raceway + `Ø 8.0 mm` `M14` stud bore — standard pre-crimped 28 AWG 12-pin JST-SH leads fit directly with zero hand-crimping required!
 - [x] **N13 (M) STM32 ROM bootloader pin noise** (USART1 RX PA10 / SPI2 NSS PB12 floating).
-  - **Status:** DONE in source: R28 / R29 10k pull-ups on PA10 / PB12 (PA3 now carries VREF). OPEN: confirm with Q2.
+  - **Status:** DONE in source: R28 10k pull-up on PA10 (PA3 now carries VREF). R29 sits on PB11 (pin 33), not PB12 (pin 34): harmless, and PB12 needs nothing because the ROM pulls it down (AN2606 p. 281); drop R29 at the next layout. OPEN: confirm with Q2.
 
 ## 5. Sensor accuracy (needs prototype + calibration, not just a fix)
 

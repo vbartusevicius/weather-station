@@ -108,6 +108,15 @@ frame:
   copper_keepout:
     - { x0: 0.0, y0: 0.0, x1: 87.2, y1: 87.2, layers: [F.Cu] }
     - { x0: 0.0, y0: 0.0, x1: 42.5, y1: 42.5, layers: [B.Cu] }
+    # no tracks under the four Ø 27 mm piezo discs or outside them, except a corridor along the inner edge
+    - { x0: 62.0, y0: 38.0, x1: 87.2, y1: 49.2, layers: [B.Cu] }   # E
+    - { x0: 64.0, y0: 34.1, x1: 87.2, y1: 53.1, layers: [B.Cu] }   # E
+    - { x0: 38.0, y0: 62.0, x1: 49.2, y1: 87.2, layers: [B.Cu] }   # N
+    - { x0: 34.1, y0: 64.0, x1: 53.1, y1: 87.2, layers: [B.Cu] }   # N
+    - { x0: 0.0, y0: 42.5, x1: 25.2, y1: 49.2, layers: [B.Cu] }   # W
+    - { x0: 0.0, y0: 42.5, x1: 23.2, y1: 53.1, layers: [B.Cu] }   # W
+    - { x0: 42.5, y0: 0.0, x1: 49.2, y1: 25.2, layers: [B.Cu] }   # S
+    - { x0: 42.5, y0: 0.0, x1: 53.1, y1: 23.2, layers: [B.Cu] }   # S
   connector_labels: { J1: "CROWN J6" }
   silk_labels:
     - { text: "N", x: 43.6, y: 83.0, size: 1.6, layer: B.SilkS }
@@ -125,11 +134,16 @@ heights:
   TP3: 0.4
   TP4: 0.4
 
+placement:   # part height the enclosure leaves room for, mm
+  front_max_height: 0.1
+  back_max_height: 4.4
+
 parts:
   # All parts sit on B.Cu (dry interior underside, facing down into the crown cavity).
   # Solder pads sit at r = 21.0 mm at -30/+60/+150/-60 deg: >= 1.3 mm clear of every Ø 27 mm brass disc edge
   # and >= 3.8 mm clear of all four 45/135/225/315 deg PA12 spider ribs, keeping SW (180..270 deg) 100% empty.
-  J1:  { x: 61.35, y: 53.85, rot: -60, side: back, block: int_crown, locked: true }   # ENE (+30 deg, r 20.5) -> crown J6
+  # ENE (+30 deg, r 35): the plug hangs outside the crown board (over its J1 plug at r < 27) and clears the E piezo disc
+  J1:  { x: 73.9, y: 61.1, rot: -60, side: back, block: int_crown, locked: true }   # -> crown J6
   TP1: { x: 61.79, y: 33.10, rot: -30, side: back, block: rain_piezos, locked: true } # ESE (-30 deg, r 21.0) -> E piezo
   TP2: { x: 54.10, y: 61.79, rot: 60,  side: back, block: rain_piezos, locked: true } # NNE (+60 deg, r 21.0) -> N piezo
   TP3: { x: 25.41, y: 54.10, rot: 150, side: back, block: rain_piezos, locked: true } # WNW (+150 deg, r 21.0) -> W piezo

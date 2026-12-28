@@ -12,7 +12,7 @@ Never tick an item in `REVIEW_CHECKLIST.md` or advance `P2_EVT_BENCH_PROOF` in `
 
 ## Stage 0 — Mechanical Fit, Bayonet O-Rings (`N9`) & Harness Dry-Run
 1. Inspect all 8 MJF PA12 print plates: verify `M12` printed strut nuts (`15 mm AF`), `DIN 7984` low-head M6 bolt clearances to `reflector` corners, and clip/snap engagement without cracking.
-2. **Test `N9` (Bayonet O-Ring Squeeze & Hose Spray):** Measure actual printed bayonet gland height with calipers using real `ID 88 × CS 2.0 mm` O-rings (target `15–40%` squeeze; flag if print stackup drops squeeze `< 10%`). Assemble empty sealed housing and run a **2-minute garden hose spray test** with paper moisture indicators inside base bay, probe sleeve, and crown (`CALIBRATION.md` step 10a).
+2. **Test `N9` (Bayonet O-Ring Squeeze & Hose Spray):** Measure actual printed bayonet gland height with calipers using real `ID 90 × CS 2.0 mm` O-rings (target `15–40%` squeeze; flag if print stackup drops squeeze `< 10%`). Assemble empty sealed housing and run a **2-minute garden hose spray test** with paper moisture indicators inside base bay, probe sleeve, and crown (`CALIBRATION.md` step 10a).
 3. Thread the `30 AWG` (`<= 3.2 mm` OD) 12-pin crown cable through the NE strut and crimp `SHR-12V-S-B` (`M4` physical verification); verify pin-1-to-pin-1 continuity on all 4 harnesses BEFORE powering.
 
 ---
@@ -32,7 +32,7 @@ Never tick an item in `REVIEW_CHECKLIST.md` or advance `P2_EVT_BENCH_PROOF` in `
 | Check ID | Procedure | Pass Criterion | Evidence File |
 | --- | --- | --- | --- |
 | **`Q1`** | Attach ST-Link (`TC2030-NL` on `J12`); flash `crown` firmware; scope `TIM8` H-bridge burst (`21.8 Vpp`, dead-time), `ADC`/`TIM6` `2 MSPS` timing, and `I2C` slave comms to ESP32-C6 | Clean dead-time (zero shoot-through), exact `40 kHz` burst, stable `100 kHz` I2C telemetry | `q1_crown_tim8_scope.png` |
-| **`Q2`** | Trigger `CROWN_BOOT0` (`PB8`) + `CROWN_NRST` from ESP32-C6; probe STM32G431 ROM I2C bootloader address (`0x52` vs `0x56`) and complete OTA crown re-flash from `CrownImage.hpp` | Confirmed ROM I2C address & 100% repeatable in-field STM32 update without ST-Link | `q2_stm32_i2c_boot.txt` |
+| **`Q2`** | Trigger `CROWN_BOOT0` (`PB8`) + `CROWN_NRST` from ESP32-C6; check the STM32G431 ROM I2C bootloader answers at `0x54` and complete OTA crown re-flash from `CrownImage.hpp` | Confirmed ROM I2C address & 100% repeatable in-field STM32 update without ST-Link | `q2_stm32_i2c_boot.txt` |
 | **`Q3`** | Assemble crown + 4 transducers + printed reflector under still-air hood; capture raw `2 MSPS` echo waveforms on all 4 paths (`N->S`, `S->N`, `E->W`, `W->E`) | Real echo amplitude `>= 10×` noise floor (`>= 10 dB` margin); trim preamp gain `R21` if needed; still-air reading `< 0.1 m/s` | `q3_us_echo_waveforms.csv` |
 | **`Q4` & `N10`** | Verify `AS3935` SPI auto-tuning (`TUN_CAP` locks `482–518 kHz`). Log `crown.disturbers` for 10 min each under: (a) bursts OFF / heater OFF, (b) bursts ON / heater OFF (`Q4`), (c) bursts ON / reflector heater PWM `1 kHz` ON (`N10`) | Quantify disturber rate delta; confirm whether `AS3935` VDD cap (`100 nF` -> `1 µF`) or blanking window is needed | `q4_n10_as3935_emi.csv` |
 

@@ -30,7 +30,7 @@ only the LQFP-64 package bonds out).
    2 x 470 pF C0G tank (AS3935-AN04), IRQ to the STM32 (EXTI). No copper under the antenna (layout keepout).
 4. Compass: MEMSIC MMC5983MA (LGA-16 edge pads) on the main I2C bus (0x30).
 Power: XC6206 3.3 V LDO from +5V (crown, dome sensors); VDDA through 10R / 1 uF.
-ROM bootloader hygiene: PA10 (USART1_RX) and PB12 (SPI2_NSS) pulled up (R28, R29).
+ROM bootloader hygiene: PA10 (USART1_RX) pulled up (R28). R29 pulls up unused PB11.
 """
 
 from builtins import NC
@@ -69,7 +69,7 @@ MCU_PIN_NETS = {
     "28": "+3V3A",          # VREF+
     "29": "+3V3A",          # VDDA
     "31": "GND", "32": "+3V3",
-    "33": "BL_PB12",        # PB12 ROM-bootloader SPI2_NSS: pulled up so a floating pin cannot select SPI2
+    "33": "BL_PB11",        # PB11, unused: R29 was meant for PB12 (pin 34), which the ROM pulls down itself
     "38": "TX_P",           # PC6 TIM8_CH1
     "39": "XD_EN_N",        # PC7
     "40": "XD_EN_E",        # PC8
@@ -128,7 +128,7 @@ def build(nets):
     for name in ("+3V3A", "XTAL_IN", "XTAL_OUT", "US_AMP_OUT", "RAIN_ADC", "TX_P", "TX_N", "SWDIO", "SWCLK",
                  "AS_CS", "AS_SCK", "AS_MISO", "AS_MOSI", "AS_IRQ", "MUX_S0", "MUX_S1", "VDRV", "US_VREF",
                  "US_RX_MUX", "US_AMP_FB", "US_AMP_G", "PIEZO_IN", "PIEZO_INV", "PIEZO_OUT", "AS_ACG", "AS_INP",
-                 "BL_PA10", "BL_PB12"):
+                 "BL_PA10", "BL_PB11"):
         if name not in n:
             n[name] = Net(name)
     for ax in AXES:
@@ -168,10 +168,10 @@ def build(nets):
     two(cap("100n 50V", "STM32 NRST filter (ST AN5093)", "C10"), n["CROWN_NRST"], gnd)
     two(res("10k", "BOOT0 pull-down: boots the application unless the ESP32 requests the ROM bootloader", "R25"),
         n["CROWN_BOOT0"], gnd)
-    # AN2606: the ROM bootloader also listens on USART1 (PA10 RX) and SPI2 (PB12 NSS); hold them idle so noise on
-    # floating pins cannot capture the bootloader before the station talks to it over I2C2.
+    # AN2606: the ROM bootloader also listens on USART1 (PA10 RX); hold it idle so noise on
+    # a floating pin cannot capture the bootloader before the station talks to it over I2C2.
     two(res("10k", "PA10 (bootloader USART1_RX) pull-up: idle high", "R28"), n["BL_PA10"], v3)
-    two(res("10k", "PB12 (bootloader SPI2_NSS) pull-up: SPI2 deselected", "R29"), n["BL_PB12"], v3)
+    two(res("10k", "PB11 (unused) pull-up", "R29"), n["BL_PB11"], v3)
     y1 = part("Device", "Crystal", "8MHz", FP_XTAL,
               src(mpn="X49SM8MSD2SI", mfr="YXC", lcsc="C106809",
                   source="8 MHz +/-20 ppm HSE crystal (CL 20 pF, -40..+85 C, HC-49S-SMD): time-of-flight timebase"), ref="Y1")
@@ -296,7 +296,7 @@ def build(nets):
                      ("12", n["AS_MISO"]), ("13", n["AS_MOSI"]), ("15", gnd), ("16", gnd), ("17", gnd)):
         u9[pin] += net    # 6 VREG = 3.3 V direct (EN_VREG = GND); 9 SI = GND selects SPI
     u9["14"] += NC
-    two(cap("1u 50V", "AS3935 ACG analog reference bypass", "C26"), n["AS_ACG"], gnd)
+    two(cap("10u 10V", "AS3935 ACG capacitor (datasheet v1-04 fig. 18: 10 uF)", "C26"), n["AS_ACG"], gnd)
     two(cap("1u 50V", "AS3935 VDD decoupling (datasheet CBAT 1 uF)", "C25"), v3, gnd)
     l1 = part("Device", "L", "100uH", L_MA5532,
               src(mpn="MA5532-AE", mfr="Coilcraft", hand=True, footprint_ref="C5361233",

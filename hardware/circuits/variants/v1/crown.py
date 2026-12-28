@@ -48,8 +48,8 @@ def build():
 
     block("int_dome")
     j10 = part("Connector_Generic", "Conn_01x04", "DOME_SOCKET", B2B_HDR4,
-               src(mpn="HX PM2.54-1x4P TP-YQ", mfr="HCTL", lcsc="C42379197",
-                   source="4-pin 2.54 mm vertical SMD female socket receiving the `dome` Micro-PCB male riser pins"),
+               src(mpn="HX PM2.54-1x4P TP-YQ", mfr="hanxia", lcsc="C42379197",
+                   source="4-pin 2.54 mm vertical SMD female socket for the loose pin header to `dome` J1"),
                ref="J10")
     wire(j10, DOME_B2B_LINK, nets)
 

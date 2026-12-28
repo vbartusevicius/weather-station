@@ -17,7 +17,7 @@ C22,C46653,CL21B102KBCNNNC,C0805,Bottom,0,180,,base,lands pin for pin
 C23,C28233,CL21B104KCFNNNE,C0805,Bottom,90,90,,base,lands pin for pin
 C24,C28233,CL21B104KCFNNNE,C0805,Bottom,0,180,,base,lands pin for pin
 C25,C28323,CL21B105KBFNNNE,C0805,Top,90,90,,base,lands pin for pin
-C26,C28323,CL21B105KBFNNNE,C0805,Top,90,90,,base,lands pin for pin
+C26,C15850,CL21A106KAYNNNE,C0805,Top,90,90,,base,lands pin for pin
 C27,C62771,CC0805JRNPO9BN471,C0805,Top,90,90,,expand,lands pin for pin
 C28,C62771,CC0805JRNPO9BN471,C0805,Top,0,0,,expand,lands pin for pin
 C29,C28233,CL21B104KCFNNNE,C0805,Top,90,90,,base,lands pin for pin

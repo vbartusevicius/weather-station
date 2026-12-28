@@ -47,10 +47,14 @@ frame:
 
 heights:
   default: 1.2
-  J1: 2.5
+  J1: 5.3
   U1: 0.8
   U2: 0.8
   U3: 1.4
+
+placement:   # part height the enclosure leaves room for, mm
+  front_max_height: 1.5
+  back_max_height: 5.5
 
 parts:
   # --- Top (+y, F.Cu under the Ø 20 x 2 mm JGS1 window): Symmetric 3-sensor triad around (6.8, 6.8) ---

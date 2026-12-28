@@ -111,7 +111,7 @@ boards:
     plane: horizontal-xz     # round Ø 15.6 mm UV-A / UV-B / light micro-PCB (PTFE dome bore Ø 16.2) raised on 4-pin vertical B2B riser right under the Ø 20 x 2 mm JGS1 window in the crown lid boss
     shape: circle
     thickness: 1.6
-    y: 197.4                 # sensor tops at y <= 198.4, clear inside PTFE dome / sapphire crystal (build_enclosure)
+    y: 197.4                 # sensor tops at y <= 198.5, clear inside PTFE dome / sapphire crystal (build_enclosure)
     x_offset: 0.0
     z_offset: 0.0
     max_outline: { width: 15.6, height: 15.6 }
@@ -121,7 +121,7 @@ boards:
     plane: horizontal-xz     # round Ø 13.6 mm UV/Light micro-PCB raised on 4-pin vertical B2B riser right under the Ø 20 x 2 mm JGS1 window in the crown lid boss
     shape: circle
     thickness: 1.6
-    y: 197.4                 # sensor tops at y <= 198.4, clear inside PTFE dome / sapphire crystal (build_enclosure)
+    y: 197.4                 # sensor tops at y <= 198.5, clear inside PTFE dome / sapphire crystal (build_enclosure)
     x_offset: 0.0
     z_offset: 0.0
     max_outline: { width: 13.6, height: 13.6 }
@@ -154,7 +154,7 @@ boards:
       type: cable
       pins: 12
       connector_pitch: 1.0
-      cable_length_mm: 260.0     # BOM: 260 mm 12-conductor cable (routed path ~224 mm + service loop)
+      cable_length_mm: 300.0     # routed path ~234 mm + slack to plug main J2 with the pagoda lifted
     - from: crown
       to: dome
       signals: [+3V3, GND, I2C_SDA, I2C_SCL]
@@ -163,7 +163,7 @@ boards:
       type: b2b_header
       pins: 4
       connector_pitch: 2.54
-      cable_length_mm: 28.0
+      cable_length_mm: 13.0     # gap between the boards: two 5.3 mm sockets + the header body
     - from: main
       to: probe
       signals: [+12V_HEAT, +12V_HEAT, GND, GND, GND, GND, +3V3_PROBE, CO2_HEAT_RTN, I2C_SDA, I2C_SCL]
@@ -172,7 +172,7 @@ boards:
       type: cable
       pins: 10
       connector_pitch: 1.0
-      cable_length_mm: 60.0
+      cable_length_mm: 90.0      # path ~37 mm + slack to plug main J3 with the pagoda lifted
     - from: main
       to: power
       signals: [VIN_PROT, VIN_PROT, GND, GND, +5V, +5V, +12V_HEAT, +12V_HEAT, GND, +3V3_PROBE]
@@ -190,7 +190,7 @@ boards:
       type: cable
       pins: 2
       connector_pitch: 1.0
-      cable_length_mm: 45.0
+      cable_length_mm: 60.0
 
 terminals:
   power_in:
@@ -223,17 +223,16 @@ tooling:
       crown: [7, 7]
       main: [85, 7]
       power: [24.2, 69]
-      probe: [69, 34.5]
+      probe: [69, 25.5]
       dome: [7, 71]
     tabs:
       - {board: crown, side: top, between: [7, 67]}
       - {board: crown, side: left, between: [14, 29], count: 1}
       - {board: crown, side: left, between: [45, 60], count: 1}
-      - {board: crown, side: right, to: probe, between: [34.5, 45], count: 1}
       - {board: crown, side: right, to: probe, between: [45, 60], count: 1}
       - {board: main, side: top, between: [85, 117]}
       - {board: main, side: right, between: [7, 59], count: 1}
-      - {board: probe, side: bottom, between: [69, 83]}
+      - {board: probe, side: right, to: main, between: [34.5, 50], count: 1}   # its bottom edge is the J1 cable entry
       - {board: power, side: bottom, between: [24.2, 52.7], count: 1}
       - {board: dome, round: {left: frame, right: power}}
 

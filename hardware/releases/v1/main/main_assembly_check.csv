@@ -13,7 +13,7 @@ D1,C113967,SMAJ36A,SMA_L4.3-W2.6-LS5.2-RD,Top,0,0,,expand,lands pin for pin
 D2,C16015,SS36,SMA_L4.3-W2.6-LS5.2-RD,Top,270,270,,expand,lands pin for pin
 D4,C32677,PSM712-LF-T7,SOT-23-3_L3.0-W1.7-P0.95-LS2.9-BR,Bottom,90,270,,base,lands pin for pin
 D5,C2480,SS14,SMA_L4.2-W2.6-LS5.0-RD_1,Bottom,0,180,,base,lands pin for pin
-F1,C49318488,2920L110/60V,F2920,Top,180,180,,expand,lands pin for pin
+F1,C315903,2920L110/60MR,F2920,Top,180,180,,expand,lands pin for pin
 J1,C475156,KF250-3.5-4P-1,CONN-TH_4P-P3.50_KF250-3.5-4P-1,Top,180,180,,expand,lands pin for pin
 J2,C160398,BM12B-SRSS-TB(LF)(SN),CONN-SMD_BM12B-SRSS-TB-LF-SN,Top,0,180,,expand,lands pin for pin
 J3,C160396,BM10B-SRSS-TB(LF)(SN),CONN-SMD_BM10B-SRSS-TB-LF-SN,Top,0,180,,expand,lands pin for pin

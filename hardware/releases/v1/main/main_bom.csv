@@ -7,7 +7,7 @@ Line,Qty,Designators,Value,Package,Type,Manufacturer,MPN,LCSC,Assembly
 6,1,D2,SS36,D_SMA,SMD,MDD,SS36,C16015,machine
 7,1,D4,PSM712,SOT-23,SMD,Protek,PSM712-LF-T7,C32677,machine
 8,1,D5,SS14,D_SMA,SMD,MDD,SS14,C2480,machine
-9,1,F1,1.1A,Fuse_2920_7451Metric,SMD,Littelfuse,2920L110/60V,C49318488,machine
+9,1,F1,1.1A,Fuse_2920_7451Metric,SMD,Littelfuse,2920L110/60MR,C315903,machine
 10,1,J1,12-32V + RS485,TerminalBlock_Kefa_KF250-3.5-4P,THT,Cixi Kefa Elec,KF250-3.5-4P-1,C475156,machine
 11,1,J2,Crown board,JST_SH_BM12B-SRSS-TB_1x12-1MP_P1.00mm_Vertical,SMD,JST,BM12B-SRSS-TB(LF)(SN),C160398,machine
 12,1,J3,Probe board,JST_SH_BM10B-SRSS-TB_1x10-1MP_P1.00mm_Vertical,SMD,JST,BM10B-SRSS-TB(LF)(SN),C160396,machine

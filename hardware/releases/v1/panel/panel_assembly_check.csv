@@ -13,7 +13,7 @@ D1,C113967,SMAJ36A,SMA_L4.3-W2.6-LS5.2-RD,Top,0,0,,expand,lands pin for pin
 D2,C16015,SS36,SMA_L4.3-W2.6-LS5.2-RD,Top,270,270,,expand,lands pin for pin
 D4,C32677,PSM712-LF-T7,SOT-23-3_L3.0-W1.7-P0.95-LS2.9-BR,Bottom,90,270,,base,lands pin for pin
 D5,C2480,SS14,SMA_L4.2-W2.6-LS5.0-RD_1,Bottom,0,180,,base,lands pin for pin
-F1,C49318488,2920L110/60V,F2920,Top,180,180,,expand,lands pin for pin
+F1,C315903,2920L110/60MR,F2920,Top,180,180,,expand,lands pin for pin
 J1,C475156,KF250-3.5-4P-1,CONN-TH_4P-P3.50_KF250-3.5-4P-1,Top,180,180,,expand,lands pin for pin
 J2,C160398,BM12B-SRSS-TB(LF)(SN),CONN-SMD_BM12B-SRSS-TB-LF-SN,Top,0,180,,expand,lands pin for pin
 J3,C160396,BM10B-SRSS-TB(LF)(SN),CONN-SMD_BM10B-SRSS-TB-LF-SN,Top,0,180,,expand,lands pin for pin
@@ -55,7 +55,7 @@ C122,C46653,CL21B102KBCNNNC,C0805,Bottom,0,180,,base,lands pin for pin
 C123,C28233,CL21B104KCFNNNE,C0805,Bottom,90,90,,base,lands pin for pin
 C124,C28233,CL21B104KCFNNNE,C0805,Bottom,0,180,,base,lands pin for pin
 C125,C28323,CL21B105KBFNNNE,C0805,Top,90,90,,base,lands pin for pin
-C126,C28323,CL21B105KBFNNNE,C0805,Top,90,90,,base,lands pin for pin
+C126,C15850,CL21A106KAYNNNE,C0805,Top,90,90,,base,lands pin for pin
 C127,C62771,CC0805JRNPO9BN471,C0805,Top,90,90,,expand,lands pin for pin
 C128,C62771,CC0805JRNPO9BN471,C0805,Top,0,0,,expand,lands pin for pin
 C129,C28233,CL21B104KCFNNNE,C0805,Top,90,90,,base,lands pin for pin
@@ -136,7 +136,7 @@ C303,C28233,CL21B104KCFNNNE,C0805,Bottom,90,90,,base,lands pin for pin
 C304,C1710,CL21B103KBANNNC,C0805,Bottom,90,90,,base,lands pin for pin
 C305,C1729,CL21B223KBANNNC,C0805,Bottom,90,90,,base,lands pin for pin
 C306,C28323,CL21B105KBFNNNE,C0805,Bottom,90,90,,base,lands pin for pin
-J301,C41417361,HX PZ2.54-1x4P TP-YQ,CONN-SMD_HX-PZ2.54-1X4P-TP-YQ,Bottom,90,90,,expand,lands pin for pin
+J301,C42379197,HX PM2.54-1x4P TP-YQ,HDR-SMD_HX-PM2.54-1X4P-TP-YQ,Bottom,90,90,,expand,lands pin for pin
 R301,C2778934,HV05W8F1005T5E,R0805,Top,180,180,,expand,lands pin for pin
 R302,C17674,0805W8F4704T5E,R0805,Top,0,0,,expand,lands pin for pin
 R303,C149504,0805W8F1003T5E,R0805,Top,180,180,,base,lands pin for pin
@@ -150,7 +150,7 @@ C403,C28233,CL21B104KCFNNNE,C0805,Bottom,180,0,,base,lands pin for pin
 C404,C28233,CL21B104KCFNNNE,C0805,Top,0,0,,base,lands pin for pin
 C405,C28233,CL21B104KCFNNNE,C0805,Top,90,90,,base,lands pin for pin
 C406,C28233,CL21B104KCFNNNE,C0805,Top,0,0,,base,lands pin for pin
-J401,C160396,BM10B-SRSS-TB(LF)(SN),CONN-SMD_BM10B-SRSS-TB-LF-SN,Top,0,180,,expand,lands pin for pin
+J401,C160409,SM10B-SRSS-TB(LF)(SN),CONN-SMD_10P-P1.00_SM10B-SRSS-TB-LF-SN,Top,0,0,,expand,lands pin for pin
 Q401,C20917,AO3400A,SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR,Top,0,0,,base,lands pin for pin
 R401,C48533685,FRP1206F6800TS,R1206,Bottom,0,180,,expand,lands pin for pin
 R402,C48533685,FRP1206F6800TS,R1206,Bottom,0,180,,expand,lands pin for pin
@@ -159,7 +159,7 @@ R404,C17414,0805W8F1002T5E,R0805,Top,0,0,,base,lands pin for pin
 R405,C17713,0805W8F4702T5E,R0805,Top,180,180,,base,lands pin for pin
 R406,C17414,0805W8F1002T5E,R0805,Bottom,0,180,,base,lands pin for pin
 R407,C17709,0805W8F4703T5E,R0805,Top,0,0,,base,lands pin for pin
-TH401,C49247662,HNTC0805-103F3950FB,R0805,Bottom,0,180,,expand,lands pin for pin
+TH401,C95968,SDNT2012X103F3950FTF,R0805,Bottom,0,180,,expand,lands pin for pin
 U401,C3659362,SCD41-D-R1,SENSOR-SMD_SCD41-D-R1,Top,0,0,,expand,lands pin for pin
 U402,C3659325,SGP41-D-R4,DFN-6_L2.4-W2.4-P0.80-TL-EP,Top,0,0,,expand,lands pin for pin
 U403,C7461846,SHT40-AD1F-R2,DFN-4_L1.5-W1.5-P0.80-TL-EP,Top,0,0,,expand,lands pin for pin
