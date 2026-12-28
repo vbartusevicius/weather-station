@@ -40,14 +40,12 @@ bool StmI2cBootloader::enter() {
     t_.set_boot0(true);
     t_.reset_pulse();
     t_.delay_ms(50);
-    for (std::uint8_t a : {crown::kBootloaderAddrA, crown::kBootloaderAddrB}) {
-        addr_ = a;
-        if (command(kCmdGet)) {
-            std::uint8_t info[32] = {};
-            if (t_.read(addr_, info, 1) && info[0] < sizeof(info) - 1 && t_.read(addr_, info + 1, info[0] + 1u) &&
-                wait_ack(50)) {
-                return true;
-            }
+    addr_ = crown::kBootloaderAddr;
+    if (command(kCmdGet)) {
+        std::uint8_t info[32] = {};
+        if (t_.read(addr_, info, 1) && info[0] < sizeof(info) - 1 && t_.read(addr_, info + 1, info[0] + 1u) &&
+            wait_ack(50)) {
+            return true;
         }
     }
     addr_ = 0;

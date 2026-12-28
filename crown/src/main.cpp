@@ -21,7 +21,7 @@
 
 namespace {
 
-constexpr crown::FirmwareVersion kVersion{0, 5, 0};   // 0.5: diagnostic raw ultrasonic capture export
+constexpr crown::FirmwareVersion kVersion{0, 5, 1};   // 0.5: diagnostic raw ultrasonic capture export
 // OPAMP1 PGA "inverting input used as bias" (VINM0 = PA3 = US_VREF): Vout = G (Vin - VREF) + VREF. These bits live in
 // the PGGAIN field together with the gain, so every gain change must keep them.
 constexpr std::uint32_t kPgaConnect = OPAMP_PGA_CONNECT_INVERTINGINPUT_IO0_BIAS;
@@ -622,6 +622,8 @@ int main() {
         jump_to_bootloader();
     }
     HAL_Init();
+    __HAL_RCC_PWR_CLK_ENABLE();   // without it every PWR write is ignored, also the voltage boost 170 MHz needs
+    HAL_PWREx_DisableUCPDDeadBattery();   // R28 on PA10 (DBCC2) switches a 5.1k pull-down onto PB4 = AS3935 MISO
     clock_init();
     gpio_init();
     tim8_init();

@@ -1172,7 +1172,7 @@ namespace {
 // Minimal STM32 ROM bootloader model speaking AN4221 (no-stretch commands) at one I2C address.
 class FakeRom : public station::crown_link::BootTransport {
 public:
-    std::uint8_t addr{crown::kBootloaderAddrB};
+    std::uint8_t addr{0x54};   // AN2606 Rev 71 Table 116, written out so a wrong constant fails here
     bool boot0{false}, in_rom{false};
     std::vector<std::uint8_t> flash = std::vector<std::uint8_t>(128 * 1024, 0x00);
     std::vector<std::uint8_t> out;   // bytes the master will read
@@ -1266,7 +1266,7 @@ void test_crown_rom_bootloader_flashes_and_verifies(void) {
     for (std::size_t i = 0; i < image.size(); ++i) image[i] = static_cast<std::uint8_t>(i * 7 + 3);
     const auto r = bl.flash(image.data(), image.size());
     TEST_ASSERT_EQUAL(static_cast<int>(station::crown_link::StmI2cBootloader::Result::Ok), static_cast<int>(r));
-    TEST_ASSERT_EQUAL_HEX8(crown::kBootloaderAddrB, bl.address());   // found at the second candidate address
+    TEST_ASSERT_EQUAL_HEX8(0x54, bl.address());
     TEST_ASSERT_EQUAL_MEMORY(image.data(), rom.flash.data(), image.size());
     TEST_ASSERT_EQUAL_HEX8(0xFF, rom.flash[image.size()]);            // padding stays erased
     TEST_ASSERT_FALSE(rom.boot0);                                      // BOOT0 released: boots the application

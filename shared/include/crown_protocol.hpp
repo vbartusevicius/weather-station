@@ -18,9 +18,8 @@ constexpr std::uint8_t kWhoAmIValue = 0xC7;
 constexpr std::uint8_t kProtocolVersion = 3;   // v3: raw ultrasonic diagnostic capture registers
 
 // STM32G431 ROM bootloader on I2C2 (PC4 / PA8), entered with BOOT0 high during reset (AN2606, AN4221).
-// AN2606 lists the 7-bit address per device family; the station scans both candidates before flashing.
-constexpr std::uint8_t kBootloaderAddrA = 0x52;
-constexpr std::uint8_t kBootloaderAddrB = 0x56;
+// 7-bit address 0b1010100: AN2606 Rev 71, Table 116 (STM32G431xx/441xx).
+constexpr std::uint8_t kBootloaderAddr = 0x54;
 
 enum Reg : std::uint8_t {
     kWhoAmI = 0x00,      // 1 B  = kWhoAmIValue

@@ -3,7 +3,7 @@
 // STM32G431. Host-tested against a simulated bootloader; the firmware supplies the ESP-IDF transport.
 //
 // Sequence (StmI2cBootloader::flash): hold CROWN_BOOT0 high, pulse CROWN_NRST -> ROM bootloader on I2C2 ->
-// find its address (kBootloaderAddrA / B) with GET -> mass erase -> write the image in 128-byte blocks from
+// check that it answers GET at kBootloaderAddr -> mass erase -> write the image in 128-byte blocks from
 // 0x08000000 -> read back and compare -> release BOOT0 -> reset into the new application.
 
 #include <cstddef>

@@ -53,7 +53,7 @@ private:
 
     I2cBus* bus_{nullptr};
     I2cBus::Device dev_{};
-    I2cBus::Device boot_a_{}, boot_b_{};
+    I2cBus::Device boot_{};
     gpio_num_t irq_{GPIO_NUM_NC}, nrst_{GPIO_NUM_NC}, boot0_{GPIO_NUM_NC};
     bool present_{false};
     std::atomic<bool> flashing_{false};

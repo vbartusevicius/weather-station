@@ -31,8 +31,7 @@ bool CrownLink::begin(I2cBus& bus, gpio_num_t irq_pin, gpio_num_t nrst_pin, gpio
     gpio_set_level(boot0_, 0);
 
     dev_ = bus.add(crown::kI2cAddress, 100000);
-    boot_a_ = bus.add(crown::kBootloaderAddrA, 100000);
-    boot_b_ = bus.add(crown::kBootloaderAddrB, 100000);
+    boot_ = bus.add(crown::kBootloaderAddr, 100000);
     std::uint8_t who = 0;
     present_ = dev_.read_regs(crown::kWhoAmI, &who, 1) && who == crown::kWhoAmIValue;
     return present_;
@@ -162,9 +161,7 @@ crown_link::StmI2cBootloader::Result CrownLink::flash(const std::uint8_t* image,
 }
 
 I2cBus::Device* CrownLink::boot_device(std::uint8_t addr) {
-    if (addr == crown::kBootloaderAddrA) return &boot_a_;
-    if (addr == crown::kBootloaderAddrB) return &boot_b_;
-    return nullptr;
+    return addr == crown::kBootloaderAddr ? &boot_ : nullptr;
 }
 
 bool CrownLink::Transport::write(std::uint8_t addr, const std::uint8_t* data, std::size_t len) {
