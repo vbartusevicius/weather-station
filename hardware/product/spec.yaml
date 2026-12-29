@@ -3,7 +3,7 @@
 # Units: millimetres. Coordinate system (installed vertical cylinder on roof mast):
 #   x = West (-) -> East (+), centred at 0.0 (-48.0 .. +48.0)
 #   y = vertical height from bottom of mast socket (0.0) -> top of rain/UV dome (198.0)
-#   z = South (-) -> North (+), centred at 0.0 (-48.0 .. +48.0)
+#   z = North (-) -> South (+), centred at 0.0 (-48.0 .. +48.0)
 
 product:
   name: AeroMet Roof Weather Station
@@ -22,7 +22,7 @@ envelope:
   above_base_raise: 15.0
   # The wind_tunnel deck and everything above it (universal direct-path legs, crown_base, crown, crown/dome boards)
   # sit a further `above_pagoda_raise` higher: a 10.4 mm cable/service gap between the pagoda top and wind_tunnel deck
-  # for the crown cable (routed straight from the South rear probe conduit up through the South universal leg).
+  # for the crown cable (routed straight from the rear probe conduit up through the North universal leg).
   above_pagoda_raise: 6.0
   wall: 2.0
   mast_socket:
@@ -49,16 +49,16 @@ envelope:
     y_end: 174.0
     acoustic_gap_mm: 48.0
     deck_dome_apex_y: 135.4      # 15 deg convex snow/rain-shedding anti-multipath dome (no reflector heater PCB)
-    strut_angles_deg: [0, 90, 180, 270]   # RIBBON-BLADE v5 universal direct-path legs at E/N/W/S (clear of 45 deg pagoda M6 bolts)
+    strut_angles_deg: [0, 90, 180, 270]   # RIBBON-BLADE v5 universal direct-path legs at E/S/W/N (clear of 45 deg pagoda M6 bolts)
     strut_radius: 33.2           # M14x1.75 hollow threaded stud centre (33.2 + 8.9 ring nut = 42.1 < 42.5 crown_base cavity)
     strut_chord: 22.0
     strut_thickness: 22.0
-    cable_conduit_strut_deg: 270 # South leg (straight from probe_sleeve rear conduit; all 4 legs are identical universal SKUs)
+    cable_conduit_strut_deg: 270 # North leg (straight from probe_sleeve rear conduit; all 4 legs are identical universal SKUs)
     transducer_radius: 27.5      # direct horizontal face-to-face span D = 55.0 mm (cos_alpha = 1.0)
     transducer_y: 151.0          # transducer acoustic centre height in design frame (midplane of wind tunnel)
     transducer_tilt_deg: 0.0     # direct horizontal path (no V-bounce)
     acoustic_path_mm: 55.0
-    transducer_angles_deg: { N: 90, E: 0, S: 270, W: 180 }
+    transducer_angles_deg: { N: 270, E: 0, S: 90, W: 180 }
   top_crown:
     y_start: 174.0
     y_end: 198.0
@@ -84,7 +84,7 @@ variants:
 
 boards:
   main:
-    plane: horizontal-xz     # enc_x = board_x - 0.5, enc_z = board_y - 26.0 (right half of the bay), top faces +y
+    plane: horizontal-xz     # enc_x = board_x - 0.5, enc_z = 26.0 - board_y (right half of the bay), top faces +y
     thickness: 1.6
     y: 56.9                  # board top face y (1.6 mm board, underside at 55.3 as with the 1.2 mm board: SW1 / reset plunger)
     x_offset: 15.5           # board spans enc x = -0.5..31.5; the PMSA003I lies flat on the left half
@@ -103,7 +103,7 @@ boards:
     thickness: 1.6
     y: 41.7                  # board top face y (bottom face at 40.5, 6 mm above the y = 34.5 floor); inductors end at 46.2
     x_offset: 23.75          # board spans enc x = 9.5..38.0 (clear of the gland locknut, juts past main's edge for J1)
-    z_offset: -3.25          # board spans enc z = -14.0..7.5 (clear of the reset button and main's L2)
+    z_offset: 3.25           # board spans enc z = -7.5..14.0 (clear of the reset button and main's L2)
     max_outline: { width: 28.5, height: 21.5 }
     domains:
       SELV-POWER: all

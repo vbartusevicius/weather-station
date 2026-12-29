@@ -5,7 +5,7 @@ frame:
   #    transducer barrels (r = 27.5 mm, Ø 14.6 mm bore for Ø 14 mm cans) and their pigtails pass the board edge;
   #    the pigtails plug into J2..J5 at the notch bottoms, and the notches give wire/ring-nut access to the
   #    4 universal M14 leg bores at r = 33.2 mm.
-  #  - The NE corner is chamfered to 26.9 mm from the axis so the crown cable rises past it from the South 270 deg
+  #  - The NE corner is chamfered to 26.9 mm from the axis so the crown cable rises past it from the North 270 deg
   #    universal leg (wire column r = 31 +/- 3 mm); the other three corners only lose 7 mm (r <= 38 mm, inside the crown lid).
   outline:
     - [7.0,  0.0]

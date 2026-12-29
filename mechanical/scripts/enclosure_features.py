@@ -3,7 +3,7 @@
 Coordinate system (installed vertical roof cylinder):
   x = West (-) -> East (+), centred at 0.0 (-48.0 .. +48.0 mm)
   y = Vertical height from bottom of mast socket (0.0) -> top of rain/UV dome (198.0 mm)
-  z = South (-) -> North (+), centred at 0.0 (-48.0 .. +48.0 mm)
+  z = North (-) -> South (+), centred at 0.0 (-48.0 .. +48.0 mm)
 """
 
 import json
@@ -71,7 +71,7 @@ def board_point(board, x, y, n=0.0):
     h = cfg["max_outline"]["height"]
     if plane == "horizontal-xz":
         u = x - w / 2.0
-        v = y - h / 2.0
+        v = h / 2.0 - y            # seen from above, board +y points to enclosure -z
         rot_rad = math.radians(cfg.get("rot_deg", 0.0))
         rx = u * math.cos(rot_rad) - v * math.sin(rot_rad)
         rz = u * math.sin(rot_rad) + v * math.cos(rot_rad)
@@ -145,8 +145,8 @@ PM = {
 # a board edge (post centre 0.9 mm from it), >= 1 mm clear of the bay wall so its post can flex outward while the board
 # is pressed in, and where the hook lands on bare board. 4 per board + the 4 support posts. Beam sizes: `SNAP`.
 CLIPS = {
-    "main": [(21.5, -26.9, (0, 1)), (7.5, 26.9, (0, -1)), (32.4, -22.0, (-1, 0)), (-1.4, 22.0, (1, 0))],
-    "power": [(36.0, -14.9, (0, 1)), (12.5, 8.4, (0, -1)), (8.6, -6.1, (1, 0)), (8.6, 4.0, (1, 0))],   # clear of J1 / between the buck rows
+    "main": [(21.5, 26.9, (0, -1)), (7.5, -26.9, (0, 1)), (32.4, 22.0, (-1, 0)), (-1.4, -22.0, (1, 0))],
+    "power": [(36.0, 14.9, (0, -1)), (12.5, -8.4, (0, 1)), (8.6, 6.1, (1, 0)), (8.6, -4.0, (1, 0))],   # clear of J1 / between the buck rows
 }
 
 # Powder-printed (MJF / SLS PA12) snap features. A cantilever snap of thickness t, free length L (root -> hook) and
@@ -234,7 +234,7 @@ def part_boxes():
     })
     # Off-board 4x Ø 27 mm Same Sky CEB-27D44 piezo rain discs bonded dry to the underside of the 0.8 mm FR-4
     # `rain_ring` PCB at E/N/W/S (0/90/180/270 deg, r = 28.7 mm, y = 194.68..195.20), leaving the SW AS3935 zone open.
-    for deg, axis in ((0, "E"), (90, "N"), (180, "W"), (270, "S")):
+    for deg, axis in ((0, "E"), (90, "S"), (180, "W"), (270, "N")):
         rad = math.radians(deg)
         px, pz = 28.7 * math.cos(rad), 28.7 * math.sin(rad)
         boxes.append({
@@ -261,6 +261,12 @@ def transducer_pockets():
         rad = math.radians(deg)
         pts.append({"name": name, "deg": deg, "x": round(r * math.cos(rad), 3), "z": round(r * math.sin(rad), 3)})
     return pts
+
+
+def reset_button_axis():
+    """Enclosure (x, z) of the reset button: right under `main` SW1."""
+    sw1 = layout_plan("main")["parts"]["SW1"]
+    return board_to_enc("main", sw1["x"], sw1["y"])
 
 
 def uv_window():

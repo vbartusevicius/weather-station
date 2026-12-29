@@ -8,7 +8,7 @@ frame:
   silk_inside: true
   fine_pitch_power_pads: [U4, U5, U7, J2, J3, J4, J5, R1]
   # RIBBON-BLADE v5: reflector heater driver Q1/D3/R3/R4 and shunt R16 + filter R18/C19 deleted (HEAT_SW gone).
-  raised_modules: [U3]
+  raised_modules: []
   plane_layers: [In1.Cu]
   domains: [SELV-MAIN]
   domain_regions:
@@ -23,13 +23,15 @@ frame:
     - { net: GND, layers: [In1.Cu], region: { x0: 0.5, y0: 0.5, x1: 31.5, y1: 51.5 } }
   no_coat_keepouts: []
   # Concise Silkscreen Connection Labels (`F.SilkS` & `B.SilkS`):
-  connector_labels: { J2: "CROWN", J3: "PROBE", J4: "PM", J5: "POWER" }   # destination board / port, placed next to each connector
+  connector_labels: { J2: "CROWN", J4: "PM", J5: "POWER" }   # destination board / port, placed next to each connector
+  ref_positions: { J3: { x: 16.5, y: 42.4 } }
   silk_labels:
     # J1 pin labels: J1 is rotated 180 deg, so pin 4 (B-) is on the left and pin 1 (+V) on the right
     - { text: "B-",  x: 3.35,  y: 14.4, layer: F.SilkS }
     - { text: "A+",  x: 6.85,  y: 14.4, layer: F.SilkS }
     - { text: "GND", x: 10.35, y: 14.4, layer: F.SilkS }
     - { text: "+V",  x: 13.85, y: 14.4, layer: F.SilkS }
+    - { text: "PROBE", x: 15.4, y: 43.7, layer: F.SilkS }   # J3: every spot next to it is under the J4 body
     - { text: "RST",             x: 19.0, y: 10.4, layer: B.SilkS }
 
 heights:
@@ -74,7 +76,7 @@ parts:
   R7: { x: 20.25,  y: 29.2,  rot: 90,   block: mcu }
   C5: { x: 22.9,  y: 29.15,  rot: 90,   block: mcu }
 
-  SW1: { x: 19.0,  y: 6.0,   rot: 90,  side: back, block: mcu, locked: true }   # over the base button at enc (+18.5, -20.0)
+  SW1: { x: 19.0,  y: 6.0,   rot: 90,  side: back, block: mcu, locked: true }   # over the base's reset button (`ef.reset_button_axis`)
   U7:  { x: 19.7,   y: 9.9,  rot: 180,   block: rs485 }
   C7: { x: 18.7,  y: 1.55,  rot: 180,   block: rs485 }
   R8: { x: 21.0,  y: 15.6,  rot: 0,   block: rs485 }
@@ -85,7 +87,7 @@ parts:
 
   J2:  { x: 23.5,  y: 48.3,  rot: 0,   block: int_crown, locked: true }
   J3:  { x: 24.5,  y: 42.5,  rot: 0,   block: int_probe, locked: true }
-  J4:  { x: 24.5,  y: 35.5,  rot: 0,   block: pm_sensor, locked: true }
+  J4:  { x: 24.9,  y: 37.1,  rot: 0,   block: pm_sensor, locked: true }   # 0.5 mm from the XIAO's right socket strip
   C13: { x: 22.9,  y: 20.95,  rot: 90,  block: pm_sensor }
 
   # --- Back (-y): input sense, 6-Axis IMU (clear of the XIAO socket pins) ---

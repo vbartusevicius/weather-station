@@ -14,7 +14,7 @@
   8.  `struts.stl/.step`:             4x identical universal RIBBON-BLADE v5 legs (each = Z = 0 split Left/Right halves
                                       + 1-piece Front Clamping Collar + hollow M14x1.75 studs (Ø 8.0 mm bore) with
                                       4x top open M14 ring nuts + 3x closed-bottom M14 blind cap nuts + 1x open
-                                      M14 cable nut on the 270-deg South cable leg) + M22x1.5 UV dome nut
+                                      M14 cable nut on the 270-deg North cable leg) + M22x1.5 UV dome nut
   9.  `crown_base.stl/.step`:         Lower ultrasonic transducer & `crown` PCB tray with M90x1.8 top male thread & O-ring groove
   10. `crown.stl/.step`:              Removable top piezo rain & JGS1 UV window lid with M90x1.8 bottom female thread & M22 JGS1 collar
 """
@@ -137,7 +137,7 @@ MAST_Y0 = SPEC["envelope"]["mast_socket"]["y_start"]   # -12: 40 mm clamp, 31 mm
 CLAMP_BOLT_YS = (-5.5, 7.5, 20.5)     # 3 rows x 2 M6 bolts along the 40 mm tall clamp (13 mm pitch: ISO 7089 washers)
 CROWN_VENT_DEGS, CROWN_VENT_R = (45, 135, 225, 315), 14.0   # crown_base floor breather grilles (dome/cavity venting)
 # crown PCB edge clips (design-frame x, z, hook direction): W, N, S, E straight edges of the 60 x 60 mm board
-CROWN_CLIPS = ((-30.75, 15.0, (1, 0)), (-15.0, 30.75, (0, -1)), (-15.0, -30.75, (0, 1)), (30.75, -15.0, (-1, 0)))
+CROWN_CLIPS = ((-30.75, -15.0, (1, 0)), (-15.0, -30.75, (0, 1)), (-15.0, 30.75, (0, -1)), (30.75, 15.0, (-1, 0)))
 # Pagoda top-piece weep grilles: 3 slits 1.2 mm wide, radial centres PAGODA_VENT_R + offsets
 PAGODA_VENT_R, PAGODA_VENT_OFFSETS, PAGODA_VENT_W = 35.5, (-2.4, 0.0, 2.4), 1.2
 # Reset button: pin r 2.15 / flange r 3.65 in bore r 2.55 / counterbore r 4.05 = 0.40 mm radial (powder-print fit)
@@ -410,8 +410,8 @@ def build_base(umbrella=True):
         weep = box(wx - 2.0, wx + 2.0, 34.4, 35.4, wz - 2.0, wz + 2.0)
         body = body.cut(weep)
 
-    # 8. Gravity-Return Captive Inverted-`T` REBOOT / FACTORY-RESET Button & Stepped Counterbore Boss (`at enc_x = +18.5, enc_z = -20.0 mm`,
-    #    under `main SW1`, clear of the front mast saddle, the clamp flange band and the `main` standoffs):
+    # 8. Gravity-Return Captive Inverted-`T` REBOOT / FACTORY-RESET Button & Stepped Counterbore Boss (`ef.reset_button_axis()`,
+    #    under `main SW1`, clear of the mast saddle, the clamp flange band and the `main` standoffs):
     #    - No O-ring (so zero friction prevents `SW1`'s 1.5 N spring + gravity from returning the button!).
     #    - `btn_boss` (`y = 29.2..40.0 mm, Ø 10.4 mm OD`) has a stepped through-bore:
     #      * Lower guide bore (`y = 24.0..37.8 mm, r = 2.55 mm` = Ø 5.1 mm ID)
@@ -423,7 +423,7 @@ def build_base(umbrella=True):
     #      * Wide `T`-retaining flange (`y = 38.10..39.50 mm, r = 3.65 mm` = Ø 7.3 mm) resting above the `y = 37.80 mm` shelf
     #      * Top actuator tip (`y = 39.50..41.05 mm, r = 1.80 mm` = Ø 3.6 mm) sitting 0.25 mm below `SW1` on B.Cu (`y = 41.30 mm`)!
     #    (boss, bore, counterbore and button pin are BTN_UP = 10 mm taller since `main` sits 10 mm higher)
-    bx, bz = 18.5, -20.0
+    bx, bz = ef.reset_button_axis()
     up = BTN_UP
     btn_boss = cone_y(29.2, 42.0 + up, 5.2, 5.2).translate((bx, 0, bz))
     btn_bottom_flat = cone_y(24.0, 29.2, 5.6, 5.6).translate((bx, 0, bz))
@@ -458,7 +458,7 @@ def build_base(umbrella=True):
     outer_trim = ring_cone_y(56.5 + UMB, 60.0 + UMB, 39.0, 42.4, 39.0, 42.4)
     for deg in (0, 90, 180, 270):
         outer_trim = outer_trim.cut(arc_sector_y(56.0 + UMB, 60.5 + UMB, 38.8, 42.0, deg - 5.8, deg + 3.8))
-    umbrella_cable_window = box(16.5, 31.5, 56.0 + UMB, 62.5 + UMB, 12.5, 26.5)   # over `main J2/J3` (crown + probe cables)
+    umbrella_cable_window = box(16.5, 31.5, 56.0 + UMB, 62.5 + UMB, -26.5, -12.5)   # over `main J2/J3` (crown + probe cables)
     umbrella_shell = umbrella_full.cut(outer_trim).cut(umbrella_cable_window)
     if umbrella:   # removable drip canopy (left out for the bay-floor render)
         body = body.union(umbrella_shell)
@@ -824,7 +824,7 @@ def _build_wind_tunnel():
     # The bayonet skirt stays on the pagoda joint; the skirt is TOP_RAISE taller so the deck (and everything that
     # bolts onto it) sits TOP_RAISE higher, leaving a 10.4 mm crown-cable / service gap above the pagoda top deck.
     # Unbroken 360-deg outer bayonet skirt (ZERO notches): the Crown <-> Main cable routes cleanly INSIDE the
-    # South leg's hollow M14 threaded stud bore (r = 33.2 mm, Ø 8.0 mm bore), sealed by the F2 stud face O-ring.
+    # North leg's hollow M14 threaded stud bore (r = 33.2 mm, Ø 8.0 mm bore), sealed by the F2 stud face O-ring.
     outer_skirt = ring_cone_y(120.6, 125.0 + TOP_RAISE, 44.18, OUTER_R, 44.18, OUTER_R)
     outer_skirt = cut_internal_bayonet_y(outer_skirt, 120.1, r_minor=44.18, r_slot=45.40, n_lugs=8)
 
@@ -864,7 +864,7 @@ def build_struts():
 def make_m14_nut(y0, y1, ys, blind_bottom=False, drive_at_bottom=False):
     """Printed M14x1.75 nut (Ø 17.8 mm OD -> r = 8.9 mm; 33.2 + 8.9 = 42.1 < 42.5 crown_base cavity wall!)
     with true meshing helical thread and a 2-slot spanner drive on the outer face.
-    `blind_bottom=True` closes the bottom into a waterproof cap nut for the 3 unused N/E/W bottom stud bores; its top
+    `blind_bottom=True` closes the bottom into a waterproof cap nut for the 3 unused E/S/W bottom stud bores; its top
     flange carries the F6 O-ring. `drive_at_bottom` puts the slots on the lower face, for nuts reached from below."""
     # The thread is cut in a taller blank that is trimmed afterwards: on the short nut the boolean removes nothing.
     blank = ring_cone_y(y0 - 5.0, y1 + 5.0, M14_NUT_BORE_R, M14_NUT_R, M14_NUT_BORE_R, M14_NUT_R).translate((R_STUD, 0, 0))
@@ -1042,7 +1042,7 @@ def build_ribbon_leg():
                     .translate((R_STUD, 0, 0)), clean=False)
 
     # 5. Universal board-to-board raceway (all 4 legs) + bottom Ø 8.0 mm hollow M14 stud bore (cable entry / blind
-    #    cap nuts): Crown <-> Main harness enters strictly through the South M14 bore (sealed by F2 stud O-ring).
+    #    cap nuts): Crown <-> Main harness enters strictly through the North M14 bore (sealed by F2 stud O-ring).
     raceway = _b2b_raceway(z_half=4.0)
     bot_bore = cone_y(STUD_TIP_Y - 0.5, 131.0, BORE_R, BORE_R).translate((R_STUD, 0, 0))
     full = full.cut(bot_bore, clean=False).cut(raceway, clean=False)
@@ -1141,7 +1141,7 @@ def build_ribbon_leg():
 def _build_struts():
     """Part 8: 4x IDENTICAL Universal RIBBON-BLADE v5 legs (`struts.stl/.step`), each = Z = 0 split Left/Right
     halves + 1-piece Front Clamping Collar + 1x top open M14x1.75 ring nut + 1x bottom M14 nut
-    (open cable nut ONLY on the 270-deg South cable leg; closed-bottom waterproof blind cap nuts on N/E/W)
+    (open cable nut ONLY on the 270-deg North cable leg; closed-bottom waterproof blind cap nuts on E/S/W)
     + the printable M22x1.5 UV-dome retainer nut (used with the alternative `crown_ptfe` top)."""
     leg = build_ribbon_leg()
     cable_deg = ef.SPEC["envelope"]["wind_tunnel"]["cable_conduit_strut_deg"]

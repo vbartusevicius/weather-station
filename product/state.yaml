@@ -28,16 +28,16 @@ current_gate:
   criteria:
     pcb_drc_and_release_current:
       status: PASS
-      evidence: "2026-12-28: check_project --live PASS for all boards and the panel; 221 hardware and fit tests passed; 0 DRC errors, 0 unrouted; panel 124.0x97.5 mm, 199 placements, 74 BOM lines"
+      evidence: "2026-12-29: main J4 overlapped the XIAO socket strip (moved, main re-routed, the DRC exception that hid it removed); check_project PASS for all boards and the panel; 223 hardware and fit tests passed; 0 DRC errors, 0 unrouted; panel 124.0x97.5 mm, 199 placements"
     cad_fit_and_print_rules:
       status: PASS
-      evidence: "2026-12-28: 26 enclosure tests and 18 print tests passed, incl. leg insertion, bayonet turning, full-circle O-ring grooves and mated plug heights"
+      evidence: "2026-12-29: the case drew main, power, crown, dome and rain ring as mirror images (fixed, with a test); clips, reset button and cable window moved to match, cable leg is the North one. 26 enclosure tests and 18 print tests passed"
     firmware_builds_and_host_tests:
       status: PASS
       evidence: "2026-12-28: station and crown host tests, crown v0.5.1 STM32G431 build and station dev_c6 build passed"
     independent_gate_review:
-      status: PASS
-      evidence: "product/reviews/gate-P2_EVT-2026-12-28.md (CONDITIONAL-FIX: no open FAIL, owner checks before payment); replaces gate-EVT-2026-12-26.md"
+      status: REPEAT_FOR_MAIN_AND_CASE
+      evidence: "product/reviews/gate-P2_EVT-2026-12-28.md (CONDITIONAL-FIX: no open FAIL, owner checks before payment); replaces gate-EVT-2026-12-26.md. Written before the 2026-12-29 changes to main and the case: repeat it for these before payment"
     live_stock_and_sourcing:
       status: PASS
       evidence: "product/orders/stock-jlc-2026-12-28.csv: every ordered JLCPCB line in stock; SCD41 C3659362 is a pre-order (164). Other shops: stock-2026-12-26.csv"

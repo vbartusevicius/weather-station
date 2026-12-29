@@ -126,12 +126,12 @@ def top_view():
     ax.text(win["x"], win["z"], "UV/ALS", fontsize=6, ha="center", va="center")
 
     ax.set_xlim(-ef.OUTER_R - 6, ef.OUTER_R + 6)
-    ax.set_ylim(-ef.OUTER_R - 6, ef.OUTER_R + 6)
+    ax.set_ylim(ef.OUTER_R + 6, -ef.OUTER_R - 6)   # z grows to the South: seen from above, not from below
     ax.set_aspect("equal")
     ax.set_title("AeroMet V1 Plan View (x vs z): 4x Diagonal Airfoil Struts,\n"
                  "4x Cardinal N/E/S/W Ultrasonic Transducers, UV Window & PCB Envelopes", fontsize=9)
     ax.set_xlabel("x [mm] (West -> East)")
-    ax.set_ylabel("z [mm] (South -> North)")
+    ax.set_ylabel("z [mm] (South at the bottom, North at the top)")
     ax.grid(alpha=0.25)
     return fig
 

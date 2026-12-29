@@ -70,6 +70,27 @@ def test_ultrasonic_transducers_sit_inboard_of_the_leg_studs():
         assert math.hypot(tp["x"], tp["z"]) <= ef.SPEC["envelope"]["wind_tunnel"]["transducer_radius"] + 9.0
 
 
+def test_boards_are_not_mirrored_in_the_enclosure():
+    """A real board can only be turned and moved: its x, y and front normal must stay a right-handed set."""
+    for board in ef.SPEC["variants"][ef.VARIANT]["boards"]:
+        origin = ef.board_point(board, 0.0, 0.0)
+        ux, uy, un = ([p - o for p, o in zip(ef.board_point(board, *step), origin)]
+                      for step in ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)))
+        cross = (ux[1] * uy[2] - ux[2] * uy[1], ux[2] * uy[0] - ux[0] * uy[2], ux[0] * uy[1] - ux[1] * uy[0])
+        assert all(abs(c - n) < 1e-9 for c, n in zip(cross, un)), f"{board} is mirrored"
+
+
+def test_compass_names_match_the_crown_silkscreen():
+    """North of the crown board (+y, printed "N") is the leg and transducer called N."""
+    size = ef.SPEC["boards"]["crown"]["max_outline"]
+    cx, _, cz = ef.board_point("crown", size["width"] / 2.0, size["height"] / 2.0)
+    pockets = {p["name"]: p for p in ef.transducer_pockets()}
+    for name, (dx, dy) in {"N": (0, 1), "E": (1, 0), "S": (0, -1), "W": (-1, 0)}.items():
+        x, _, z = ef.board_point("crown", size["width"] / 2.0 + dx, size["height"] / 2.0 + dy)
+        p = pockets[name]
+        assert (x - cx) * p["x"] + (z - cz) * p["z"] > 27.0, f"transducer {name} is on another side of the crown"
+
+
 def test_cables_reach_between_boards_with_slack():
     for lk in ef.SPEC["boards"]["interconnects"]:
         b_from, r_from = lk["from"], lk["refs"][lk["from"]]

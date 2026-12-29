@@ -139,7 +139,7 @@ def test_boards_clear_enclosure_and_threads_truly_mesh():
         can14 = radx(be.cyl_x(27.9, 36.5, 7.0, 7.0, cy=ef.SPEC["envelope"]["wind_tunnel"]["transducer_y"]))
         can14_face = radx(be.cyl_x(27.85, 28.35, 6.6, 6.6, cy=ef.SPEC["envelope"]["wind_tunnel"]["transducer_y"]))
         can10 = radx(be.cyl_x(27.5, 34.5, 5.0, 5.0, cy=ef.SPEC["envelope"]["wind_tunnel"]["transducer_y"]))
-        name = {0: "E", 90: "N", 180: "W", 270: "S"}[deg]
+        name = {0: "E", 90: "S", 180: "W", 270: "N"}[deg]
         assert struts.intersect(can14).val().Volume() < 1e-3, f"XD_{name}: Ø 14 x 9 mm can does not fit the leg bore"
         assert struts.intersect(can14_face).val().Volume() < 1e-3, f"XD_{name}: transducer face hits the aperture"
         assert struts.intersect(can10.union(radx(be.adapter_sleeve()))).val().Volume() < 1e-3, \
@@ -172,28 +172,30 @@ def test_boards_clear_enclosure_and_threads_truly_mesh():
             other = be.box(m["x0"], m["x1"], m["y0"], m["y1"], m["z0"], m["z1"])
             assert comp_box.intersect(other).val().Volume() < 1e-3, f"power:{b['ref']} hits main:{m['ref']}"
 
-    #    - Verify the Captive Inverted-`T` REBOOT/RESET button at (+18.5, -20.0) has:
+    #    - Verify the Captive Inverted-`T` REBOOT/RESET button has:
     #      (a) Zero collision with the stepped guide bore in `base.stl` (`ring_cone_y` check between r=2.15 and r=2.50)
     #      (b) Positive mechanical stop (> 15 mm^3 solid interlock) when pulled downward by 0.6 mm so it can NEVER fall through!
-    btn_clearance_ring = be.ring_cone_y(27.0, 39.7 + be.BTN_UP, 2.20, 2.45, 2.20, 2.45).translate((18.5, 0, -20.0))
+    bx, bz = ef.reset_button_axis()
+    btn_clearance_ring = be.ring_cone_y(27.0, 39.7 + be.BTN_UP, 2.20, 2.45, 2.20, 2.45).translate((bx, 0, bz))
     assert base.intersect(btn_clearance_ring).val().Volume() < 1e-3
-    t_flange_pulled_down = be.cone_y(39.2 + be.BTN_UP, 39.75 + be.BTN_UP, 3.65, 3.65).translate((18.5, 0, -20.0))
+    t_flange_pulled_down = be.cone_y(39.2 + be.BTN_UP, 39.75 + be.BTN_UP, 3.65, 3.65).translate((bx, 0, bz))
     assert base.intersect(t_flange_pulled_down).val().Volume() > 10.0
-    #      (c) the button sits right under `main SW1` and its finger tip below the base is not covered by the mast clamp
+    #      (c) the button sits right under `main SW1` and its finger tip can be pushed from below beside the mast bracket
     sw1 = ef.components("main")["SW1"]
     sx, _, sz = ef.board_point("main", sw1["x"], sw1["y"])
-    assert abs(sx - 18.5) < 0.05 and abs(sz + 20.0) < 0.05
-    finger = be.cone_y(20.0, 27.5, 2.15, 2.15).translate((18.5, 0, -20.0))
-    assert be.build_mast_clamp().intersect(finger).val().Volume() < 1e-3
+    assert abs(sx - bx) < 0.05 and abs(sz - bz) < 0.05
+    finger = be.cone_y(be.MAST_Y0, 26.9, 5.0, 5.0).translate((bx, 0, bz))   # a finger or pen from below, Ø 10 mm
+    for name, part in (("mast clamp", be.build_mast_clamp()), ("mast cradle", base)):
+        assert part.intersect(finger).val().Volume() < 1e-3, f"the {name} covers the reset button"
 
-    #    - The South (270-deg) cable leg's dry B2B channel (x = 32.2..36.2 -> centred on the M14 stud at r = 33.2 mm)
-    #      has an unobstructed vertical wire path past the `crown` PCB's South notch (from the crown_base floor
+    #    - The North (270-deg) cable leg's dry B2B channel (x = 32.2..36.2 -> centred on the M14 stud at r = 33.2 mm)
+    #      has an unobstructed vertical wire path past the `crown` PCB's North notch (from the crown_base floor
     #      y = 176 up to y = 186 mm)! The stud sits outside the board edge so a r = 2.5 mm column is clear.
-    s_st = next(s for s in ef.strut_centres() if s["deg"] == 270)
-    s_wire_column = be.cone_y(176.0 + ef.UPPER, 186.0 + ef.UPPER, 2.5, 2.5).translate(
-        (s_st["x"] + 1.0, 0, s_st["z"]))
-    assert crown_base.intersect(s_wire_column).val().Volume() < 1e-3
-    assert plates["crown"].intersect(s_wire_column).val().Volume() < 1e-3
+    n_st = next(s for s in ef.strut_centres() if s["deg"] == 270)
+    n_wire_column = be.cone_y(176.0 + ef.UPPER, 186.0 + ef.UPPER, 2.5, 2.5).translate(
+        (n_st["x"] + 1.0, 0, n_st["z"]))
+    assert crown_base.intersect(n_wire_column).val().Volume() < 1e-3
+    assert plates["crown"].intersect(n_wire_column).val().Volume() < 1e-3
 
 
 def test_pm_bed_ducts_take_outside_air_only():
@@ -410,25 +412,25 @@ def _cable_tube(points, od, bend_r, margin=0.3):
 def test_crown_cable_and_probe_jumper_sweep_clear():
     """Checklist M4 / T3 (RIBBON-BLADE v5): the 12-core crown cable (OD <= 3.2 mm, 10 mm bend radius) from main J2 up
     through the base umbrella window, the probe_sleeve rear conduit, the pagoda / wind_tunnel gap, then straight UP
-    through the South (270-deg) leg's bottom hollow M14 stud bore (r = 33.2 mm, Ø 8.0 mm bore), out into the dry
+    through the North (270-deg) leg's bottom hollow M14 stud bore (r = 33.2 mm, Ø 8.0 mm bore), out into the dry
     3.6 x 8.0 mm B2B raceway, back through the upper M14 dry channel and over the crown recess to crown J1; and the
     10-core probe jumper (main J3 -> probe J1 pocket). Every swept tube clears all enclosure parts and PCBs; path
     length fits the BOM cable."""
     r = ef.RAISE
     st = next(s for s in ef.strut_centres() if s["deg"] == ef.SPEC["envelope"]["wind_tunnel"]["cable_conduit_strut_deg"])
-    sz = st["z"]                    # South leg M14 stud centre: global z = -33.2 mm
+    sz = st["z"]                    # North leg M14 stud centre: global z = -33.2 mm
     cz = sum(be.REAR_CABLE_Z) / 2   # rear conduit centre
-    # Route strictly inside the South leg's bottom & top hollow M14 stud bores (z = -33.2 / -34.2) and rear B2B
+    # Route strictly inside the North leg's bottom & top hollow M14 stud bores (z = -33.2 / -34.2) and rear B2B
     # raceway (z = -43.3 = -(41.5 + 45.1)/2, global y = 160..185 = design y 139..164 + UPPER 21)
-    crown = [(23, 62, 22), (8, 80, 3), (0, 69 + r, cz), (0, 134.0, cz),
+    crown = [(23, 62, -22), (9, 78, -6), (0, 69 + r, cz), (0, 134.0, cz),
              (0, 140.0, sz), (0, 151.5, -34.2),
              (0, 162.0, -43.3), (0, 184.5, -43.3),
-             (0, 193.0, -34.2), (0, 208.5, -33.5), (14, 205.5, 13)]
-    probe = [(24, 62, 16.5), (24, 58 + be.UMB, 16.5), (6, 76, 3), (0, 66 + r, 2.8)]
+             (0, 193.0, -34.2), (0, 208.5, -33.5), (14, 205.5, -13)]
+    probe = [(24, 62, -16.5), (24, 58 + be.UMB, -16.5), (6, 76, 3), (0, 66 + r, 2.8)]
     parts = {n: b() for n, b in be.ALL_PARTS if n not in ("mast_shims", "mast_clamp")}
     boards = _board_solids()
     # Parts the crown cable is routed *through*: rear conduit, skirt notch + deck hole, conduit bore, the 4.0 x 8.0
-    # mm raceway and its 49-deg taper inside the South leg, the dry stud channel and the crown recess. Inside a
+    # mm raceway and its 49-deg taper inside the North leg, the dry stud channel and the crown recess. Inside a
     # 4.0 mm-wide raceway a swept Ø 3.2 mm tube (+ 0.3 mm margin) executing the forced taper turn contacts the
     # channel walls by design (sagitta of a 10 mm bend exceeds the 0.25 mm half-band) — wall skimming is normal
     # conduit routing, so per-part contact is bounded (no penetration), while every other part, all boards, seals
