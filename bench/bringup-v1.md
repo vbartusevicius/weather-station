@@ -13,7 +13,7 @@ Never tick an item in `REVIEW_CHECKLIST.md` or advance `P2_EVT_BENCH_PROOF` in `
 ## Stage 0 — Mechanical Fit, Bayonet O-Rings (`N9`) & Harness Dry-Run
 1. Inspect all 8 MJF PA12 print plates: verify `M12` printed strut nuts (`15 mm AF`), `DIN 7984` low-head M6 bolt clearances to `reflector` corners, and clip/snap engagement without cracking.
 2. **Test `N9` (Bayonet O-Ring Squeeze & Hose Spray):** Measure actual printed bayonet gland height with calipers using real `ID 90 × CS 2.0 mm` O-rings (target `15–40%` squeeze; flag if print stackup drops squeeze `< 10%`). Assemble empty sealed housing and run a **2-minute garden hose spray test** with paper moisture indicators inside base bay, probe sleeve, and crown (`CALIBRATION.md` step 10a).
-3. Thread the `30 AWG` (`<= 3.2 mm` OD) 12-pin crown cable through the NE strut and crimp `SHR-12V-S-B` (`M4` physical verification); verify pin-1-to-pin-1 continuity on all 4 harnesses BEFORE powering.
+3. Lay the 12 loose wires of the crown cable (insulation `<= 0.8 mm`) flat in the North leg and crimp `SHR-12V-S-B` (`M4` physical verification); verify pin-1-to-pin-1 continuity on all 4 harnesses BEFORE powering.
 
 ---
 
@@ -39,7 +39,7 @@ Never tick an item in `REVIEW_CHECKLIST.md` or advance `P2_EVT_BENCH_PROOF` in `
 ---
 
 ## Stage 3 — Field Sensor Calibration (`S1–S5`, `CALIBRATION.md`)
-1. **`S1` Wind:** Run `car_run` / anemometer sweep across multiple azimuths to map wake attenuation from the 4 struts (`45°/135°/225°/315°`).
+1. **`S1` Wind:** Run `car_run` / anemometer sweep across multiple azimuths to map wake attenuation from the 4 struts (`0°/90°/180°/270°`).
 2. **`S2` Rain:** Run syringe `drop_test` + side-by-side manual tipping-bucket rain event (`>= 1 mm`); publish measured error before claiming precision.
 3. **`S3` T/RH:** Compare `SHT40` against aspirated reference in direct sun & low wind to measure pagoda radiation + base-bay self-heating bias (plus `ice_point` & `salt_rh`).
 4. **`S4` UV/Light:** Clear-sky noon check against TEMIS UVI & irradiance; verify `TSL25911` saturation ceiling (`~88 klx`) under PTFE dome.

@@ -87,7 +87,7 @@ Every board folder (and `panel/`) carries the same set; pick by fab house:
    - After assembly and testing, brush or spray a **non-silicone polyurethane or acrylic conformal coating** (`Humiseal 1A33`, `Electrolube URC` or `MG Chemicals 419D` acrylic) across both sides of `main`, `power`, `probe`, `crown`, and the underside of `dome`. Keep it out of all connectors, the `main` `J1` terminal, the XIAO sockets and the `SW1` button.
    - **Universal leg waterproofing (all 4 legs, strictly silicone-free `Sikaflex-291i` PU):** (a) apply `2×` coats of UV-blocking non-silicone PU/acrylic clearcoat on all MJF PA12 surfaces including `Z = 0` mating faces and drain interiors (or `5`-perimeter `100%`-infill ASA + internal epoxy wipe); (b) run a continuous `Ø 1.0 mm` EPDM cord or `Sikaflex-291i` bead in the `Z = 0` perimeter groove around the dry B2B raceway and both `M14` stud bosses, let the cord run out through the leg end faces and trim it flush, **and coat the full `Z = 0` faces of both leg ends (the last `6 mm` at top and bottom) with `Sikaflex-291i`, wiped flush in the O-ring grooves: the cord alone does not stop water that enters the seam beside the O-ring, and the open North nut would let it drip into the station**; (c) pot the `8 mm`-deep upper transducer pigtail water-block well (strip `10 mm` jacket so PU seals individual strands against capillary wicking); (d) apply a continuous `Sikaflex-291i` fillet in the `0.75 mm` front transducer/adapter rim trough, inside the Front Clamping Collar's 4 PU bondline pockets + `0.6 mm` rear sealing chamfer, inside the `Ø 10` adapter's inner front chamfer / `0.35 mm` CTE cushion groove & outer trough (if using `Ø 10` cans — absorbs `0.08 mm` Al/PA12 CTE over `ΔT = 90 K`), and on the last 2 turns of every `M14` nut before torquing (`product/reviews/waterproofing-audit-2026-12-16.md`).
    - **Tighten the `M14` nuts by hand force only:** two opposite `2.2 mm` wide, `0.9 mm` deep slots take an adjustable two-pin spanner (`Ø 2 mm` pins) or a `2 mm` steel strip `17 mm` wide with a central notch `14 mm` wide and `2.5 mm` deep (the stud end stands proud of the slots; cut it deeper where a cable passes). Fit the four bottom nuts from below **before** the pagoda goes on, and the four top nuts from above **before** the crown board goes in.
-   - **Keep-Out Windows (`F.SilkS` / `B.SilkS` boxes marked on the boards):** Keep conformal coating **OFF** the optical/gas/pressure apertures of `SHT40` (`probe U3`), `SCD41` (`probe U1`), `SGP41` (`probe U2`), `BMP585` (`probe U5`), `LTR-390UV` (`dome U1`), `TSL25911FN` (`dome U2`), `GUVB-C31SM` (`dome U3`), and the connector pins (`J1..J11`).
+   - **Keep-Out Windows (`F.SilkS` / `B.SilkS` boxes marked on the boards):** Keep conformal coating **OFF** the optical/gas/pressure apertures of `SHT40` (`probe U3`), `SCD41` (`probe U1`), `SGP41` (`probe U2`), `BMP585` (`probe U5`), the light sensors on top of `dome` (`D1`, `D2`, `U2`), and the connector pins (`J1..J11`).
    - Fill the `2.0 mm` sealant groove (`y = 77.2..79.2 mm`) inside `probe_sleeve_front` + `probe_sleeve_back` with a **silicone-free sealant** (PTFE grease such as `Krytox GPL 205`, or a 2-part polyurethane potting resin) before closing the two sleeve halves around the `probe` PCB.
    - **Never use silicone (RTV, silicone grease, Molykote 111) anywhere inside the station:** siloxane vapours permanently poison the `SGP41` MOX gas sensor and drift the `SHT40` (Sensirion handling guidelines).
 
@@ -96,13 +96,12 @@ Every board folder (and `panel/`) carries the same set; pick by fab house:
 * **Mast:** hollow tube, `Ø 32–34 mm` outside (or `Ø 24–32 mm` with `mast_shims`), **inside diameter ≥ `18 mm`**: the
   cable-gland dome nut reaches below the pole stop into the tube and the supply / RS-485 cable runs down inside it
   (e.g. `33.7 × 3.2 mm` steel pipe, ID `27.3 mm`).
-* **Harnesses** (all JST pin 1 ↔ pin 1, straight-through; the swept-cable test checks the crown cable route at
-  `Ø 3.2 mm` / `10 mm` bend radius):
+* **Harnesses** (all JST pin 1 ↔ pin 1, straight-through):
 
 | Harness | Ends | Length | Conductors / pinout |
 | :--- | :--- | :--- | :--- |
-| Crown cable | main `J2` ↔ crown `J1`, JST SH 12-pin (`SHR-12V-S-B`) | `300 mm` (fits standard pre-crimped 28 AWG flat bundles OR `<= 3.2 mm` jacketed 30 AWG inside the `3.6 × 8.0 mm` raceway & `Ø 8.0 mm` `M14` stud bore!) | 1–2 `+12V_HEAT`, 3–4 `GND`, 5 `+5V`, 6 `GND`, 7 `SDA`, 8 `GND`, 9 `SCL`, 10 `CROWN_IRQ`, 11 `CROWN_NRST`, 12 `CROWN_BOOT0`; lay directly into the open `Z = 0` clamshell raceway of the North (`270°`) universal leg before closing |
-| Probe jumper | main `J3` ↔ probe `J1`, JST SH 10-pin (`SHR-10V-S-B`) | `90 mm` | 1–2 `+12V_HEAT`, 3–6 `GND`, 7 `+3V3_PROBE`, 8 `CO2_HEAT_RTN`, 9 `SDA`, 10 `SCL` |
+| Crown cable | main `J2` ↔ crown `J1`, JST SH 12-pin (`SHR-12V-S-B`) | `300 mm`, 12 **loose** 28–30 AWG wires, insulation `≤ 0.8 mm`. No round jacket: the raceway in the leg is only `2.4 mm` deep in its slanted sections | 1–2 `+12V_HEAT`, 3–4 `GND`, 5 `+5V`, 6 `GND`, 7 `SDA`, 8 `GND`, 9 `SCL`, 10 `CROWN_IRQ`, 11 `CROWN_NRST`, 12 `CROWN_BOOT0`; lay flat, in two layers of six, into the open `Z = 0` clamshell raceway of the North (`270°`) universal leg before closing |
+| Probe jumper | main `J3` ↔ probe `J1`, JST SH 10-pin (`SHR-10V-S-B`) | `130 mm` | 1–2 `+12V_HEAT`, 3–6 `GND`, 7 `+3V3_PROBE`, 8 `CO2_HEAT_RTN`, 9 `SDA`, 10 `SCL` |
 | Power jumper | main `J5` ↔ power `J1`, JST SH 10-pin (`SHR-10V-S-B`) | `60 mm` | 1–2 `VIN_PROT`, 3–4 `GND`, 5–6 `+5V`, 7–8 `+12V_HEAT`, 9 `GND`, 10 `+3V3_PROBE` |
 | PM sensor | main `J4` JST ZH 6-pin (`ZHR-6`) → PMSA003I `2 × 5` `1.27 mm` IDC | `100 mm` | ZH 1 `+5V` → module 1+2, ZH 2 `GND` → 3+4, ZH 3 `SDA` → 9, ZH 4 `SCL` → 7; module 5, 6, 8, 10 open |
 | Transducers ×4 | crown `J2..J5` JST SH 2-pin (`SHR-02V-S-B`) | pigtail; feed the crimped wires through the `Ø 3.4 mm` floor hole first, then push them into the housing (the housing does not pass) | 1 = A, 2 = B (driven differentially, neither is ground; keep all four the same way round) |
@@ -144,7 +143,9 @@ bayonet joints lock **counter-clockwise** seen from above; the M22 and M14 threa
 The order matters: some parts only pass before the next one is fitted. Dry-fit every joint without sealant first.
 
 1. **Base:** fit the reset button and the cable gland with the supply cable. Then fit `power` and `main` with the power
-   jumper, wire `J1` (its wire holes face the edge of the board) and fit the PM sensor on its `2.0 mm` foam. Leave the
+   jumper. `J1` has its wire holes at the edge of the board. Seen from above with North up, its wires are, from West to East:
+   **`B-`, `A+`, `GND`, `+V` (12–32 V)**. Check them twice, because in reverse order the supply reaches the RS-485 pins. Wiring `J1`
+   before `main` is clipped in is easier. Then fit the PM sensor on its `2.0 mm` foam. Leave the
    umbrella out until step 7.
 2. **Probe:** plug the probe jumper into `probe` `J1`, close the two sleeve halves around the board, and lower the sleeve
    into the pagoda's **bottom deck from above**, before stacking the louver plates (it does not pass from below). Put the
@@ -159,7 +160,9 @@ The order matters: some parts only pass before the next one is fitted. Dry-fit e
    until it clicks.
 7. **Join the pagoda to the base:** hold the pagoda just above the base and pass the crown cable and the probe jumper through
    the window of the loose umbrella. Plug them into `main` `J2` and `J3`, and loop the slack **below** both sockets, so that water
-   on a cable drips off before it reaches them. Clip the umbrella in, push the pagoda down, and turn until it clicks.
+   on a cable drips off before it reaches them. Lead the antenna cable up through the gap at the edge of the umbrella. Set the
+   umbrella in turned by 10°, and lock it counter-clockwise. Keep both cables clear of the north-east `M6` bolt of the pagoda: its
+   tip ends `1.8 mm` above the rim of the window and can cut them. Push the pagoda down, and turn until it clicks.
 8. **Cover:** fit the dome riser and `dome`, plug in the rain cable, and lock the crown lid.
 9. **Mast:** put the top `M6` clamp bolt on the east side in from the cradle side (head next to the reset button hole, nut on the
    clamp). From the other side its tip blocks the pen that presses the reset button.

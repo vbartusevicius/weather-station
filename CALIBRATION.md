@@ -100,7 +100,7 @@ installs the crown firmware on the crown. Later updates use `firmware.bin` in **
    353 ns dead time, and **both** UCC27524 inputs are low again within 1 µs of the last cycle (no level held on OUTA
    during the capture). `/api/config` → crown wind blocks must not carry the `clipped` flag in still air.
 
-## 3. RS-485 (bench, USB–RS-485 adapter on J1 pins 3 A+ / 4 B−)
+## 3. RS-485 (bench, USB–RS-485 adapter on J1 pins 2 A+ / 1 B−, GND on pin 3; pin 4 is the 12–32 V supply)
 
 The Web UI **Setup → RS-485** card shows whether a master is polling (requests per command, replies, ignored lines,
 last command and its age) and decodes the current `$AM` frame field by field.

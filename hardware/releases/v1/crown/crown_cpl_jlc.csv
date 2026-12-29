@@ -20,13 +20,13 @@ C25,16.800mm,13.500mm,Top,90
 C26,16.800mm,17.500mm,Top,90
 C27,5.000mm,6.350mm,Top,90
 C28,7.260mm,11.040mm,Top,0
-C29,32.910mm,38.000mm,Top,90
+C29,32.400mm,41.400mm,Bottom,270
 C3,17.600mm,18.500mm,Bottom,180
 C30,31.790mm,45.500mm,Bottom,180
 C31,42.210mm,25.550mm,Bottom,90
 C32,31.790mm,16.500mm,Bottom,180
 C33,15.680mm,35.950mm,Bottom,90
-C34,26.100mm,38.000mm,Top,90
+C34,26.600mm,41.200mm,Bottom,270
 C4,40.060mm,26.000mm,Bottom,90
 C5,40.060mm,34.000mm,Bottom,90
 C6,25.850mm,38.500mm,Bottom,180
@@ -88,7 +88,7 @@ U2,17.000mm,50.960mm,Top,270
 U3,52.500mm,16.980mm,Top,270
 U4,43.000mm,8.000mm,Top,270
 U5,4.460mm,15.910mm,Top,0
-U6,29.881mm,38.000mm,Top,0
+U6,29.509mm,41.400mm,Bottom,0
 U7,16.000mm,44.240mm,Bottom,180
 U8,15.100mm,53.000mm,Bottom,90
 Y1,20.300mm,27.000mm,Bottom,90

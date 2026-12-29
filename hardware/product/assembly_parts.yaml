@@ -4,9 +4,10 @@
   qty: 1
   part: Seeed Studio XIAO ESP32C6 (SKU 113991254, plus two 1x7 2.54 mm pin headers)
     or Pre-Soldered (SKU 102010636)
-  description: 'ESP32-C6 module; plugs into two 5.08 mm sockets (main U3). Cut the
-    header pins to 3-4 mm below their plastic body. Flash it over USB before plugging
-    it in: main J1 blocks the USB-C plug'
+  description: ESP32-C6 module; plugs into two 5.08 mm sockets (main U3). Cut the
+    header pins to 3-4 mm below their plastic body. Flash it over USB before main
+    goes into the case, where the USB-C socket cannot be reached. Plug the antenna
+    into its U.FL socket before seating it
   source: 'Plain: Seeed Studio / Antratek in stock; pre-soldered: Digi-Key 1597-102010636-ND
     out of stock (checked 2026-12-28)'
   category: electronics
@@ -137,7 +138,7 @@
 - item: PMSA003I harness + duct gasket
   qty: 1
   part: Samtec FFSD-05-D-06.00-01-N (2x5 1.27 mm Tiger Eye IDC ribbon, 152.4 mm, 30
-    AWG; cut off one end) + JST ZHR-6 at the main J4 end; 1.5 mm closed-cell EPDM
+    AWG; cut off one end) + JST ZHR-6 at the main J4 end; 2.0 mm closed-cell EPDM
     foam strip (1.2 mm wide, on the duct chamber wall tops)
   description: 'Harness: keep the IDC socket on the module, cut the other end and
     crimp four ribbon wires into the ZHR-6 (JST SZH-003T-P0.5, 28-32 AWG): J4 pin
@@ -149,20 +150,19 @@
   category: electronics
 - item: Crown cable (12-pin JST-SH) + probe and power jumpers (10-pin JST-SH)
   qty: 3
-  part: 300 mm 12-conductor 30 AWG cable, OD <= 3.2 mm (or 12 loose 30 AWG wires with
-    insulation OD <= 0.6 mm, UL10064 / UL1571, in a thin PTFE sleeve; pre-crimped
-    28 AWG SH leads at 0.8-1.0 mm OD also fit the North universal leg), SHR-12V-S-B
+  part: '300 mm crown cable of 12 LOOSE 28-30 AWG wires with insulation OD <= 0.8
+    mm (the largest JST SH takes; e.g. pre-crimped SH leads), no round jacket or sleeve:
+    the raceway in the North leg is only 2.4 mm deep in its slanted sections, SHR-12V-S-B
     plug on both ends wired pin 1 <-> pin 1 (main J2 <-> crown J1, ~234 mm routed
-    path + slack to plug it with the pagoda lifted) + 90 mm 10-wire SHR-10V-S-B jumper,
+    path + slack to plug it with the pagoda lifted) + 130 mm 10-wire SHR-10V-S-B jumper,
     pin 1 <-> pin 1 (main J3 <-> probe J1) + a second 60 mm 10-wire SHR-10V-S-B jumper,
     pin 1 <-> pin 1 (main J5 <-> power J1). Crimping the crown end after threading
     needs SSH-003T-P0.2 contacts and an SH-capable crimper (JST WC-240, or an Engineer
-    PA-09 / IWISS SN-01BM class tool)
-  description: "main J2 and crown J1 are 12-pin BM12B-SRSS-TB. The crown cable passes\
-    \ the 13x11 mm umbrella cutout, the 4.1 mm deep rear conduit of probe_sleeve_back\
-    \ (tested with a \xD8 3.2 mm cable on a 10 mm bend radius; a \xD8 4.2 mm cable\
-    \ does NOT fit) and the North 270 deg universal leg; crimp one end after threading\
-    \ it through the leg's ring nut"
+    PA-09 / IWISS SN-01BM class tool)'
+  description: main J2 and crown J1 are 12-pin BM12B-SRSS-TB. The crown cable passes
+    the 15 x 14 mm umbrella window, the 4.1 mm deep rear conduit of probe_sleeve_back
+    and the North 270 deg universal leg, where the wires lie flat in two layers; crimp
+    one end after threading it through the leg's ring nut
   source: Digi-Key / Mouser / LCSC / AliExpress
   category: utility
 - item: JST SH 12-pin housing (crown cable, both ends)
@@ -236,15 +236,19 @@
   category: utility
 - item: IP68 Waterproof Compression Cable Gland (M12x1.5 / PG7)
   qty: 1
-  part: "LAPP SKINTOP SLR-M 12x1.5 BK with locknut (S2607; IP68, cable \xD8 3.5-7\
-    \ mm, black)"
+  part: "LAPP SKINTOP SL-M 12x1.5 black (S2507; IP68, cable \xD8 3.5-7 mm) + LAPP\
+    \ SKINDICHT SM-M 12x1.5 brass locknut (52103000; 15 mm across flats, 3 mm thick).\
+    \ Not S2607: it clamps only up to \xD8 5 mm. For a cable of \xD8 1-5 mm take S2607\
+    \ instead"
   description: "Mounts in the single center \xD8 12.2 mm bulkhead hole of base.stl\
-    \ (locknut seats in the 15.4 mm internal hex recess; knurled compression dome\
-    \ sits inside the \xD8 26 mm protected upper mast chamber above the pole stop).\
-    \ The dome nut reaches below the pole stop into the mast: the mast must be a hollow\
-    \ tube with >= 18 mm inside diameter (e.g. 33.7 x 3.2 mm steel pipe, ID 27.3 mm)\
-    \ and the supply / RS-485 cable runs down inside it"
-  source: Mouser 58-S2607 (100 in stock, checked 2026-10-29)
+    \ (the brass locknut seats in the 15.4 mm internal hex recess, the 17 mm plastic\
+    \ one does not fit; knurled compression dome sits inside the \xD8 26 mm protected\
+    \ upper mast chamber above the pole stop). The dome nut reaches below the pole\
+    \ stop into the mast: the mast must be a hollow tube with >= 18 mm inside diameter\
+    \ (e.g. 33.7 x 3.2 mm steel pipe, ID 27.3 mm) and the supply / RS-485 cable runs\
+    \ down inside it"
+  source: 'Digi-Key S2507 (in stock on several regional sites, 2026-12-29); locknut
+    52103000: Buerklin 12H6880, stock not checked'
   category: utility
 - item: 2.4 GHz U.FL (IPEX-1) Flexible PCB Dipole Antenna (dual-band parts also fit;
     the ESP32-C6 uses 2.4 GHz only)
@@ -272,8 +276,8 @@
   part: Electrolube URC / Humiseal 1A33 polyurethane coating (-65..+130 C) + 2-part
     polyurethane resin
   description: 'Mask the silkscreened NO-COAT sensor windows (SHT40, SCD41, SGP41,
-    BMP585, dome optics) with Kapton tape; coat both sides of main/crown/probe and
-    pot the probe J1 connector cofferdam cup (NEVER use RTV silicone near the SGP41:
-    its vapours poison the MOx gas sensor)'
+    BMP585, dome optics) with Kapton tape; coat both sides of main, power, probe and
+    crown and the underside of dome, and pot the probe J1 connector cofferdam cup
+    (NEVER use RTV silicone near the SGP41: its vapours poison the MOx gas sensor)'
   source: Mouser / Digi-Key / TME
   category: utility

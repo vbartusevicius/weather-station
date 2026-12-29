@@ -43,6 +43,7 @@ TOP_RAISE = ef.TOP_RAISE  # wind_tunnel deck, struts, crown_base, crown: lifted 
 UPPER = ef.UPPER
 BTN_UP = 10.0             # main board lift (reset button pin lengthened by the same)
 UMBRELLA_RIM_Y = 76.0     # top of the rim round the umbrella's cable window
+UMBRELLA_WINDOW_R = 40.5  # the window ends 1 mm inside the rim (r = 41.5), or its outer corner leaves a 0.35 mm wall
 UMB = 13.0                # umbrella lift inside the taller bay (clears the main J1 terminal by 1.3 mm)
 
 # Bayonet face seals use standard 90 x 2.0 mm O-rings (EPDM/NBR 70A). The gland floor sits 1.5 mm below the mating
@@ -65,7 +66,7 @@ LOUVER_T = 1.6            # pagoda louver blade thickness normal to its surface 
 # (blade top at r = 48, py - 2.2) over the rim top, so every ray that clears the rim hits the skirt.
 LOUVER_RIM = (24.2, 25.8, 7.0)      # r_in, r_out, top above plate y
 LOUVER_TIP_R = 20.4                 # blade underside thinner than 0.8 mm inside this radius (12.3 deg wedge): trimmed
-# Probe-sleeve rear conduit for the crown cable (OD <= 3.2 mm): 4.1 mm deep, >= 0.8 mm walls to the PCB seat and back
+# Probe-sleeve rear conduit for the crown cable (12 loose wires): 4.1 mm deep, >= 0.8 mm walls to the PCB seat and back
 REAR_CABLE_Z = (-5.8, -1.7)
 # UV / rain crown tops over the `dome` and `crown` boards (two interchangeable tops on the `crown` print plate):
 #  - `crown` (default): 1-piece 4-spoke PA12 spider frame holding the centered zero-lip sapphire crystal bezel
@@ -459,7 +460,8 @@ def build_base(umbrella=True):
     outer_trim = ring_cone_y(56.5 + UMB, 60.0 + UMB, 39.0, 42.4, 39.0, 42.4)
     for deg in (0, 90, 180, 270):
         outer_trim = outer_trim.cut(arc_sector_y(56.0 + UMB, 60.5 + UMB, 38.8, 42.0, deg - 5.8, deg + 3.8))
-    umbrella_cable_window = box(16.5, 31.5, 56.0 + UMB, 62.5 + UMB, -26.5, -12.5)   # over `main J2/J3` (crown + probe cables)
+    umbrella_cable_window = box(16.5, 31.5, 56.0 + UMB, UMBRELLA_RIM_Y + 1.0, -26.5, -12.5).intersect(
+        cone_y(56.0 + UMB, UMBRELLA_RIM_Y + 1.0, UMBRELLA_WINDOW_R, UMBRELLA_WINDOW_R))   # over `main J2/J3` (crown + probe cables)
     # a raised rim keeps the water that runs down the cone out of the window
     window_rim = (box(15.3, 32.7, 58.0 + UMB, UMBRELLA_RIM_Y, -27.7, -11.3)
                   .intersect(cone_y(58.0 + UMB, UMBRELLA_RIM_Y, 41.5, 41.5))

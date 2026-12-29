@@ -98,15 +98,7 @@ def test_boards_clear_enclosure_and_threads_truly_mesh():
     #    deck, shank to the bolt tip) clear the pagoda, wind_tunnel, the universal legs and the base umbrella.
     assert pagoda.intersect(struts).val().Volume() < 1e-3
     for deg in (45, 135, 225, 315):
-        rad = math.radians(deg)
-        px, pz = 20.5 * math.cos(rad), 20.5 * math.sin(rad)
-        head_y0 = 117.8 + ef.RAISE
-        nut_y1 = 70.1 + ef.RAISE
-        tip_y = head_y0 - 55.0
-        m6_bolt = (be.cone_y(tip_y, head_y0, 3.0, 3.0).translate((px, 0, pz))
-                   .union(be.cone_y(head_y0, head_y0 + be.M6_HEAD_K, be.M6_HEAD_D / 2.0, be.M6_HEAD_D / 2.0)
-                          .translate((px, 0, pz)))
-                   .union(be.hex_prism_y(nut_y1 - be.M6_NUT_M, nut_y1, across_flats=be.M6_NUT_AF, cx=px, cz=pz)))
+        m6_bolt = _pagoda_bolt(deg)
         for other, label in ((pagoda, "pagoda"), (wind_tunnel, "wind_tunnel"), (struts, "struts"), (base, "base")):
             assert other.intersect(m6_bolt).val().Volume() < 1e-3, f"M6 bolt at {deg} deg hits {label}"
 
@@ -202,12 +194,23 @@ def test_boards_clear_enclosure_and_threads_truly_mesh():
     assert plates["crown"].intersect(n_wire_column).val().Volume() < 1e-3
 
 
+def _umbrella():
+    return be.build_base().cut(be.build_base(umbrella=False))
+
+
 def test_umbrella_window_has_a_rim_against_running_water():
     """Water on the cone meets a closed rim before the cable window: every side towards the axis stands proud of the cone."""
-    umbrella = be.build_base().cut(be.build_base(umbrella=False))
+    umbrella = _umbrella()
     for x0, x1, z0, z1 in ((15.4, 16.4, -26.4, -12.6), (16.6, 31.4, -12.4, -11.4)):
         rim = be.box(x0, x1, 74.5, be.UMBRELLA_RIM_Y - 0.1, z0, z1)
         assert abs(umbrella.intersect(rim).val().Volume() - rim.val().Volume()) < 0.05, "gap in the rim"
+
+
+def test_umbrella_window_is_open_for_the_cables():
+    """The crown and probe cables pass straight up from `main` J2/J3 through the window and its rim."""
+    passage = be.box(16.6, 31.4, 56.0 + be.UMB, be.UMBRELLA_RIM_Y + 5.0, -26.4, -12.6)
+    passage = passage.intersect(be.cone_y(60.0, 90.0, be.UMBRELLA_WINDOW_R - 0.1, be.UMBRELLA_WINDOW_R - 0.1))
+    assert _umbrella().intersect(passage).val().Volume() < 1e-3, "umbrella material closes the cable window"
 
 
 def test_pm_bed_ducts_take_outside_air_only():
@@ -408,59 +411,73 @@ def test_radiation_labyrinth_blocks_every_line_of_sight_to_the_probe():
     assert not leaks, f"{len(leaks)} rays reach the probe core, e.g. (azimuth, elevation, y) {leaks[:5]}"
 
 
-def _cable_tube(points, od, bend_r, margin=0.3):
-    """Swept clearance tube of a round cable (od + margin) along a polyline filleted to bend_r, as a chain of short
-    capsules (robust where OCC pipe sweeps distort the profile)."""
+def _pagoda_bolt(deg):
+    """Pagoda M6 x 55 through-bolt at real size: DIN 7984 head, shank to the tip, ISO 4032 nut under the bottom deck."""
+    px, pz = 20.5 * math.cos(math.radians(deg)), 20.5 * math.sin(math.radians(deg))
+    head_y0, nut_y1 = 117.8 + ef.RAISE, 70.1 + ef.RAISE
+    return (be.cone_y(head_y0 - 55.0, head_y0, 3.0, 3.0)
+            .union(be.cone_y(head_y0, head_y0 + be.M6_HEAD_K, be.M6_HEAD_D / 2.0, be.M6_HEAD_D / 2.0))
+            .translate((px, 0, pz))
+            .union(be.hex_prism_y(nut_y1 - be.M6_NUT_M, nut_y1, across_flats=be.M6_NUT_AF, cx=px, cz=pz)))
+
+
+def _wire_path(points, bend_r):
     import cadquery as cq
 
-    path = cq.Wire.makePolygon([cq.Vector(*p) for p in points]).fillet(bend_r)
-    n = max(2, int(path.Length() / 1.5))
-    samples = [path.positionAt(i / n) for i in range(n + 1)]
-    r = (od + margin) / 2
-    solids = []
-    for a, b in itertools.pairwise(samples):
-        d = b - a
-        solids += [cq.Solid.makeCylinder(r, d.Length, a, d.normalized()), cq.Solid.makeSphere(r, b)]
-    return cq.Workplane(obj=cq.Compound.makeCompound(solids)), path.Length()
+    return cq.Wire.makePolygon([cq.Vector(*p) for p in points]).fillet(bend_r)
+
+
+def _clearance(path, part):
+    """Distance from a cable's centre line to a part (0 inside it) and where. Boolean cuts with a chain of overlapping
+    capsules returned 0 mm3 for a cable right through the umbrella, so clearance is measured, not cut."""
+    from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+
+    best = (math.inf, None)
+    for solid in (s for v in part.vals() for s in v.Solids()):
+        d = BRepExtrema_DistShapeShape(path.wrapped, solid.wrapped)
+        if d.Value() < best[0]:
+            at = d.PointOnShape1(1)
+            best = (d.Value(), tuple(round(c, 1) for c in (at.X(), at.Y(), at.Z())))
+    return best
+
+
+def test_clearance_sees_a_cable_through_solid_material():
+    cone = be.build_base().cut(be.build_base(umbrella=False))
+    through_the_cone = _wire_path([(13, 66, -10), (13, 76, -10), (13, 80, -5)], 1.0)
+    assert _clearance(through_the_cone, cone)[0] < 1e-6
+
+
+SH_WIRE_OD = 0.8   # largest insulation a JST SH contact takes
+
+
+def _interconnect_length(a, b):
+    return next(i["cable_length_mm"] for i in ef.SPEC["boards"]["interconnects"] if {i["from"], i["to"]} == {a, b})
 
 
 def test_crown_cable_and_probe_jumper_sweep_clear():
-    """Checklist M4 / T3 (RIBBON-BLADE v5): the 12-core crown cable (OD <= 3.2 mm, 10 mm bend radius) from main J2 up
-    through the base umbrella window, the probe_sleeve rear conduit, the pagoda / wind_tunnel gap, then straight UP
-    through the North (270-deg) leg's bottom hollow M14 stud bore (r = 33.2 mm, Ø 8.0 mm bore), out into the dry
-    3.6 x 8.0 mm B2B raceway, back through the upper M14 dry channel and over the crown recess to crown J1; and the
-    10-core probe jumper (main J3 -> probe J1 pocket). Every swept tube clears all enclosure parts and PCBs; path
-    length fits the BOM cable."""
-    r = ef.RAISE
-    st = next(s for s in ef.strut_centres() if s["deg"] == ef.SPEC["envelope"]["wind_tunnel"]["cable_conduit_strut_deg"])
-    sz = st["z"]                    # North leg M14 stud centre: global z = -33.2 mm
-    cz = sum(be.REAR_CABLE_Z) / 2   # rear conduit centre
-    # Route strictly inside the North leg's bottom & top hollow M14 stud bores (z = -33.2 / -34.2) and rear B2B
-    # raceway (z = -43.3 = -(41.5 + 45.1)/2, global y = 160..185 = design y 139..164 + UPPER 21)
-    crown = [(23, 62, -22), (9, 78, -6), (0, 69 + r, cz), (0, 134.0, cz),
-             (0, 140.0, sz), (0, 151.5, -34.2),
-             (0, 162.0, -43.3), (0, 184.5, -43.3),
-             (0, 193.0, -34.2), (0, 208.5, -33.5), (14, 205.5, -13)]
-    probe = [(24, 62, -16.5), (24, 58 + be.UMB, -16.5), (6, 76, 3), (0, 66 + r, 2.8)]
-    parts = {n: b() for n, b in be.ALL_PARTS if n not in ("mast_shims", "mast_clamp")}
-    boards = _board_solids()
-    # Parts the crown cable is routed *through*: rear conduit, skirt notch + deck hole, conduit bore, the 4.0 x 8.0
-    # mm raceway and its 49-deg taper inside the North leg, the dry stud channel and the crown recess. Inside a
-    # 4.0 mm-wide raceway a swept Ø 3.2 mm tube (+ 0.3 mm margin) executing the forced taper turn contacts the
-    # channel walls by design (sagitta of a 10 mm bend exceeds the 0.25 mm half-band) — wall skimming is normal
-    # conduit routing, so per-part contact is bounded (no penetration), while every other part, all boards, seals
-    # and O-rings stay hard-zero.
-    conduit_parts = {"struts", "wind_tunnel", "pagoda"}
-    for name, pts, od, bend in (("crown cable", crown, 3.2, 10.0), ("probe jumper", probe, 3.0, 8.0)):
-        tube, length = _cable_tube(pts, od, bend)
-        for pname, solid in list(parts.items()) + [(f"board {b}", s) for b, s in boards.items()]:
-            v = solid.intersect(tube).val().Volume()
-            limit = 2.0 if (name == "crown cable" and pname in conduit_parts) else 0.05
-            assert v < limit, f"{name} hits {pname} ({v:.2f} mm3)"
-        if name == "crown cable":
-            bom = next(i["cable_length_mm"] for i in ef.SPEC["boards"]["interconnects"]
-                       if {i["from"], i["to"]} == {"main", "crown"})
-            assert length + 20.0 <= bom, f"crown cable path {length:.0f} mm + 20 mm plugs / slack > BOM {bom} mm"
+    """The 12 loose wires of the crown cable run from main J2 through the umbrella window, past the NE pagoda bolt, up the
+    probe sleeve conduit, through the open nut of the North leg and its raceway to crown J1; the probe jumper runs from main
+    J3 through the window to probe J1. The leg's two slanted sections are only 2.4 mm deep: there the wires lie flat, in two
+    layers of six. A round jacketed cable of 3.2 mm would jam."""
+    parts = {n: b() for n, b in be.ALL_PARTS if n not in ("mast_shims", "mast_clamp", "crown_ptfe")}
+    parts |= {f"board {b}": s for b, s in _board_solids().items()} | {f"M6 bolt {d}": _pagoda_bolt(d) for d in (45, 135, 225, 315)}
+    conduit = sum(be.REAR_CABLE_Z) / 2
+    bundle = 1.15 * SH_WIRE_OD * math.sqrt(12) / 2 + 0.05   # radius of 12 round wires held together
+    layers = 2 * SH_WIRE_OD / 2 + 0.15
+    lower = _wire_path([(23, 62, -22.3), (24, 78.6, -22.3), (22, 78.6, -5), (0, 78.6, conduit), (0, 100, conduit)], 8.0)
+    upper = [_wire_path([(x, 100, conduit), (x, 138.0, conduit), (x, 138.0, -34.2), (x, 149.5, -34.4), (x, 160.0, -43.3),
+                         (x, 185.0, -43.3), (x, 193.5, -34.2), (x, 209.5, -34.0), (x, 209.5, -13)], 3.0) for x in (-2.0, 0.0, 2.0)]
+    jumper = _wire_path([(24, 62, -16.5), (24, 78.2, -16.5), (24, 78.2, -6), (0, 78.2, 2.8), (0, 84, 2.8)], 4.0)
+    for name, path, radius in [("crown cable below", lower, bundle), ("probe jumper", jumper, 1.5),
+                               *(("crown cable in the leg", w, layers) for w in upper)]:
+        for pname, part in parts.items():
+            gap, where = _clearance(path, part)
+            assert gap >= radius, f"{name} is {gap:.2f} mm from {pname} at {where}, needs {radius:.2f} mm"
+    to_connector = 14.0
+    path = lower.Length() + upper[1].Length() + to_connector
+    assert path + 20.0 <= _interconnect_length("main", "crown"), f"crown cable path {path:.0f} mm + 20 mm slack"
+    drip_loop = 48.0   # down past the edge of main to y = 54 and back up to the window
+    assert jumper.Length() + drip_loop + 20.0 <= _interconnect_length("main", "probe"), "no length for the drip loop"
 
 
 MIN_WALL_MM = 0.75   # MJF / SLS PA12 printable wall (checklist T5); O-rings are bought or TPU-printed separately

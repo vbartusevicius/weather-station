@@ -222,8 +222,8 @@ def assembly_parts(variant, spec, parts):
     items.append({
         "item": "Crown cable (12-pin JST-SH) + probe and power jumpers (10-pin JST-SH)",
         "qty": 3,
-        "part": "300 mm 12-conductor 30 AWG cable, OD <= 3.2 mm (or 12 loose 30 AWG wires with insulation OD <= 0.6 mm, UL10064 / UL1571, in a thin PTFE sleeve; pre-crimped 28 AWG SH leads at 0.8-1.0 mm OD also fit the North universal leg), SHR-12V-S-B plug on both ends wired pin 1 <-> pin 1 (main J2 <-> crown J1, ~234 mm routed path + slack to plug it with the pagoda lifted) + 90 mm 10-wire SHR-10V-S-B jumper, pin 1 <-> pin 1 (main J3 <-> probe J1) + a second 60 mm 10-wire SHR-10V-S-B jumper, pin 1 <-> pin 1 (main J5 <-> power J1). Crimping the crown end after threading needs SSH-003T-P0.2 contacts and an SH-capable crimper (JST WC-240, or an Engineer PA-09 / IWISS SN-01BM class tool)",
-        "description": "main J2 and crown J1 are 12-pin BM12B-SRSS-TB. The crown cable passes the 13x11 mm umbrella cutout, the 4.1 mm deep rear conduit of probe_sleeve_back (tested with a Ø 3.2 mm cable on a 10 mm bend radius; a Ø 4.2 mm cable does NOT fit) and the North 270 deg universal leg; crimp one end after threading it through the leg's ring nut",
+        "part": "300 mm crown cable of 12 LOOSE 28-30 AWG wires with insulation OD <= 0.8 mm (the largest JST SH takes; e.g. pre-crimped SH leads), no round jacket or sleeve: the raceway in the North leg is only 2.4 mm deep in its slanted sections, SHR-12V-S-B plug on both ends wired pin 1 <-> pin 1 (main J2 <-> crown J1, ~234 mm routed path + slack to plug it with the pagoda lifted) + 130 mm 10-wire SHR-10V-S-B jumper, pin 1 <-> pin 1 (main J3 <-> probe J1) + a second 60 mm 10-wire SHR-10V-S-B jumper, pin 1 <-> pin 1 (main J5 <-> power J1). Crimping the crown end after threading needs SSH-003T-P0.2 contacts and an SH-capable crimper (JST WC-240, or an Engineer PA-09 / IWISS SN-01BM class tool)",
+        "description": "main J2 and crown J1 are 12-pin BM12B-SRSS-TB. The crown cable passes the 15 x 14 mm umbrella window, the 4.1 mm deep rear conduit of probe_sleeve_back and the North 270 deg universal leg, where the wires lie flat in two layers; crimp one end after threading it through the leg's ring nut",
         "source": "Digi-Key / Mouser / LCSC / AliExpress",
     })
     for item, qty, part in (
@@ -275,7 +275,7 @@ def assembly_parts(variant, spec, parts):
         "item": "Non-siloxane polyurethane conformal coating & potting resin",
         "qty": 1,
         "part": "Electrolube URC / Humiseal 1A33 polyurethane coating (-65..+130 C) + 2-part polyurethane resin",
-        "description": "Mask the silkscreened NO-COAT sensor windows (SHT40, SCD41, SGP41, BMP585, dome optics) with Kapton tape; coat both sides of main/crown/probe and pot the probe J1 connector cofferdam cup (NEVER use RTV silicone near the SGP41: its vapours poison the MOx gas sensor)",
+        "description": "Mask the silkscreened NO-COAT sensor windows (SHT40, SCD41, SGP41, BMP585, dome optics) with Kapton tape; coat both sides of main, power, probe and crown and the underside of dome, and pot the probe J1 connector cofferdam cup (NEVER use RTV silicone near the SGP41: its vapours poison the MOx gas sensor)",
         "source": "Mouser / Digi-Key / TME",
     })
     for it in items:

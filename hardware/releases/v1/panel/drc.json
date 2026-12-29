@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-12-29T16:07:39",
+    "date": "2026-12-29T19:08:31",
     "ignored_checks": [
         {
             "description": "Footprint has no courtyard defined",
@@ -42,22 +42,7 @@
                         "x": 95.0,
                         "y": 34.0
                     },
-                    "uuid": "4c40a76b-7b7d-4a41-a34e-3c4f825fe5ed"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_mismatch"
-        },
-        {
-            "description": "Footprint 'ScioSense_AS3935_QFN-16' does not match copy in library 'gateway_fp'",
-            "items": [
-                {
-                    "description": "Footprint U109",
-                    "pos": {
-                        "x": 19.5,
-                        "y": 53.5
-                    },
-                    "uuid": "7acdc30b-c1f6-4a00-9488-86c1f33d9cc1"
+                    "uuid": "510bc186-1f69-4752-8d85-c78845c76117"
                 }
             ],
             "severity": "warning",
@@ -72,7 +57,7 @@
                         "x": 20.0,
                         "y": 60.5
                     },
-                    "uuid": "84b8a38f-57fb-4776-baad-2294d651555a"
+                    "uuid": "5ae5293f-60f8-470e-98cd-2b2c2bd1ad32"
                 }
             ],
             "severity": "warning",
@@ -87,7 +72,7 @@
                         "x": 107.05,
                         "y": 55.55
                     },
-                    "uuid": "8d9ec348-4ed3-4295-a8f4-b9617e6a4868"
+                    "uuid": "67b4aedd-bbe3-406d-a9de-73f3269d5692"
                 }
             ],
             "severity": "warning",
@@ -118,6 +103,21 @@
                         "y": 75.13
                     },
                     "uuid": "a3aafd9b-e640-4477-a5a2-0dc95b6a0e4d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'ScioSense_AS3935_QFN-16' does not match copy in library 'gateway_fp'",
+            "items": [
+                {
+                    "description": "Footprint U109",
+                    "pos": {
+                        "x": 19.5,
+                        "y": 53.5
+                    },
+                    "uuid": "aecb8e10-9ff4-4553-bc9a-30742547e229"
                 }
             ],
             "severity": "warning",

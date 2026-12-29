@@ -172,7 +172,7 @@ boards:
       type: cable
       pins: 10
       connector_pitch: 1.0
-      cable_length_mm: 90.0      # path ~37 mm + slack to plug main J3 with the pagoda lifted
+      cable_length_mm: 130.0     # path ~54 mm + drip loop below main J3 + slack to plug it with the pagoda lifted
     - from: main
       to: power
       signals: [VIN_PROT, VIN_PROT, GND, GND, +5V, +5V, +12V_HEAT, +12V_HEAT, GND, +3V3_PROBE]
@@ -206,6 +206,10 @@ terminals:
     type: jst-zh-smd (JST B6B-ZR-SM4-TF -> harness -> Plantower PMSA003I 2x5 1.27 mm)
     labels: [+5V, GND, I2C_SDA, I2C_SCL, NC, NC]
 
+# Board axes (x right, y up, z out of the top side) that the heading formula of the station firmware is written for.
+sensor_axes:
+  crown.U6: { x: "-x", y: "+y", z: "+z" }
+  main.U5: { x: "-x", y: "+y", z: "-z" }
 checks:
   component_air_gap: 1.5
   component_to_cover_min_gap: 0.8

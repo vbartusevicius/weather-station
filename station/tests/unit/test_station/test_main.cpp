@@ -202,8 +202,8 @@ void test_ultrasonic_auto_north_and_tilt_compensation(void) {
 }
 
 // What the two chips read in a station whose N mark points to `heading`, leaning over towards its E and N marks.
-// Board positions (test_compass_and_accelerometer_axes): compass x West, y North, z down; accelerometer x East,
-// y South, z down.
+// Board positions (test_compass_and_accelerometer_axes): compass x West, y North, z up; accelerometer x West,
+// y North, z down.
 static ImuCompassReading mounted_sensors(float heading_deg, float lean_east_deg, float lean_north_deg) {
     constexpr float kRad = 3.14159265F / 180.0F;
     constexpr float kHorizontalUt = 17.0F;
@@ -221,9 +221,9 @@ static ImuCompassReading mounted_sensors(float heading_deg, float lean_east_deg,
     ImuCompassReading imu{};
     imu.mag_x_ut = -field.east;
     imu.mag_y_ut = field.north;
-    imu.mag_z_ut = -field.up;
-    imu.accel_x_g = gravity.east;
-    imu.accel_y_g = -gravity.north;
+    imu.mag_z_ut = field.up;
+    imu.accel_x_g = -gravity.east;
+    imu.accel_y_g = gravity.north;
     imu.accel_z_g = -gravity.up;
     return imu;
 }

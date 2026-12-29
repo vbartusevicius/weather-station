@@ -54,6 +54,9 @@ frame:
   copper_keepout:
     - { x0: 6.3, y0: 3.8, x1: 19.7, y1: 9.2, layers: [In1.Cu, In2.Cu] }   # no planes under the ferrite rod
     - { x0: 9.4, y0: 3.8, x1: 16.6, y1: 9.2, layers: [F.Cu, B.Cu] }       # no tracks between its end pads
+    # MMC5983MA datasheet p. 12: no current-carrying track on the other side of the board from the compass U6
+    - { x0: 25.0, y0: 36.8, x1: 34.0, y1: 44.4, layers: [F.Cu] }
+    - { x0: 27.5, y0: 39.4, x1: 31.5, y1: 43.4, layers: [In2.Cu] }
   connector_labels: { J1: "MAIN", J2: "N", J3: "E", J4: "S", J5: "W", J6: "PZ NE", J7: "PZ NW", J8: "PZ SW", J9: "PZ SE", J10: "DOME", J11: "HEAT", J12: "SWD" }
   # North marker in the free triangle at the NE chamfer (J1 ends at x 48.7): big "N" + arrow towards the N notch
   # side (+y). The Web UI calibration diagram shows it so the N transducer barrel can be told from the struts.
@@ -82,7 +85,7 @@ heights:
   U3: 1.75
   U4: 1.75
   U5: 1.75
-  U6: 0.8
+  U6: 1.0
   U7: 1.75
   U8: 1.75
   U9: 0.9
@@ -97,7 +100,7 @@ placement:   # part height the enclosure leaves room for, mm
 parts:
   # ======================= TOP (F.Cu, faces the crown lid) =======================
   J10: { x: 30.0, y: 30.0, rot: 0,   block: int_dome, locked: true }      # dome riser on the axis
-  J1:  { x: 40.8, y: 43.0, rot: 0,   block: int_main, locked: true }      # below the NE chamfer (cable rises at the NE strut)
+  J1:  { x: 40.8, y: 43.0, rot: 0,   block: int_main, locked: true }      # below the NE chamfer (cable rises at the North leg)
   J2:  { x: 30.0, y: 44.8, rot: 0,   block: us_rx, locked: true }         # transducer N (notch bottom)
   J3:  { x: 44.8, y: 30.0, rot: -90, block: us_rx, locked: true }         # transducer E
   J4:  { x: 30.0, y: 15.2, rot: 180, block: us_rx, locked: true }         # transducer S

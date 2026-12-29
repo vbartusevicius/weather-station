@@ -846,18 +846,33 @@ def _pad_group_direction(board: str, ref: str, pins: tuple[str, ...]) -> tuple[i
 
 
 def test_compass_and_accelerometer_axes():
-    """The heading formula of the station firmware expects compass x West / y North and accelerometer x East / y South."""
-    # MMC5983MA datasheet p. 20 (top view): x points to the side of pins 5-8, y to the side of pins 9-12
+    """The heading formula of the station firmware expects compass x West / y North / z up and accelerometer x West / y North."""
+    # MMC5983MA datasheet p. 20 (top view): x points to the side of pins 5-8, y to the side of pins 9-12, z into the chip,
+    # which is up for a chip on the underside
+    assert load_routed_pcb("crown").FindFootprintByReference("U6").IsFlipped()
     assert _pad_group_direction("crown", "U6", ("5", "6", "7", "8")) == (-1, 0)
     assert _pad_group_direction("crown", "U6", ("9", "10", "11", "12")) == (0, 1)
     # LSM6DS3TR-C datasheet figure 1: x points to the side of pins 8-11, y to the side of pins 12-14
-    assert _pad_group_direction("main", "U5", ("8", "9", "10", "11")) == (1, 0)
-    assert _pad_group_direction("main", "U5", ("12", "13", "14")) == (0, -1)
+    assert _pad_group_direction("main", "U5", ("8", "9", "10", "11")) == (-1, 0)
+    assert _pad_group_direction("main", "U5", ("12", "13", "14")) == (0, 1)
+
+
+def test_supply_tracks_keep_away_from_the_compass():
+    """MMC5983MA datasheet p. 12: no current-carrying track under the sensor or on the other side of the board."""
+    pcb = load_routed_pcb("crown")
+    centre = pcb.FindFootprintByReference("U6").GetPosition()
+    reach = int(4.5e6)   # nm; the 3.0 mm chip and 3 mm around it
+    near = {t.GetNetname() for t in pcb.GetTracks()
+            if t.GetNetname() in ("+12V_HEAT", "+5V", "VDRV") and t.HitTest(centre, reach)}
+    assert not near, f"supply tracks within 4.5 mm of the compass: {near}"
 
 
 def test_roof_terminal_wires_enter_from_the_board_edge():
     """KF250-3.5 (C475156): pads 2 and 4 are on the wire side, which must face the y = 0 edge and not the XIAO."""
-    assert _pad_group_direction("main", "J1", ("2", "4")) == (0, -1)
+    j1 = load_routed_pcb("main").FindFootprintByReference("J1")
+    wire_side = {p.GetPosition().y for p in j1.Pads() if p.GetNumber() in ("2", "4")}
+    lever_side = {p.GetPosition().y for p in j1.Pads() if p.GetNumber() in ("1", "3")}
+    assert min(wire_side) > max(lever_side), "KiCad y grows towards the y = 0 edge of the board"
 
 
 @pytest.mark.parametrize("dome_board", ("dome", "dome_legacy"))

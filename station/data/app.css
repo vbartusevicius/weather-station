@@ -699,7 +699,6 @@ button:disabled { opacity: 0.38; cursor: default; }
 .fg-salt { fill: var(--surface); stroke: var(--muted); stroke-width: 0.7; }
 .fg-pcb { fill: #266b41; stroke: #1a4a2d; stroke-width: 1; }
 .fg-board { fill: #1f5c37; stroke: #143d24; stroke-width: 1.5; }
-.fg-strut { fill: var(--surface-3); stroke: var(--muted); stroke-width: 1; }
 .fg-barrel { fill: var(--well); stroke: var(--muted); stroke-width: 1.5; }
 .fg-barrel-n { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2.5; }
 .fg-silk { font: 800 12px sans-serif; fill: #f8f6f1; }

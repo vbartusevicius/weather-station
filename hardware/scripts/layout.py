@@ -1820,43 +1820,47 @@ def import_ses(board_name):
 
 
 def widen_narrow_tracks(board_name):
-    """fastroute necks a power track down where it squeezes past other copper (probe HEAT_SW on In2 beside the board
-    edge: 0.18 mm, the same on every attempt), which only fine-pitch courtyards allow (track_width errors). Widen each
-    to its rule's minimum and keep the widening only where DRC finds no new error at it. Not moved to the router input:
-    `--no-neckdown-classes` on the power classes left 1 probe and 12 crown connections unrouted (2026-11)."""
+    """fastroute necks a power track down where it squeezes past other copper, often far beyond that spot. Widen each
+    power track to the plan's width, or else to the rule's minimum, and keep the widening only where DRC finds no new error
+    at it. Not moved to the router input: `--no-neckdown-classes` on the power classes left 1 probe and 12 crown
+    connections unrouted (2026-11)."""
     import re
     path = stored_board_path(board_name)
     report = build_dir(board_name) / "track_width_drc.json"
+    frame = load_plan(board_name)["frame"]
 
     def errors():
         subprocess.run(["kicad-cli", "pcb", "drc", "--format", "json", "--output", str(report), str(path)],
                        capture_output=True, check=True)
         return [v for v in json.loads(report.read_text())["violations"] if v["severity"] == "error"]
 
-    before = errors()
-    narrow = {i["uuid"]: pcbnew.FromMM(float(re.search(r"min width ([\d.]+) mm", v["description"]).group(1)))
-              for v in before if v["type"] == "track_width" for i in v["items"]}
-    if not narrow:
-        return 0
-    board = pcbnew.LoadBoard(str(path))
-    tracks = {t.m_Uuid.AsString(): t for t in board.GetTracks() if t.m_Uuid.AsString() in narrow}
-    old = {u: t.GetWidth() for u, t in tracks.items()}
-    for u, t in tracks.items():
-        t.SetWidth(narrow[u])
-    board.Save(str(path))
-    known = {drc_key(v) for v in before}
-    clashing = {i["uuid"] for v in errors() if drc_key(v) not in known for i in v["items"]} & tracks.keys()
-    if clashing:
+    def widen(wanted):
+        """Set the wanted widths (uuid -> nm), put back each one that causes a new error and return the others."""
+        known = {drc_key(v) for v in errors()}
         board = pcbnew.LoadBoard(str(path))
-        for t in board.GetTracks():
-            if t.m_Uuid.AsString() in clashing:
-                t.SetWidth(old[t.m_Uuid.AsString()])
+        old = {}
+        for track in board.GetTracks():
+            uuid = track.m_Uuid.AsString()
+            if track.GetClass() == "PCB_TRACK" and track.GetWidth() < wanted.get(uuid, 0):
+                old[uuid] = track.GetWidth()
+                track.SetWidth(wanted[uuid])
         board.Save(str(path))
-    return len(tracks) - len(clashing)
+        while clashing := {i["uuid"] for v in errors() if drc_key(v) not in known for i in v["items"]} & old.keys():
+            board = pcbnew.LoadBoard(str(path))
+            for track in board.GetTracks():
+                if track.m_Uuid.AsString() in clashing:
+                    track.SetWidth(old.pop(track.m_Uuid.AsString()))
+            board.Save(str(path))
+        return old.keys()
 
-
-
-
+    below_rule = {i["uuid"]: pcbnew.FromMM(float(re.search(r"min width ([\d.]+) mm", v["description"]).group(1)))
+                  for v in errors() if v["type"] == "track_width" for i in v["items"]}
+    widened = set(widen(below_rule)) if below_rule else set()
+    planned = frame.get("power_track_width", 0.3)
+    for width in (planned, 0.875 * planned, 0.75 * planned):
+        widened |= widen({t.m_Uuid.AsString(): pcbnew.FromMM(width) for t in pcbnew.LoadBoard(str(path)).GetTracks()
+                          if t.GetNetname() in frame["power_nets"]})
+    return len(widened)
 
 
 LIBRARY_ONLY_DRC = {"lib_footprint_issues", "lib_footprint_mismatch"}
