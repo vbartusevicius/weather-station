@@ -54,10 +54,9 @@ def render_pcb() -> None:
     tmp = "hardware/build/readme/pcb_panel.png"
     (REPO / tmp).parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(["docker", "compose", "--profile", "hardware", "run", "--rm", "-T", "eda",
-                    (f"kicad-cli pcb render --side top --width 1800 --height 820 --quality high --zoom 1.45 "
-                     f"--background opaque -o {tmp} {PANEL}")], cwd=REPO, check=True, capture_output=True)
+                    (f"kicad-cli pcb render --side top --width 1600 --height 1260 --quality high --zoom 1.3 "
+                     f"--background transparent -o {tmp} {PANEL}")], cwd=REPO, check=True, capture_output=True)
     shutil.copy2(REPO / tmp, OUT / "pcb_panel.png")
-    crop(OUT / "pcb_panel.png", (0.165, 0.12, 0.835, 0.88))
 
 
 def render_web(url: str) -> None:
