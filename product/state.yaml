@@ -9,12 +9,14 @@ portfolio_priority: 1
 stage: P2_EVT_PRE_ORDER
 physical_units_built: 0
 units_sold: 0
-last_pulse_date: "2026-12-28"
-next_action: "Pre-order 7x C3659362 (SCD41), check the JLCPCB placement preview and quote, try one printed bayonet joint, then order 5 EVT sets from the release reviewed on 2026-12-28"
+last_pulse_date: "2026-12-29"
+next_action: "Fix the list in gate-P2_EVT-2026-12-29.md (J1 direction first), repeat the checks for main, panel and case, then pre-order 7x C3659362 (SCD41) and order"
 
 open_blockers:
+  - "Do not order be1491b: main J1 (KF250) would be fitted with its wire holes facing the XIAO"
+  - "Compass heading sign is reversed in the station firmware"
   - "Vendor checkout quotes missing for panel, rain_ring and enclosure plates"
-  - "Stock not checked: TSW-104-08-G-S header, 90 x 2.0 mm EPDM rings, sapphire crystal geometry"
+  - "Not checked: sapphire crystal geometry, cable gland stock and thread length, EU shop for PMSA003I"
   - "Before DVT: zero acoustic D=55 mm measurements in bench/results/ (needs the EVT boards)"
   - "Before DVT: waterproofing T1-T6 physical measurements in bench/results/ (needs the EVT enclosure/boards)"
 digital_polish_check:
@@ -24,7 +26,7 @@ digital_polish_check:
 
 current_gate:
   id: P2_EVT_ORDER_RELEASE
-  readiness: CONDITIONAL_FIX_OWNER_CHECKS_BEFORE_PAYMENT
+  readiness: CONDITIONAL_FIX_J1_BEFORE_ORDER
   criteria:
     pcb_drc_and_release_current:
       status: PASS
@@ -36,8 +38,8 @@ current_gate:
       status: PASS
       evidence: "2026-12-28: station and crown host tests, crown v0.5.1 STM32G431 build and station dev_c6 build passed"
     independent_gate_review:
-      status: REPEAT_FOR_MAIN_AND_CASE
-      evidence: "product/reviews/gate-P2_EVT-2026-12-28.md (CONDITIONAL-FIX: no open FAIL, owner checks before payment); replaces gate-EVT-2026-12-26.md. Written before the 2026-12-29 changes to main and the case: repeat it for these before payment"
+      status: CONDITIONAL_FIX
+      evidence: "product/reviews/gate-P2_EVT-2026-12-29.md: open FAILs are main J1 direction, compass sign and the cable leg name in docs/hardware.md; replaces gate-P2_EVT-2026-12-28.md"
     live_stock_and_sourcing:
       status: PASS
       evidence: "product/orders/stock-jlc-2026-12-28.csv: every ordered JLCPCB line in stock; SCD41 C3659362 is a pre-order (164). Other shops: stock-2026-12-26.csv"
