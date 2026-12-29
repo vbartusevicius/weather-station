@@ -54,9 +54,9 @@ def test_zero_circuit_generator_imports():
 def test_main_and_power_rails_reverse_polarity_uvlo_and_backfeed():
     ng = cs.LibNgSpice.get()
 
-    # A. Nominal +24 V roof input (`main J1.1` = VIN_RAW, `main J1.2` = GND)
+    # A. Nominal +24 V roof input (`main J1.4` = VIN_RAW, `main J1.3` = GND)
     deck = cs.build_extracted_spice_deck(("main", "power"))
-    vin_raw = deck.node("main", "J1", "1")
+    vin_raw = deck.node("main", "J1", "4")
     vin_prot = deck.node("main", "C1", "1")
     vin_adc = deck.node("main", "U3", "1")
     v5 = deck.node("power", "C5", "1")
@@ -66,10 +66,10 @@ def test_main_and_power_rails_reverse_polarity_uvlo_and_backfeed():
     v3_main = deck.node("main", "U3", "12")
     mon_12v = deck.node("main", "U4", "6")       # AIN2: +12V_HEAT / 4
     mon_5v = deck.node("main", "U4", "7")        # AIN3: +5V / 2
-    rs485_a = deck.node("main", "J1", "3")
-    rs485_b = deck.node("main", "J1", "4")
+    rs485_a = deck.node("main", "J1", "2")
+    rs485_b = deck.node("main", "J1", "1")
 
-    # Add 120 Ohm bus termination across J1.3 / J1.4 to verify worst-case terminated RS-485 fail-safe idle margin!
+    # Add 120 Ohm bus termination across J1.2 / J1.1 to verify worst-case terminated RS-485 fail-safe idle margin!
     net_nom = "\n".join(deck.lines + [
         f"V_ROOF {vin_raw} 0 DC 24.0",
         f"R_BUS_TERM {rs485_a} {rs485_b} 120",
@@ -91,7 +91,7 @@ def test_main_and_power_rails_reverse_polarity_uvlo_and_backfeed():
         f"RS-485 terminated idle fail-safe bias {(op[rs485_a] - op[rs485_b]) * 1e3:.1f} mV < 200 mV minimum"
     )
 
-    # B. Reverse-polarity wiring fault (-24 V on roof terminal J1.1): SS16 D2 blocks -24 V (unidirectional TVS D1
+    # B. Reverse-polarity wiring fault (-24 V on roof terminal J1.4): SS16 D2 blocks -24 V (unidirectional TVS D1
     # forward-clamps leakage at ~-0.64 V) and both +5V / +12V_HEAT rails stay at 0 V!
     deck_rev = cs.build_extracted_spice_deck(("main", "power"), extra_lines=[f"V_ROOF {vin_raw} 0 DC -24.0"])
     op_rev = ng.run_op("\n".join(deck_rev.lines), [vin_prot, v5, v12])
@@ -143,11 +143,11 @@ def test_main_and_power_rails_reverse_polarity_uvlo_and_backfeed():
 
 
 def test_main_transient_surge_clamping_below_60v_buck_limit():
-    """Inject a 100 V IEC 61000-4-5 2 Ohm surge pulse into `main J1.1` and verify SMAJ36A clamps `VIN_PROT`
+    """Inject a 100 V IEC 61000-4-5 2 Ohm surge pulse into `main J1.4` and verify SMAJ36A clamps `VIN_PROT`
     strictly below the 60 V TPS54360 maximum rating."""
     ng = cs.LibNgSpice.get()
     deck = cs.build_extracted_spice_deck(("main", "power"))
-    vin_raw = deck.node("main", "J1", "1")
+    vin_raw = deck.node("main", "J1", "4")
     vin_prot = deck.node("main", "C1", "1")
     v5 = deck.node("power", "C5", "1")
 
@@ -225,7 +225,7 @@ def test_mated_heaters_shunts_and_probe_thermostat_trip_and_hysteresis():
         ("main", "power", "probe"),
         ntc_temp_c={("probe", "TH1"): 20.0},
     )
-    vin_raw = deck_warm.node("main", "J1", "1")
+    vin_raw = deck_warm.node("main", "J1", "4")
     ntc_sense = deck_warm.node("main", "U3", "2")
     mon_probe = deck_warm.node("main", "U4", "5")    # AIN1: 1.0 Ohm probe shunt
     co2_gate = deck_warm.node("probe", "U4", "1")

@@ -42,6 +42,7 @@ RAISE = ef.RAISE          # base bay grown by this much; parts above it are buil
 TOP_RAISE = ef.TOP_RAISE  # wind_tunnel deck, struts, crown_base, crown: lifted a further TOP_RAISE (crown-cable gap)
 UPPER = ef.UPPER
 BTN_UP = 10.0             # main board lift (reset button pin lengthened by the same)
+UMBRELLA_RIM_Y = 76.0     # top of the rim round the umbrella's cable window
 UMB = 13.0                # umbrella lift inside the taller bay (clears the main J1 terminal by 1.3 mm)
 
 # Bayonet face seals use standard 90 x 2.0 mm O-rings (EPDM/NBR 70A). The gland floor sits 1.5 mm below the mating
@@ -459,7 +460,11 @@ def build_base(umbrella=True):
     for deg in (0, 90, 180, 270):
         outer_trim = outer_trim.cut(arc_sector_y(56.0 + UMB, 60.5 + UMB, 38.8, 42.0, deg - 5.8, deg + 3.8))
     umbrella_cable_window = box(16.5, 31.5, 56.0 + UMB, 62.5 + UMB, -26.5, -12.5)   # over `main J2/J3` (crown + probe cables)
-    umbrella_shell = umbrella_full.cut(outer_trim).cut(umbrella_cable_window)
+    # a raised rim keeps the water that runs down the cone out of the window
+    window_rim = (box(15.3, 32.7, 58.0 + UMB, UMBRELLA_RIM_Y, -27.7, -11.3)
+                  .intersect(cone_y(58.0 + UMB, UMBRELLA_RIM_Y, 41.5, 41.5))
+                  .cut(cone_y(57.25 + UMB, 60.75 + UMB, 41.9, 0.5)))
+    umbrella_shell = umbrella_full.cut(outer_trim).union(window_rim).cut(umbrella_cable_window)
     if umbrella:   # removable drip canopy (left out for the bay-floor render)
         body = body.union(umbrella_shell)
 
@@ -471,8 +476,8 @@ def add_pm_bed(body):
     """Two sealed duct chambers under the PMSA003I face + floor exit slits, hard-stop pads and two snap hooks:
       - Fan chamber (`x = -35.8..-15.6, z = -3.0..+17.8`) exhausts through 7 floor slits at the rear-left (`z = 9.8..17.4`).
       - Inlet chamber (`x = -34.6..-26.4, z = -15.0..-4.6`) draws through 3 floor slits at the front-left (`z = -14.6..-9.8`).
-      - The chamber walls stop 1.0 mm under the module face: a 1.5 mm closed-cell foam gasket on the wall tops is squeezed
-        to 1.0 mm by the hooks, so the chambers only connect the module openings to the outside air below the base.
+      - The chamber walls stop 1.0 mm under the module face: a 2.0 mm closed-cell foam gasket on the wall tops is squeezed
+        to 1.0-1.4 mm by the hooks, so the chambers only connect the module openings to the outside air below the base.
       - The clamp flange band (`z = -8..+8`, `y < 28`) sits between the two exits under the base: no exhaust recirculation."""
     pm = ef.PM
     top = pm["face_y"] - pm["gasket"]
@@ -488,11 +493,11 @@ def add_pm_bed(body):
     hx0, hx1 = pm["hooks_x"]
     zh, t, lip = pm["z_half"], pm["hook_t"], pm["hook_lip"]
     for sz in (-1.0, 1.0):
-        z_in, z_out = sz * (zh + 0.2), sz * (zh + 0.2 + t)
-        post = box(hx0, hx1, pm["floor_y"] - 0.1, pm["top_y"] + 1.2, min(z_in, z_out), max(z_in, z_out))
-        hook = box(hx0, hx1, pm["top_y"], pm["top_y"] + 1.2, min(sz * (zh - lip), z_out), max(sz * (zh - lip), z_out))
+        z_in, z_out = sz * (zh + pm["hook_gap"]), sz * (zh + pm["hook_gap"] + t)
+        post = box(hx0, hx1, pm["floor_y"] - 0.1, pm["hook_y"] + 1.2, min(z_in, z_out), max(z_in, z_out))
+        hook = box(hx0, hx1, pm["hook_y"], pm["hook_y"] + 1.2, min(sz * (zh - lip), z_out), max(sz * (zh - lip), z_out))
         body = body.union(post).union(hook)
-        if sz > 0:   # the +z post stands 0.2 mm off the fan-chamber wall: joined solid up to the wall top instead of a
+        if sz > 0:   # the +z post stands just off the fan-chamber wall: joined solid up to the wall top instead of a
             #          gap that fuses at random in a powder print (its flexing length then starts at the wall top)
             wall_z = pm["fan"]["z1"] + w
             body = body.union(box(hx0, hx1, pm["floor_y"] - 0.1, top, wall_z - 0.1, z_in + 0.1))

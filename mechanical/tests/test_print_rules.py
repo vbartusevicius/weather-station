@@ -146,7 +146,8 @@ def test_push_in_terminal_j1_is_reachable():
     base = be.build_base()
     body = be.box(j["x0"], j["x1"], j["y0"], j["y1"], j["z0"], j["z1"])
     assert base.intersect(body).val().Volume() < 1e-3
-    y0, y1 = j["y0"] + 2.0, j["y1"] - 1.0
+    # the board clips stand 2.1 mm above the board; the wire entries start about 7 mm up
+    y0, y1 = j["y0"] + 2.1 + 1e-3, j["y1"] - 1.0
     for side in (be.box(j["x1"], j["x1"] + 10.0, y0, y1, j["z0"], j["z1"]), be.box(j["x0"] - 10.0, j["x0"], y0, y1, j["z0"], j["z1"]),
                  be.box(j["x0"], j["x1"], y0, y1, j["z1"], j["z1"] + 10.0), be.box(j["x0"], j["x1"], y0, y1, j["z0"] - 10.0, j["z0"])):
         assert base.intersect(side).val().Volume() < 1e-3, "less than 10 mm free beside J1"

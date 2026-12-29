@@ -94,11 +94,11 @@ def build(gnd, v3, v5, vin_adc, rs485_a, rs485_b):
     sw1[1] += ntc_sense
     sw1[2] += gnd
 
-    # --- RS-485 (SP3485EN-L/TR -> J1 pins 3 A+ / 4 B-): ESP-IDF UART_MODE_RS485_HALF_DUPLEX drives DE from RTS ---
+    # --- RS-485 (SP3485EN-L/TR -> J1 pins 2 A+ / 1 B-): ESP-IDF UART_MODE_RS485_HALF_DUPLEX drives DE from RTS ---
     block("rs485")
     u7 = part("gateway", "SP3485", "SP3485EN-L/TR", FP_SOIC8,
               src(mpn="SP3485EN-L/TR", mfr="MaxLinear", lcsc="C8963",
-                  source="3.3 V half-duplex RS-485 transceiver wired to J1 Pins 3 (A+) and 4 (B-)"),
+                  source="3.3 V half-duplex RS-485 transceiver wired to J1 Pins 2 (A+) and 1 (B-)"),
               ref="U7")
     u7["1"] += rs485_rx   # RO
     u7["2"] += rs485_de   # /RE (low = receive)

@@ -26,11 +26,11 @@ frame:
   connector_labels: { J2: "CROWN", J4: "PM", J5: "POWER" }   # destination board / port, placed next to each connector
   ref_positions: { J3: { x: 16.5, y: 42.4 } }
   silk_labels:
-    # J1 pin labels: J1 is rotated 180 deg, so pin 4 (B-) is on the left and pin 1 (+V) on the right
-    - { text: "B-",  x: 3.35,  y: 14.4, layer: F.SilkS }
-    - { text: "A+",  x: 6.85,  y: 14.4, layer: F.SilkS }
-    - { text: "GND", x: 10.35, y: 14.4, layer: F.SilkS }
-    - { text: "+V",  x: 13.85, y: 14.4, layer: F.SilkS }
+    # J1 pin labels: the wire entries face the y = 0 edge; the labels sit behind the body
+    - { text: "B-",  x: 3.35,  y: 12.9, layer: F.SilkS }
+    - { text: "A+",  x: 6.85,  y: 12.9, layer: F.SilkS }
+    - { text: "GND", x: 10.35, y: 12.9, layer: F.SilkS }
+    - { text: "+V",  x: 13.85, y: 12.9, layer: F.SilkS }
     - { text: "PROBE", x: 15.4, y: 43.7, layer: F.SilkS }   # J3: every spot next to it is under the J4 body
     - { text: "RST",             x: 19.0, y: 10.4, layer: B.SilkS }
 
@@ -42,12 +42,12 @@ heights:
   D2: 2.0
   C1: 1.6
   D5: 2.3
-  U3: 11.0
+  U3: 12.0
   SW1: 1.5
   U7: 1.65
   U5: 0.9
   D4: 1.1
-  J4: 4.5
+  J4: 5.0             # JST ZH, header without its plug
   J5: 4.25
   J2: 4.25
   J3: 4.25
@@ -56,10 +56,27 @@ placement:   # part height the enclosure leaves room for, mm
   front_max_height: 13.5
   back_max_height: 5.0
 
+# Ground returns of the input clamp (D1, C1) and of the power cable (J5) go straight into the In1 plane.
+tracks:
+  - { net: GND, layer: F.Cu, width: 0.8, points: [[29.4, 8.9], [29.4, 12.5]] }
+  - { net: GND, layer: F.Cu, width: 0.6, points: [[29.4, 10.7], [30.4, 10.7]] }
+  - { net: GND, layer: F.Cu, width: 0.4, points: [[28.5, 19.0], [31.2, 19.0]] }
+  - { net: GND, layer: F.Cu, width: 0.4, points: [[28.5, 20.0], [31.2, 20.0]] }
+  - { net: GND, layer: F.Cu, width: 0.4, points: [[28.5, 25.0], [31.2, 25.0]] }
+vias:
+  - { net: GND, at: [29.4, 10.7] }
+  - { net: GND, at: [30.4, 10.7] }
+  - { net: GND, at: [28.5, 19.0] }
+  - { net: GND, at: [31.2, 19.0] }
+  - { net: GND, at: [28.5, 20.0] }
+  - { net: GND, at: [31.2, 20.0] }
+  - { net: GND, at: [28.5, 25.0] }
+  - { net: GND, at: [31.2, 25.0] }
+
 parts:
   # 32 x 52 mm main board on the right half of the base bay (enc x = -0.5..31.5); the PMSA003I lies on the left.
   # --- Front (+y): 4-pole push-in terminal J1 (12-32 V + RS-485) at the front edge, input protection row ---
-  J1:  { x: 8.6,   y: 7.0,   rot: 180, block: power_in, locked: true }
+  J1:  { x: 8.6,   y: 7.0,   rot: 0, block: power_in, locked: true }
   F1:  { x: 10.45,  y: 39.95,   rot: 180,  block: power_in }   # 2920 60 V PTC (7.4 x 5.1 mm)
   D1:  { x: 27.95,  y: 8.9,   rot: 0,  block: power_in }
   D2:  { x: 3.4,  y: 41.95,   rot: 270,  block: power_in }
@@ -106,7 +123,7 @@ parts:
   R19: { x: 16.8,   y: 44.7,  rot: 180,  side: back, block: heater_mon }
   C20: { x: 25.3,   y: 15.45,  rot: 180,  side: back, block: heater_mon }
 
-  U5:  { x: 25.4,   y: 43.75,  rot: 180,   side: back, block: imu }
+  U5:  { x: 25.4,   y: 43.75,  rot: 0,   side: back, block: imu, locked: true }   # x East, y South: the tilt correction expects these axes
   C9: { x: 29.5,   y: 41.8,  rot: 270,   side: back, block: imu }
 
   D4:  { x: 5.8,   y: 13.1,  rot: 90,   side: back, block: rs485 }       # SM712 RS-485 TVS next to J1

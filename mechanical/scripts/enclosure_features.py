@@ -121,7 +121,8 @@ def bbox_centre(comp):
 
 # Plantower PMSA003I particulate module (38.0 x 35.0 x 11.8 mm) lying flat, inlet/fan face DOWN, on the left half of the
 # base bay beside the 32 x 52 mm `main` board (Plantower: inlet/outlet face against the host plane). It rests 6 mm above
-# the floor on two sealed duct chambers (1.5 mm closed-cell foam gasket compressed to 1.0 mm by two snap hooks): the
+# the floor on two sealed duct chambers (2.0 mm closed-cell foam gasket held squeezed by two snap hooks). The hooks leave
+# room for the largest module of the datasheet (38.5 x 35.5 x 12.2 mm); a nominal one rides up to them on the foam. The
 # fan chamber exhausts through floor slits at the rear-left, the inlet chamber draws through slits at the front-left.
 # The clamp flange band (z = -8..+8 under the floor) separates the two exits, so exhaust never loops into the inlet.
 # Seen from below with the openings edge outward (x = -37), the fan sits at +z and the 3x3 inlet grid at -z.
@@ -136,7 +137,8 @@ PM = {
     "inlet_slits": {"xs": [-33.6, -31.2, -28.8], "z0": -20.6, "z1": -9.8},
     "slit_w": 1.2,
     "hooks_x": (-24.0, -16.0), "hook_t": 1.6, "hook_lip": 1.0,    # snap hooks over both z ends of the module
-    "hook_gap": 0.2, "foam": 1.5,                     # hook post 0.2 mm off the module side; uncompressed gasket
+    "hook_gap": 0.35, "foam": 2.0,                    # hook post off the nominal module side; uncompressed gasket
+    "hook_y": 57.3 + 0.4,                             # hook underside: face_y + 12.2 mm, the tallest module
     "pads": [(-5.0, -12.0), (-5.0, 12.0)],                          # hard stops under the inner edge (= face height)
 }
 
@@ -181,10 +183,10 @@ def snap_beams():
     s = SNAP["crown"]
     beams.append({"name": "crown board clips", "t": s["t"], "deflection": s["overlap"],
                   "length": SPEC["boards"]["crown"]["y"] + HOOK_GAP - CROWN_FLOOR_Y, "hook_gap": HOOK_GAP})
-    # PMSA003I hooks clamp the module onto its 1.5 mm foam gasket (squeezed to `gasket` = 1.0 mm): the hook sits on the
-    # module top and the foam's 0.5 mm give is the tolerance compliance
+    # PMSA003I hooks hold the module on its 2.0 mm foam gasket, squeezed to 1.0 mm (tallest module, on the hard stops) up
+    # to 1.4 mm (nominal module, up against the hooks): the foam's give is the tolerance compliance
     beams.append({"name": "PMSA003I duct hooks", "t": PM["hook_t"], "deflection": PM["hook_lip"] + PM["hook_gap"],
-                  "length": PM["top_y"] - (PM["face_y"] - PM["gasket"]), "hook_gap": PM["foam"] - PM["gasket"]})
+                  "length": PM["hook_y"] - (PM["face_y"] - PM["gasket"]), "hook_gap": PM["foam"] - PM["gasket"]})
     for b in beams:
         b["strain"] = cantilever_strain(b["t"], b["deflection"], b["length"])
     return beams

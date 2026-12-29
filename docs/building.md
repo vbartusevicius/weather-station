@@ -84,7 +84,7 @@ Every board folder (and `panel/`) carries the same set; pick by fab house:
 6. Verify by I2C scan/readout rather than visual joint inspection: a missing or non-answering SCD41 must not stop the rest of the station. Firmware publishes `air_quality.co2_ppm` as `null` and the Web UI shows `—`; the regression is `test_pipeline_missing_sensors_publish_null_not_defaults` (`station/tests/unit/test_station/test_main.cpp`).
 
 2. **Weatherproofing Exposed PCBs (`probe`, `dome`, `crown`) & Universal Leg Sealing:**
-   - After assembly and testing, brush or spray a **non-silicone polyurethane or acrylic conformal coating** (`Humiseal 1A33`, `Electrolube URC` or `MG Chemicals 419D` acrylic) across both sides of `probe`, `crown`, and the underside of `dome`.
+   - After assembly and testing, brush or spray a **non-silicone polyurethane or acrylic conformal coating** (`Humiseal 1A33`, `Electrolube URC` or `MG Chemicals 419D` acrylic) across both sides of `main`, `power`, `probe`, `crown`, and the underside of `dome`. Keep it out of all connectors, the `main` `J1` terminal, the XIAO sockets and the `SW1` button.
    - **Universal leg waterproofing (all 4 legs, strictly silicone-free `Sikaflex-291i` PU):** (a) apply `2×` coats of UV-blocking non-silicone PU/acrylic clearcoat on all MJF PA12 surfaces including `Z = 0` mating faces and drain interiors (or `5`-perimeter `100%`-infill ASA + internal epoxy wipe); (b) run a continuous `Ø 1.0 mm` EPDM cord or `Sikaflex-291i` bead in the `Z = 0` perimeter groove around the dry B2B raceway and both `M14` stud bosses, let the cord run out through the leg end faces and trim it flush, **and coat the full `Z = 0` faces of both leg ends (the last `6 mm` at top and bottom) with `Sikaflex-291i`, wiped flush in the O-ring grooves: the cord alone does not stop water that enters the seam beside the O-ring, and the open North nut would let it drip into the station**; (c) pot the `8 mm`-deep upper transducer pigtail water-block well (strip `10 mm` jacket so PU seals individual strands against capillary wicking); (d) apply a continuous `Sikaflex-291i` fillet in the `0.75 mm` front transducer/adapter rim trough, inside the Front Clamping Collar's 4 PU bondline pockets + `0.6 mm` rear sealing chamfer, inside the `Ø 10` adapter's inner front chamfer / `0.35 mm` CTE cushion groove & outer trough (if using `Ø 10` cans — absorbs `0.08 mm` Al/PA12 CTE over `ΔT = 90 K`), and on the last 2 turns of every `M14` nut before torquing (`product/reviews/waterproofing-audit-2026-12-16.md`).
    - **Tighten the `M14` nuts by hand force only:** two opposite `2.2 mm` wide, `0.9 mm` deep slots take an adjustable two-pin spanner (`Ø 2 mm` pins) or a `2 mm` steel strip `17 mm` wide with a central notch `14 mm` wide and `2.5 mm` deep (the stud end stands proud of the slots; cut it deeper where a cable passes). Fit the four bottom nuts from below **before** the pagoda goes on, and the four top nuts from above **before** the crown board goes in.
    - **Keep-Out Windows (`F.SilkS` / `B.SilkS` boxes marked on the boards):** Keep conformal coating **OFF** the optical/gas/pressure apertures of `SHT40` (`probe U3`), `SCD41` (`probe U1`), `SGP41` (`probe U2`), `BMP585` (`probe U5`), `LTR-390UV` (`dome U1`), `TSL25911FN` (`dome U2`), `GUVB-C31SM` (`dome U3`), and the connector pins (`J1..J11`).
@@ -108,8 +108,13 @@ Every board folder (and `panel/`) carries the same set; pick by fab house:
 | Transducers ×4 | crown `J2..J5` JST SH 2-pin (`SHR-02V-S-B`) | pigtail; feed the crimped wires through the `Ø 3.4 mm` floor hole first, then push them into the housing (the housing does not pass) | 1 = A, 2 = B (driven differentially, neither is ground; keep all four the same way round) |
 | Rain ring cable | crown `J6` ↔ `rain_ring J1`, JST SH 2-pin (`SHR-02V-S-B` both ends) | `60 mm` twisted | 1 = `PIEZO_IN`, 2 = `GND`; combines all 4× `CEB-27D44` discs via the `rain_ring` `B.Cu` open C-arc pair |
 
-* **XIAO:** flash it over USB **before** plugging it into its sockets (`main J1` blocks the USB-C plug), with the header
-  pins cut to `3–4 mm`. Later updates go over Wi-Fi.
+* **XIAO:** cut the header pins to `3–4 mm` and flash it over USB **before** `main` goes into the case: its USB-C socket
+  faces away from `J1` and cannot be reached there. Later updates go over Wi-Fi.
+* **Antenna:** plug the U.FL antenna (`C152350`) into the XIAO **before** seating it in its sockets. The firmware always uses
+  the external antenna, so without it Wi-Fi hardly works. Stick the antenna to the inner bay wall above the umbrella, away
+  from `main`.
+* **Cable gland:** LAPP `S2507` for a cable of `Ø 3.5–7 mm`, with the brass locknut `52103000` (`15 mm` across flats). The
+  `17 mm` plastic locknut does not fit the hex seat.
 * **Dome riser:** crown `J10` and dome `J1` are the same socket, joined by a loose `1 × 4` pin header with its pins cut to
   `4.0–4.5 mm` on both sides. The sockets are **not keyed**: put dome `J1` pin 1 over crown `J10` pin 1 and check
   `3V3`–`GND` with a meter before power-up. Turned round, `3V3` meets `SCL`.
@@ -131,9 +136,16 @@ Every board folder (and `panel/`) carries the same set; pick by fab house:
 
 ### 5. Final Assembly Order
 
+**Directions:** everything follows the North leg, the one with the open nut and the crown cable. Turn the `crown` board so that
+its silkscreen **N** points to that leg, and the **N** of `rain_ring` to the N of `crown`. The boards also fit turned by 90°,
+and the wind direction would then be wrong. The lock marks of base, pagoda and `wind_tunnel` stand in one line. The three
+bayonet joints lock **counter-clockwise** seen from above; the M22 and M14 threads are normal right-hand threads.
+
 The order matters: some parts only pass before the next one is fitted. Dry-fit every joint without sealant first.
 
-1. **Base:** fit the reset button and the cable gland with the supply cable, then `power` and `main` with the power jumper and the PM sensor, then clip in the umbrella.
+1. **Base:** fit the reset button and the cable gland with the supply cable. Then fit `power` and `main` with the power
+   jumper, wire `J1` (its wire holes face the edge of the board) and fit the PM sensor on its `2.0 mm` foam. Leave the
+   umbrella out until step 7.
 2. **Probe:** plug the probe jumper into `probe` `J1`, close the two sleeve halves around the board, and lower the sleeve
    into the pagoda's **bottom deck from above**, before stacking the louver plates (it does not pass from below). Put the
    `21 × 1.5 mm` ring on it and screw it in, about three turns.
@@ -145,6 +157,9 @@ The order matters: some parts only pass before the next one is fitted. Dry-fit e
    four top nuts. Then clip in the `crown` board and plug in its cables.
 6. **Join `wind_tunnel` to the pagoda:** put a `90 × 2.0 mm` ring in the groove of the lower part (also in steps 7 and 8), run the crown cable down the rear conduit of the probe sleeve, push down, and turn
    until it clicks.
-7. **Join the pagoda to the base:** hold the pagoda just above the base, plug the crown cable into `main` `J2` and the probe
-   jumper into `main` `J3` through the umbrella window, push the slack into the base bay, push down, and turn until it clicks.
+7. **Join the pagoda to the base:** hold the pagoda just above the base and pass the crown cable and the probe jumper through
+   the window of the loose umbrella. Plug them into `main` `J2` and `J3`, and loop the slack **below** both sockets, so that water
+   on a cable drips off before it reaches them. Clip the umbrella in, push the pagoda down, and turn until it clicks.
 8. **Cover:** fit the dome riser and `dome`, plug in the rain cable, and lock the crown lid.
+9. **Mast:** put the top `M6` clamp bolt on the east side in from the cradle side (head next to the reset button hole, nut on the
+   clamp). From the other side its tip blocks the pen that presses the reset button.

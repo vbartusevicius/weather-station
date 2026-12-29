@@ -48,7 +48,7 @@ API: `GET /api/calibration` (status), `POST /api/calibration {"cmd": "start" | "
 
 Mark the **N barrel** once during assembly. The crown board's one large cut corner (NE) carries a silk **N ↑**:
 with that corner top-right (seen from above) the barrel at the top is N, and its transducer plugs into `J2`
-(silkscreen **N**). The four posts on the diagonals are struts. A paint dot on the outside of that barrel is what
+(silkscreen **N**). The four legs stand at N, E, S and W and carry the transducers. A paint dot on the outside of that barrel is what
 steps 1, 2 and 5 refer to. A station reboot cancels a running
 session (the rain-gauge comparison then starts again). The sections below remain the lab / commissioning procedure;
 where both exist, the lab reference is the better one.

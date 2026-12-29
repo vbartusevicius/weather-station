@@ -194,11 +194,50 @@ void test_ultrasonic_auto_north_and_tilt_compensation(void) {
     const TofQuad north_rel{152.0F, 168.6F, 160.3F, 160.3F};
     ImuCompassReading imu{};
     imu.mag_x_ut = 20.0F;
-    imu.mag_y_ut = 0.0F;  // Rotated +90 deg East
+    imu.mag_y_ut = 0.0F;  // N mark turned to the East: magnetic North towards the W mark, the chip's x axis
     const auto s = UltrasonicWindSolver::solve(north_rel, imu);
     TEST_ASSERT_TRUE(s.valid);
     TEST_ASSERT_FLOAT_WITHIN(1.0F, 90.0F, s.north_offset_deg);
     TEST_ASSERT_FLOAT_WITHIN(1.5F, 90.0F, s.direction_deg);
+}
+
+// What the two chips read in a station whose N mark points to `heading`, leaning over towards its E and N marks.
+// Board positions (test_compass_and_accelerometer_axes): compass x West, y North, z down; accelerometer x East,
+// y South, z down.
+static ImuCompassReading mounted_sensors(float heading_deg, float lean_east_deg, float lean_north_deg) {
+    constexpr float kRad = 3.14159265F / 180.0F;
+    constexpr float kHorizontalUt = 17.0F;
+    constexpr float kUpUt = -48.0F;  // the field points down in Europe
+    struct Axes { float east, north, up; };
+    const auto lean = [&](const Axes& v) {
+        const float ce = std::cos(lean_east_deg * kRad), se = std::sin(lean_east_deg * kRad);
+        const float cn = std::cos(lean_north_deg * kRad), sn = std::sin(lean_north_deg * kRad);
+        const Axes a{v.east * ce - v.up * se, v.north, v.east * se + v.up * ce};
+        return Axes{a.east, a.north * cn - a.up * sn, a.north * sn + a.up * cn};
+    };
+    const Axes field = lean({-kHorizontalUt * std::sin(heading_deg * kRad),
+                             kHorizontalUt * std::cos(heading_deg * kRad), kUpUt});
+    const Axes gravity = lean({0.0F, 0.0F, 1.0F});
+    ImuCompassReading imu{};
+    imu.mag_x_ut = -field.east;
+    imu.mag_y_ut = field.north;
+    imu.mag_z_ut = -field.up;
+    imu.accel_x_g = gravity.east;
+    imu.accel_y_g = -gravity.north;
+    imu.accel_z_g = -gravity.up;
+    return imu;
+}
+
+void test_heading_of_the_mounted_sensors_level_and_leaning(void) {
+    for (const float heading : {0.0F, 45.0F, 90.0F, 180.0F, 270.0F}) {
+        for (const float lean_east : {0.0F, 4.0F, -4.0F}) {
+            for (const float lean_north : {0.0F, 4.0F, -4.0F}) {
+                const float got =
+                    UltrasonicWindSolver::compute_north_heading_deg(mounted_sensors(heading, lean_east, lean_north));
+                TEST_ASSERT_FLOAT_WITHIN(1.0F, 0.0F, std::remainder(got - heading, 360.0F));
+            }
+        }
+    }
 }
 
 void test_wmo_wind_3s_gust_10min_mean_and_direction_across_north(void) {
@@ -1809,6 +1848,7 @@ int main(void) {
     RUN_TEST(test_ultrasonic_soft_wind_and_cycle_slip_lock_up_to_60ms);
     RUN_TEST(test_ultrasonic_cardinal_directions_and_sound_cancellation);
     RUN_TEST(test_ultrasonic_auto_north_and_tilt_compensation);
+    RUN_TEST(test_heading_of_the_mounted_sensors_level_and_leaning);
     RUN_TEST(test_wmo_wind_3s_gust_10min_mean_and_direction_across_north);
     RUN_TEST(test_haptic_rain_rolling_rate_event_and_daily);
     RUN_TEST(test_meteorological_formulas);

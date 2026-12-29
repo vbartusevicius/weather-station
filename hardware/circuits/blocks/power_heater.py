@@ -35,16 +35,16 @@ def build(gnd):
     for n in (vin_raw, vin_fused, vin_prot, v5, heat5):
         power_flag(n)
 
-    # --- 4-pole push-in terminal J1 (1=VIN+ Red, 2=GND Black, 3=RS485_A+ White, 4=RS485_B- Yellow) ---
+    # --- 4-pole push-in terminal J1 (1=RS485_B- Yellow, 2=RS485_A+ White, 3=GND Black, 4=VIN+ Red) ---
     block("power_in")
     j1 = part("Connector", "Screw_Terminal_01x04", "12-32V + RS485", TERM_KF250_4P,
               src(mpn="KF250-3.5-4P-1", mfr="Cixi Kefa Elec", lcsc="C475156",
-                  source="4-pole 3.5 mm push-in spring terminal (1:VIN+ Red, 2:GND Black, 3:RS485_A+ White, 4:RS485_B- Yellow)"),
+                  source="4-pole 3.5 mm push-in spring terminal (1:RS485_B- Yellow, 2:RS485_A+ White, 3:GND Black, 4:VIN+ Red)"),
               ref="J1")
-    j1[1] += vin_raw
-    j1[2] += gnd
-    j1[3] += rs485_a
-    j1[4] += rs485_b
+    j1[1] += rs485_b
+    j1[2] += rs485_a
+    j1[3] += gnd
+    j1[4] += vin_raw
 
     f1 = part("Device", "Polyfuse", "1.1A", FUSE2920,
               src(mpn="2920L110/60MR", mfr="Littelfuse", lcsc="C315903",

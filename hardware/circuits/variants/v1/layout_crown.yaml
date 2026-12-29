@@ -108,10 +108,6 @@ parts:
   J9:  { x: 38.5, y: 21.5, rot: 180, block: rain_afe, locked: true }      # piezo SE
   J11: { x: 9.0,  y: 44.0, rot: 0,   block: aux_heat, locked: true }
 
-  U6:  { x: 29.89, y: 38.0, rot: 0,   block: compass }
-  C34: { x: 26.1, y: 38.0, rot: 90,  block: compass }              # MMC5983MA CAP 10 uF, next to pin 10
-  C29: { x: 32.91, y: 38.0, rot: 90,  block: compass }
-
   # Lightning: antenna at the SW edge (copper keep-out on all layers), AS3935 beside it
   L1:  { x: 13.0, y: 6.5,  rot: 0,   block: lightning }
   U9:  { x: 12.5, y: 13.5, rot: 0,   block: lightning }
@@ -175,6 +171,11 @@ parts:
   C2:  { x: 44.0, y: 17.5, rot: 0,   side: back, block: crown_power }
   C13: { x: 42.38, y: 30.0, rot: 90,  side: back, block: us_tx }
   R17: { x: 44.67, y: 30.0, rot: 90,  side: back, block: us_tx }
+
+  # On the underside: the firmware expects x West and y North, which a chip on top cannot give in any rotation
+  U6:  { x: 29.5, y: 41.4, rot: 180,  side: back, block: compass, locked: true }
+  C34: { x: 26.6, y: 41.2, rot: 270,  side: back, block: compass }   # MMC5983MA CAP 10 uF, next to pin 10
+  C29: { x: 32.4, y: 41.4, rot: 270,  side: back, block: compass }
 
   # 47k + 10 nF receive coupling right under their transducer connectors (one RX net per channel crosses the board)
   R5:  { x: 28.21, y: 45.5, rot: 0,   side: back, block: us_rx }   # N (under J2)

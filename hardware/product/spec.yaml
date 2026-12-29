@@ -198,7 +198,7 @@ terminals:
     poles: 4
     pitch: 3.5
     type: push-in-spring (Cixi Kefa KF250-3.5-4P-1, C475156)
-    labels: [VIN_12_32V, GND, RS485_A, RS485_B]
+    labels: [RS485_B, RS485_A, GND, VIN_12_32V]
   pm_sensor:
     board: main
     poles: 6

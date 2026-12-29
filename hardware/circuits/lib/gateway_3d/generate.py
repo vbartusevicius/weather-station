@@ -87,12 +87,13 @@ def make_sot23():
     _export_asm("AOS_AO3400A_SOT-23", [(_box(1.3, 2.9, 1.0, (0, 0, 0.1)), C_CHARCOAL), (_merged(leads), C_SILVER)])
 
 
-def make_top_entry_header(name: str, poles: int, pitch: float, size: tuple[float, float, float]):
-    """JST SMT header, mating face up: open shroud with its pins."""
+def make_top_entry_header(name: str, poles: int, pitch: float, size: tuple[float, float, float], centre_y: float = 0.0):
+    """JST SMT header, mating face up: open shroud with its pins. `centre_y`: body centre from the footprint origin."""
     w, d, h = size
     shroud = _box(w, d, h).cut(_box(w - 1.0, d - 1.2, h - 0.8, (0, 0, 0.8)))
     pins = [_box(0.3, 0.3, h - 1.2, (pitch * (k - (poles - 1) / 2), 0, 0.8)) for k in range(poles)]
-    _export_asm(name, [(shroud, C_IVORY), (_merged(pins), C_SILVER)])
+    at = (0, centre_y, 0)
+    _export_asm(name, [(shroud.translate(at), C_IVORY), (_merged(pins).translate(at), C_SILVER)])
 
 
 def make_scd41():
@@ -110,14 +111,18 @@ def make_smd_header():
 
 
 def make_kf250():
-    """Kefa KF250-3.5-4P push-in terminal: wire entries in front (-y), release levers in the top."""
-    w, d, h = 15.5, 12.0, 11.0
+    """Kefa KF250-3.5-4P push-in terminal (datasheet side view, C475156): the wires enter the sloped front (-y) at
+    45 degrees. The body reaches 7.3 mm in front of the pad centre and only 4.7 mm behind it."""
+    back, centre_x, width = 4.7, -0.15, 15.6
+    profile = [(0, 0), (12.0, 0), (12.0, 7.25), (7.75, 11.7), (1.9, 11.7), (0, 9.2)]   # (depth from the back, height)
+    body = (cq.Workplane("YZ").polyline([(back - depth, z) for depth, z in profile]).close()
+            .extrude(width / 2, both=True).translate((centre_x, 0, 0)))
     axes = [3.5 * (k - 1.5) for k in range(4)]
-    body = _box(w, d, h)
+    entry = cq.Workplane("XY").circle(1.3).extrude(6.0, both=True).rotate((0, 0, 0), (1, 0, 0), 45)
     for x in axes:
-        body = body.cut(_box(2.2, 3.0, 2.8, (x, -d / 2 + 1.5, 3.0))).cut(_box(2.2, 4.0, 1.0, (x, 1.5, h - 1.0)))
-    levers = [_box(2.0, 3.8, 0.9, (x, 1.5, h - 1.0)) for x in axes]
-    _export_asm("TerminalBlock_Kefa_KF250-3.5-4P", [(body, C_GREEN_TERM), (_merged(levers), C_WHITE)])
+        body = body.cut(entry.translate((x, back - 9.4, 9.9)))
+    levers = [_box(2.4, 2.7, 3.3, (x, back - 3.45, 10.0)) for x in axes]
+    _export_asm("TerminalBlock_Kefa_KF250-3.5-4P", [(body.cut(_merged(levers)), C_GREEN_TERM), (_merged(levers), C_WHITE)])
 
 
 def make_antenna():
@@ -182,8 +187,9 @@ def make_xiao(socket_height: float = 5.0):
     antenna = block(7.0, 1.6, 0.03, 0, -d / 2 + 0.7 + 0.1, pcb)
 
     strip = header + socket_height
-    plastic = [block(2.5, 17.8, z, x, 0, z0) for x in (-7.62, 7.62)
-               for z, z0 in ((header - 0.05, -header + 0.05), (socket_height, -strip))]
+    header_width, socket_width = 2.5, 3.05   # socket: Samtec CES
+    plastic = [block(across, 17.8, z, x, 0, z0) for x in (-7.62, 7.62)
+               for across, z, z0 in ((header_width, header - 0.05, -header + 0.05), (socket_width, socket_height, -strip))]
     pins = [block(0.64, 0.64, pcb + 0.8, x, y, 0) for x in (-7.62, 7.62) for y in pin_y]
     parts = [(board, C_BLACK_PCB), (merged([*pads, *edges, *pins, antenna]), C_GOLD),
              (merged([shield, *plungers]), C_SHIELD), (usb, C_ALU),
@@ -200,7 +206,7 @@ def main():
     make_gull_wing("ON_LM393DR2G_SOIC-8", 8, 1.27, 6.0, (3.9, 4.9, 1.65))
     make_gull_wing("TI_ADS1115_VSSOP-10", 10, 0.5, 4.9, (3.0, 3.0, 1.1))
     make_sot23()
-    make_top_entry_header("JST_B6B-ZR-SM4-TF", 6, 1.5, (12.0, 4.6, 4.5))
+    make_top_entry_header("JST_B6B-ZR-SM4-TF", 6, 1.5, (12.0, 3.7, 5.0), centre_y=0.91)
     make_top_entry_header("JST_BM02B-SRSS-TB", 2, 1.0, (4.0, 2.9, 4.25))
     make_scd41()
     make_smd_header()

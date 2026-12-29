@@ -108,7 +108,7 @@ def assembly_parts(variant, spec, parts):
             "item": "MCU module (hand-fitted into sockets)",
             "qty": len(hand_by_mpn["102010636"]["locs"]),
             "part": "Seeed Studio XIAO ESP32C6 (SKU 113991254, plus two 1x7 2.54 mm pin headers) or Pre-Soldered (SKU 102010636)",
-            "description": f"ESP32-C6 module; plugs into two 5.08 mm sockets ({locs}). Cut the header pins to 3-4 mm below their plastic body. Flash it over USB before plugging it in: main J1 blocks the USB-C plug",
+            "description": f"ESP32-C6 module; plugs into two 5.08 mm sockets ({locs}). Cut the header pins to 3-4 mm below their plastic body. Flash it over USB before main goes into the case, where the USB-C socket cannot be reached. Plug the antenna into its U.FL socket before seating it",
             "source": "Plain: Seeed Studio / Antratek in stock; pre-soldered: Digi-Key 1597-102010636-ND out of stock (checked 2026-12-28)",
         })
         items.append({
@@ -215,7 +215,7 @@ def assembly_parts(variant, spec, parts):
     items.append({
         "item": "PMSA003I harness + duct gasket",
         "qty": 1,
-        "part": "Samtec FFSD-05-D-06.00-01-N (2x5 1.27 mm Tiger Eye IDC ribbon, 152.4 mm, 30 AWG; cut off one end) + JST ZHR-6 at the main J4 end; 1.5 mm closed-cell EPDM foam strip (1.2 mm wide, on the duct chamber wall tops)",
+        "part": "Samtec FFSD-05-D-06.00-01-N (2x5 1.27 mm Tiger Eye IDC ribbon, 152.4 mm, 30 AWG; cut off one end) + JST ZHR-6 at the main J4 end; 2.0 mm closed-cell EPDM foam strip (1.2 mm wide, on the duct chamber wall tops)",
         "description": "Harness: keep the IDC socket on the module, cut the other end and crimp four ribbon wires into the ZHR-6 (JST SZH-003T-P0.5, 28-32 AWG): J4 pin 1 +5V -> wire 1 (VCC), pin 2 GND -> wire 3 (GND), pin 3 SDA -> wire 9, pin 4 SCL -> wire 7; cut wires 2, 4, 5, 6, 8, 10 back (module pins 1/2 and 3/4 are the same supply pins; 5/10 RESET/SET and 6/8 stay open: internal pull-ups)",
         "source": "Samtec FFSD-05-D-06.00-01-N stock 4578, $11.37 qty1 (exact 150 mm FFSD-05-D-05.91-01-N out of stock, checked 2026-12-26) / LCSC (ZHR-6, crimps) / foam: local hardware",
     })
@@ -253,9 +253,9 @@ def assembly_parts(variant, spec, parts):
     items.append({
         "item": "IP68 Waterproof Compression Cable Gland (M12x1.5 / PG7)",
         "qty": 1,
-        "part": "LAPP SKINTOP SLR-M 12x1.5 BK with locknut (S2607; IP68, cable Ø 3.5-7 mm, black)",
-        "description": "Mounts in the single center Ø 12.2 mm bulkhead hole of base.stl (locknut seats in the 15.4 mm internal hex recess; knurled compression dome sits inside the Ø 26 mm protected upper mast chamber above the pole stop). The dome nut reaches below the pole stop into the mast: the mast must be a hollow tube with >= 18 mm inside diameter (e.g. 33.7 x 3.2 mm steel pipe, ID 27.3 mm) and the supply / RS-485 cable runs down inside it",
-        "source": "Mouser 58-S2607 (100 in stock, checked 2026-10-29)",
+        "part": "LAPP SKINTOP SL-M 12x1.5 black (S2507; IP68, cable Ø 3.5-7 mm) + LAPP SKINDICHT SM-M 12x1.5 brass locknut (52103000; 15 mm across flats, 3 mm thick). Not S2607: it clamps only up to Ø 5 mm. For a cable of Ø 1-5 mm take S2607 instead",
+        "description": "Mounts in the single center Ø 12.2 mm bulkhead hole of base.stl (the brass locknut seats in the 15.4 mm internal hex recess, the 17 mm plastic one does not fit; knurled compression dome sits inside the Ø 26 mm protected upper mast chamber above the pole stop). The dome nut reaches below the pole stop into the mast: the mast must be a hollow tube with >= 18 mm inside diameter (e.g. 33.7 x 3.2 mm steel pipe, ID 27.3 mm) and the supply / RS-485 cable runs down inside it",
+        "source": "Digi-Key S2507 (in stock on several regional sites, 2026-12-29); locknut 52103000: Buerklin 12H6880, stock not checked",
     })
     items.append({
         "item": "2.4 GHz U.FL (IPEX-1) Flexible PCB Dipole Antenna (dual-band parts also fit; the ESP32-C6 uses 2.4 GHz only)",

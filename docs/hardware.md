@@ -190,7 +190,7 @@ Bolted 5-plate Stevenson radiation shield (`y = 66.9..123.9 mm`). Clamped by 4×
 
 **Files:** [`wind_tunnel.stl`](../hardware/releases/v1/enclosure/wind_tunnel.stl) · [`wind_tunnel.step`](../hardware/releases/v1/enclosure/wind_tunnel.step)
 
-Convex `15°` anti-multipath wind-tunnel floor deck (`y = 120.6..135.4 mm`, no reflector heater PCB). Locks onto `pagoda.stl` via an 8-lug internal Push-Turn-Click bayonet whose skirt leaves a `10.4 mm` service gap above the pagoda deck, deflects off-axis ultrasonic rays outward to eliminate floor multipath, sheds snow/rain naturally, and carries four keyed `M14` leg sockets at N/E/S/W (`r = 33.2 mm`, clear of the `45°` pagoda M6 bolts) so the crown cable passes straight from `probe_sleeve_back` up through the South (`270°`) universal leg.
+Convex `15°` anti-multipath wind-tunnel floor deck (`y = 120.6..135.4 mm`, no reflector heater PCB). Locks onto `pagoda.stl` via an 8-lug internal Push-Turn-Click bayonet whose skirt leaves a `10.4 mm` service gap above the pagoda deck, deflects off-axis ultrasonic rays outward to eliminate floor multipath, sheds snow/rain naturally, and carries four keyed `M14` leg sockets at N/E/S/W (`r = 33.2 mm`, clear of the `45°` pagoda M6 bolts) so the crown cable passes straight from `probe_sleeve_back` up through the North (`270°`) universal leg.
 <br clear="right">
 
 </details>

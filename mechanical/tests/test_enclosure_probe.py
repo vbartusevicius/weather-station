@@ -187,6 +187,10 @@ def test_boards_clear_enclosure_and_threads_truly_mesh():
     finger = be.cone_y(be.MAST_Y0, 26.9, 5.0, 5.0).translate((bx, 0, bz))   # a finger or pen from below, Ø 10 mm
     for name, part in (("mast clamp", be.build_mast_clamp()), ("mast cradle", base)):
         assert part.intersect(finger).val().Volume() < 1e-3, f"the {name} covers the reset button"
+    top_bolt_head = (be.cone_y(8.0, 14.0, 6.0, 6.0).rotate((0, 0, 0), (1, 0, 0), 90)
+                     .translate((25.5, be.CLAMP_BOLT_YS[-1], 0)))   # M6 head and washer, cradle side
+    pen = be.cone_y(be.MAST_Y0, 26.9, 2.0, 2.0).translate((bx, 0, bz))
+    assert top_bolt_head.intersect(pen).val().Volume() < 1e-3, "the clamp bolt head covers the reset button"
 
     #    - The North (270-deg) cable leg's dry B2B channel (x = 32.2..36.2 -> centred on the M14 stud at r = 33.2 mm)
     #      has an unobstructed vertical wire path past the `crown` PCB's North notch (from the crown_base floor
@@ -198,9 +202,17 @@ def test_boards_clear_enclosure_and_threads_truly_mesh():
     assert plates["crown"].intersect(n_wire_column).val().Volume() < 1e-3
 
 
+def test_umbrella_window_has_a_rim_against_running_water():
+    """Water on the cone meets a closed rim before the cable window: every side towards the axis stands proud of the cone."""
+    umbrella = be.build_base().cut(be.build_base(umbrella=False))
+    for x0, x1, z0, z1 in ((15.4, 16.4, -26.4, -12.6), (16.6, 31.4, -12.4, -11.4)):
+        rim = be.box(x0, x1, 74.5, be.UMBRELLA_RIM_Y - 0.1, z0, z1)
+        assert abs(umbrella.intersect(rim).val().Volume() - rim.val().Volume()) < 0.05, "gap in the rim"
+
+
 def test_pm_bed_ducts_take_outside_air_only():
     """Flat face-down PMSA003I beside `main`: the module clears the base, the main board and its parts; it is held by the
-    hooks against the hard-stop pads (gasket squeezed to 1.0 mm); both duct chambers are closed walls under the module
+    hooks above the hard-stop pads, also at its largest datasheet size; both duct chambers are closed walls under the module
     face whose only openings are floor slits to the outside air below the base, on opposite sides of the clamp flange
     band; the chambers never reach the bay grilles."""
     pm = ef.PM
@@ -214,8 +226,11 @@ def test_pm_bed_ducts_take_outside_air_only():
     for b in ef.part_boxes():
         if b["board"] == "main":
             assert mod.intersect(be.box(b["x0"], b["x1"], b["y0"], b["y1"], b["z0"], b["z1"])).val().Volume() < 1e-3, b["ref"]
-    # held: hooks overlap the module top when it is lifted 0.3 mm; pads touch its face when pushed down 0.1 mm
-    assert base.intersect(mod.translate((0, 0.3, 0))).val().Volume() > 1.0
+    x_mid = (pm["x0"] + pm["x1"]) / 2
+    largest = be.box(x_mid - 35.5 / 2, x_mid + 35.5 / 2, pm["face_y"], pm["face_y"] + 12.2, -38.5 / 2, 38.5 / 2)
+    assert base.intersect(largest).val().Volume() < 1e-3, "the largest module of the datasheet does not fit"
+    # held: hooks overlap the module top when it is lifted 0.5 mm; pads touch its face when pushed down 0.1 mm
+    assert base.intersect(mod.translate((0, 0.5, 0))).val().Volume() > 1.0
     assert base.intersect(mod.translate((0, -0.1, 0))).val().Volume() > 0.1
 
     top = pm["face_y"] - pm["gasket"]

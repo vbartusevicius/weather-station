@@ -835,6 +835,31 @@ def _derive_i2c_devices(board: str) -> list[tuple[str, str, int]]:
     return found
 
 
+def _pad_group_direction(board: str, ref: str, pins: tuple[str, ...]) -> tuple[int, int]:
+    """Side of the part (x East, y North, seen from above) on which these pads lie."""
+    fp = load_routed_pcb(board).FindFootprintByReference(ref)
+    centre = fp.GetPosition()
+    pads = [p.GetPosition() for p in fp.Pads() if p.GetNumber() in pins]
+    dx = sum(p.x - centre.x for p in pads) / len(pads)
+    dy = -sum(p.y - centre.y for p in pads) / len(pads)
+    return (round(dx / max(abs(dx), abs(dy))), round(dy / max(abs(dx), abs(dy))))
+
+
+def test_compass_and_accelerometer_axes():
+    """The heading formula of the station firmware expects compass x West / y North and accelerometer x East / y South."""
+    # MMC5983MA datasheet p. 20 (top view): x points to the side of pins 5-8, y to the side of pins 9-12
+    assert _pad_group_direction("crown", "U6", ("5", "6", "7", "8")) == (-1, 0)
+    assert _pad_group_direction("crown", "U6", ("9", "10", "11", "12")) == (0, 1)
+    # LSM6DS3TR-C datasheet figure 1: x points to the side of pins 8-11, y to the side of pins 12-14
+    assert _pad_group_direction("main", "U5", ("8", "9", "10", "11")) == (1, 0)
+    assert _pad_group_direction("main", "U5", ("12", "13", "14")) == (0, -1)
+
+
+def test_roof_terminal_wires_enter_from_the_board_edge():
+    """KF250-3.5 (C475156): pads 2 and 4 are on the wire side, which must face the y = 0 edge and not the XIAO."""
+    assert _pad_group_direction("main", "J1", ("2", "4")) == (0, -1)
+
+
 @pytest.mark.parametrize("dome_board", ("dome", "dome_legacy"))
 def test_non_swapped_buses_and_unique_i2c_addresses(dome_board: str):
     """Verify I2C SDA/SCL continuity, pull-ups and unique 7-bit addresses across the whole station, plus non-swapped
@@ -862,9 +887,9 @@ def test_non_swapped_buses_and_unique_i2c_addresses(dome_board: str):
                 pullups[bus] = main_bom[ref]["Value"]
     assert pullups == {"I2C_SDA": "2k2", "I2C_SCL": "2k2"}, f"missing/wrong I2C pull-ups on main: {pullups}"
 
-    # Verify RS-485 terminal J1 polarity & fail-safe bias: J1.3=RS485_A (pulled to +3V3), J1.4=RS485_B (pulled to GND).
+    # Verify RS-485 terminal J1 polarity & fail-safe bias: J1.2=RS485_A (pulled to +3V3), J1.1=RS485_B (pulled to GND).
     j1_pads = {p.GetNumber(): p.GetNetname() for p in main_pcb.FindFootprintByReference("J1").Pads() if p.GetNumber()}
-    assert j1_pads == {"1": "VIN_RAW", "2": "GND", "3": "RS485_A", "4": "RS485_B"}, f"main J1 wrong pinout: {j1_pads}"
+    assert j1_pads == {"1": "RS485_B", "2": "RS485_A", "3": "GND", "4": "VIN_RAW"}, f"main J1 wrong pinout: {j1_pads}"
     r_nets = [
         ({p.GetNetname() for p in fp.Pads() if p.GetNumber()}, main_bom[fp.GetReference()]["Value"])
         for fp in main_pcb.Footprints() if ref_prefix(fp.GetReference()) == "R"
