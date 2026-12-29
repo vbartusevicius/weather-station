@@ -1842,6 +1842,14 @@ void test_trends_records_windrose_and_exports(void) {
     TEST_ASSERT_TRUE(csv.find("1970-01-01 03:40,10.00,10.00,10.00,0.40\n") != std::string::npos);   // minute 100 + 2 h
 }
 
+void test_pm25_aqi_reaches_500_at_the_2024_epa_limit() {
+    // 40 CFR 58 Appendix G (2024), table 2 and footnote 4: AQI 301 starts at 225.5 ug/m3, AQI 500 is 325.4 ug/m3
+    TEST_ASSERT_EQUAL_UINT16(300, AirQualityEvaluator::compute_pm25_aqi(225.4F));
+    TEST_ASSERT_UINT16_WITHIN(1, 400, AirQualityEvaluator::compute_pm25_aqi(275.4F));
+    TEST_ASSERT_EQUAL_UINT16(500, AirQualityEvaluator::compute_pm25_aqi(325.4F));
+    TEST_ASSERT_EQUAL_UINT16(500, AirQualityEvaluator::compute_pm25_aqi(400.0F));
+}
+
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_ultrasonic_zero_wind_and_virtual_temp);
@@ -1882,5 +1890,6 @@ int main(void) {
     RUN_TEST(test_quality_flags_and_station_health);
     RUN_TEST(test_lightning_seismic_health_rs485_decode_and_mqtt_topic);
     RUN_TEST(test_trends_records_windrose_and_exports);
+    RUN_TEST(test_pm25_aqi_reaches_500_at_the_2024_epa_limit);
     return UNITY_END();
 }
