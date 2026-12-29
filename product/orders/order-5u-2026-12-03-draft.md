@@ -81,13 +81,13 @@ Quantities below are the qty-5 +2 spare need unless noted. Live details and sour
 
 ## 4. Harnesses, fasteners, seals, enclosure, optics
 
-- Crown cable `main J2 ↔ crown J1`: 300 mm, 12-conductor **30 AWG**, bundled OD ≤ 3.2 mm, JST SH `SHR-12V-S-B` both ends. Crimp one end only after threading through the South leg/conduit.
-- Probe jumper `main J3 ↔ probe J1`: 90 mm; power jumper `main J5 ↔ power J1`: 60 mm. Both 10-pin JST SH, pin 1 to pin 1.
+- Crown cable `main J2 ↔ crown J1`: 300 mm, 12 **loose** 28–30 AWG wires, insulation ≤ 0.8 mm, no round jacket, JST SH `SHR-12V-S-B` both ends. The wires lie in the open raceway of the North leg.
+- Probe jumper `main J3 ↔ probe J1`: 130 mm; power jumper `main J5 ↔ power J1`: 60 mm. Both 10-pin JST SH, pin 1 to pin 1.
 - Rain ring `rain_ring J1 ↔ crown J6`: 60 mm 2-pin JST SH.
 - PMSA harness: keep the IDC socket on the module, cut the other end and crimp four wires into `ZHR-6` exactly as `assembly_parts.csv` specifies.
 - Fasteners: 4× `M6×55 DIN 7984` low-head screws, 4× ISO 4032 M6 nuts, 6× M6×35 mast bolts, 12× M6 washers, 6× M6 locknuts, plus stainless M3 board screws per `assembly_parts.csv`.
 - O-rings per station: 3× `ID 90 × CS 2.0 mm`, 11× `ID 15 × CS 1.5 mm` (8 leg studs, 3 cap nuts), 8× `ID 13 × CS 1.0 mm` (transducers), 1× `ID 21 × CS 1.5 mm`, 1× `ID 18 × CS 1.0 mm` for the alternative PTFE cover.
-- Cable gland: LAPP `SKINTOP SLR-M 12×1.5 BK` / Mouser `58-S2607`.
+- Cable gland: LAPP `S2507` (SKINTOP SL-M 12×1.5 black, cable Ø 3.5–7 mm) with the brass locknut `52103000`. Not `S2607`: it clamps only up to Ø 5 mm.
 - Enclosure: print/order the 8 plates in `hardware/releases/v1/enclosure/print/` in MJF/SLS PA12 or UV-stabilized ASA. Never use brittle indoor resin. Exterior white/UV-resistant coating is required for PA12.
 - Bring-up tools: ST-Link and Tag-Connect `TC2030-CTX-NL` (crown `J12`).
 - **Print the pagoda, `wind_tunnel` and `orings` first** and try the bayonet joint before printing the other plates.

@@ -10,11 +10,9 @@ stage: P2_EVT_PRE_ORDER
 physical_units_built: 0
 units_sold: 0
 last_pulse_date: "2026-12-29"
-next_action: "Fix the list in gate-P2_EVT-2026-12-29.md (J1 direction first), repeat the checks for main, panel and case, then pre-order 7x C3659362 (SCD41) and order"
+next_action: "Do the owner checks in gate-P2_EVT-2026-12-29.md: pre-order 7x C3659362 (SCD41), check the JLCPCB placement preview, record final quotes, then order"
 
 open_blockers:
-  - "Do not order be1491b: main J1 (KF250) would be fitted with its wire holes facing the XIAO"
-  - "Compass heading sign is reversed in the station firmware"
   - "Vendor checkout quotes missing for panel, rain_ring and enclosure plates"
   - "Not checked: sapphire crystal geometry, cable gland stock and thread length, EU shop for PMSA003I"
   - "Before DVT: zero acoustic D=55 mm measurements in bench/results/ (needs the EVT boards)"
@@ -26,20 +24,20 @@ digital_polish_check:
 
 current_gate:
   id: P2_EVT_ORDER_RELEASE
-  readiness: CONDITIONAL_FIX_J1_BEFORE_ORDER
+  readiness: OWNER_CHECKS_BEFORE_PAYMENT
   criteria:
     pcb_drc_and_release_current:
       status: PASS
-      evidence: "2026-12-29: main J4 overlapped the XIAO socket strip (moved, main re-routed, the DRC exception that hid it removed); check_project PASS for all boards and the panel; 223 hardware and fit tests passed; 0 DRC errors, 0 unrouted; panel 124.0x97.5 mm, 199 placements"
+      evidence: "Commit 345b076, 2026-12-29: J1 turned, compass and accelerometer corrected by orientation, supply tracks at full width; check_project --live PASS for all boards and the panel; 226 copper, board and fit tests passed; 0 DRC errors, 0 unrouted; 199 placements"
     cad_fit_and_print_rules:
       status: PASS
-      evidence: "2026-12-29: the case drew main, power, crown, dome and rain ring as mirror images (fixed, with a test); clips, reset button and cable window moved to match, cable leg is the North one. 26 enclosure tests and 18 print tests passed"
+      evidence: "Commit 345b076, 2026-12-29: umbrella rim with an open cable window, higher PM hooks; 29 enclosure tests and 18 print tests passed"
     firmware_builds_and_host_tests:
       status: PASS
-      evidence: "2026-12-28: station and crown host tests, crown v0.5.1 STM32G431 build and station dev_c6 build passed"
+      evidence: "2026-12-29: 38 station host tests and the dev_c6 build passed. Crown firmware unchanged since 2026-12-28 (v0.5.1 build and tests passed)"
     independent_gate_review:
-      status: CONDITIONAL_FIX
-      evidence: "product/reviews/gate-P2_EVT-2026-12-29.md: open FAILs are main J1 direction, compass sign and the cable leg name in docs/hardware.md; replaces gate-P2_EVT-2026-12-28.md"
+      status: PASS
+      evidence: "product/reviews/gate-P2_EVT-2026-12-29.md: electronics and case reviewers GO after the fixes; sealing review not repeated"
     live_stock_and_sourcing:
       status: PASS
       evidence: "product/orders/stock-jlc-2026-12-28.csv: every ordered JLCPCB line in stock; SCD41 C3659362 is a pre-order (164). Other shops: stock-2026-12-26.csv"
@@ -108,6 +106,11 @@ reviews:
     variant: v1
     verdict: "CONDITIONAL-FIX: no open FAIL; owner checks before payment"
     file: "product/reviews/gate-P2_EVT-2026-12-28.md"
+  - date: "2026-12-29"
+    stage: P2_EVT_PRE_ORDER
+    variant: v1
+    verdict: "Boards and case GO for a first prototype; owner checks before payment"
+    file: "product/reviews/gate-P2_EVT-2026-12-29.md"
 orders:
   - date: "2026-12-03"
     qty: 5
