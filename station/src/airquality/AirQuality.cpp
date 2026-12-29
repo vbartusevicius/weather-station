@@ -61,7 +61,7 @@ std::uint16_t AirQualityEvaluator::compute_pm25_aqi(float pm25_ug_m3) {
         {35.4F, 55.4F, 101, 150},
         {55.4F, 125.4F, 151, 200},
         {125.4F, 225.4F, 201, 300},
-        {225.4F, 500.4F, 301, 500},
+        {225.4F, 325.4F, 301, 500},
     };
     return piecewise_aqi(pm25_ug_m3, kPm25Table, sizeof(kPm25Table) / sizeof(kPm25Table[0]));
 }
