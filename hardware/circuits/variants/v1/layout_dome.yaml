@@ -95,6 +95,6 @@ parts:
   C4:  { x: 7.0,  y: 12.5, rot: 0,   side: back, block: uv }       # UV-B feedback capacitor
   C5:  { x: 10.6,  y: 12.5, rot: 0,   side: back, block: uv }       # UV-A feedback capacitor
   C2:  { x: 1.95, y: 5.7, rot: 90,  side: back, block: uv }       # TLV9062 decoupling
-  C1:  { x: 13.65, y: 7.65,  rot: 90,  side: back, block: light }    # TSL25911 decoupling
+  C1:  { x: 13.65, y: 7.65,  rot: 270, side: back, block: light }    # TSL25911 decoupling
   C3:  { x: 10.3,  y: 3.05,  rot: 0,   side: back, block: uv }       # ADS1115 decoupling
   C6:  { x: 6.1,  y: 3.1,  rot: 0,   side: back, block: uv }       # VB reservoir

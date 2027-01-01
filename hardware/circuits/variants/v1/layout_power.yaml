@@ -54,6 +54,30 @@ heights:
 placement:   # part height the enclosure leaves room for, mm
   front_max_height: 6.5
   back_max_height: 5.0
+  # Largest gap between pads on the same net, in mm. TPS54360 datasheet 10.1: RT, FB and COMP parts beside their pins
+  close:
+    - { part: C3, to: U1, max: 5.0 }
+    - { part: R5, to: U1, max: 2.0 }
+    - { part: R4, to: U1, max: 2.0 }
+    - { part: R3, to: U1, max: 4.0 }
+    - { part: R6, to: U1, max: 2.0 }
+    - { part: C9, to: U1, max: 4.0 }
+    - { part: C8, to: R6, max: 3.0 }
+
+# Locked: the router otherwise reaches these by detours of 15 to 45 mm
+tracks:
+  - { net: +5V, layer: F.Cu, width: 0.3, points: [[10.95, 15.3], [12.25, 16.6], [12.25, 18.35], [13.15, 19.25], [13.15, 19.84]] }   # C19 to U3
+  - { net: +5V, layer: F.Cu, width: 0.4, points: [[13.16, 11.0], [13.16, 11.95], [13.16, 13.4]] }   # U2 input to C11 below it
+  - { net: +5V, layer: F.Cu, width: 0.4, points: [[13.16, 13.4], [12.3, 13.4], [11.15, 14.55], [11.15, 15.3]] }   # supply of C19
+  - { net: +5V, layer: B.Cu, width: 0.4, points: [[13.16, 13.4], [13.35, 12.9], [13.35, 12.2]] }
+  - { net: GND, layer: F.Cu, width: 0.4, points: [[15.44, 11.0], [14.4, 11.0]] }   # U2 ground to the plane
+  - { net: GND, layer: F.Cu, width: 0.8, points: [[4.3, 12.28], [5.6, 12.28], [6.9, 12.28]] }   # C14 and C15 ground to the plane
+  - { net: GND, layer: F.Cu, width: 0.6, points: [[5.6, 12.28], [5.6, 13.1]] }
+vias:
+  - { net: +5V, at: [13.16, 13.4] }
+  - { net: GND, at: [14.4, 11.0] }
+  - { net: GND, at: [5.6, 12.28] }
+  - { net: GND, at: [5.6, 13.1] }
 
 parts:
   # Power stages on top (F.Cu), small-signal parts on the bottom next to their converter (short vias to the
@@ -81,14 +105,14 @@ parts:
   C3:  { x: 2.4,   y: 6.4,   rot: 0,   side: back, block: buck_logic }   # VIN HF, near VIN pin 2
   C4:  { x: 8.9,   y: 7.55,  rot: 0,   side: back, block: buck_logic }   # BOOT-SW, under pins 1 / 8
   C7:  { x: 24.4,  y: 5.75,  rot: 180, side: back, block: buck_logic }   # VOUT HF, under L1 output
-  R1:  { x: 13.0,  y: 6.7,   rot: 0,   side: back, block: buck_logic }
-  R2:  { x: 12.3,  y: 4.1,   rot: 0,   side: back, block: buck_logic }
-  R5:  { x: 6.15,  y: 17.2,  rot: 0,   side: back, block: buck_logic }
-  R6:  { x: 16.35, y: 5.75,  rot: 90,  side: back, block: buck_logic }
-  C8:  { x: 19.7,  y: 6.65,  rot: 0,   side: back, block: buck_logic }
-  R3:  { x: 20.5,  y: 1.9,   rot: 180, side: back, block: buck_logic }
+  R1:  { x: 3.05,  y: 8.5,   rot: 180, side: back, block: buck_logic }   # EN divider; clear of the base post and of the panel tab to the dome
+  R2:  { x: 5.95,  y: 4.4,   rot: 0,   side: back, block: buck_logic }
+  R5:  { x: 5.95,  y: 2.35,  rot: 0,   side: back, block: buck_logic }   # RT, beside pin 4; lower it blocks the panel tab
+  R6:  { x: 13.0,  y: 4.1,   rot: 0,   side: back, block: buck_logic }   # COMP, beside pin 6
+  C8:  { x: 16.5,  y: 4.1,   rot: 0,   side: back, block: buck_logic }
+  R3:  { x: 16.4,  y: 2.0,   rot: 180, side: back, block: buck_logic }
   R4:  { x: 12.9,  y: 2.0,   rot: 0,   side: back, block: buck_logic, locked: true }
-  C9:  { x: 16.4,  y: 2.35,  rot: 0,   side: back, block: buck_logic }
+  C9:  { x: 13.0,  y: 6.2,   rot: 180,  side: back, block: buck_logic }
 
   # --- +12V_HEAT 1.2 MHz MT3608 boost (middle row, right-to-left: +5V bank -> L2 -> U2/D2 -> +12V_BOOST -> F1 -> J1) ---
   C10: { x: 27.0,  y: 13.4,  rot: 270, block: boost_heat }               # +5V boost input bulk right below C6

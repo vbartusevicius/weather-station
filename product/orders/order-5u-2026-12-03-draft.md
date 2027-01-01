@@ -1,8 +1,8 @@
 # Procurement Pack (GATED DRAFT) — AeroMet V1 Roof Weather Station (Qty 5 Panels / 5 EVT Builds)
 
-- **Release date:** 2026-12-28 (this pack supersedes the 2026-12-03 content in this file)
+- **Release date:** 2027-01-01 (`crown`, `power`, `dome` and the panel have new layouts; do not order older board files)
 - **Order status:** **GATED DRAFT — owner review and checkout quote required before payment; do not pay from this file**
-- **Gate basis:** `product/reviews/gate-P2_EVT-2026-12-28.md`; first EVT board order requires only electrical, assembly, supply and owner-safety gates by owner decision of 2026-12-26
+- **Gate basis:** `product/reviews/gate-P2_EVT-2027-01-01.md`; first EVT board order requires only electrical, assembly, supply and owner-safety gates by owner decision of 2026-12-26
 - **JLCPCB stock:** `product/orders/stock-jlc-2026-12-28.csv` (every ordered line in stock; `C3659362` 164, pre-order at about `$21.17`)
 - **Stock at other shops:** `product/orders/stock-2026-12-26.csv` (101 data rows; no numbered LCSC/JLC line is short at the qty-5 + spare need; C3659362 still requires the documented pre-order step)
 - **Estimated production cash:** about **EUR 2,394** for 5 units before vendor checkout/shipping quote differences (`product/economics.yaml`, est.)
@@ -33,7 +33,8 @@ Settings:
 - **Quantity:** 5 panels. Confirm the extra-design fee for 5 designs in checkout before payment.
 - **Do not DNP for stock:** no numbered JLC line is short in the 2026-12-26 live check. `MMC5983MA C404329` is now JLC stock 23,931 for need 7; do not use the obsolete December 3 DNP instruction.
 - **SCD41 pre-order before PCBA:** `probe U1` is JLC-assembled as `SCD41-D-R1` / `C3659362`. Live JLC check 2026-12-26 showed stock 186, estimated lead time 3 days, estimated `$20.3916`, with a **Pre-order** action. Pre-order at least 7 pieces for five panels, wait for them in **My Parts Lib**, select them for U1, and re-check price/stock before payment. Do not use `C3659294` (`-D-R2`, stock 1). Hand-reflow is only the fallback procedure in `docs/building.md`. JLC-assembled `U402 SGP41` and `U403 SHT40` remain in the panel BOM/CPL.
-- Inspect the JLC placement preview before payment, especially bottom-side rotations and the polarized sensor/connector orientations listed in the release output.
+- **Order remark for assembly:** `No board wash or ultrasonic cleaning (open gas, humidity and pressure sensors). Reflow the bottom side first and the top side with SCD41 last.`
+- Inspect the JLC placement preview of every part again before payment, even if an older upload was checked: the layouts are new. Look at bottom-side rotations and the polarized sensor/connector orientations listed in the release output.
 
 Panel support evidence (`panel_support.json`): every panel board has at least two tabs on two sides and maximum point-to-tab distance ≤ 45 mm when measured on the real outlines: main 29.913 mm, crown 43.993 mm, dome 10.744 mm, probe 32.157 mm, power 29.501 mm.
 

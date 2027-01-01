@@ -62,7 +62,7 @@ def build():
     u2["1"] += scl
     u2["2"] += NC
     u2["3"] += gnd
-    u2["4"] += gnd
+    u2["4"] += NC
     u2["5"] += v3
     u2["6"] += sda
     c2 = cap("100n 50V", src(source="TSL25911FN decoupling"))

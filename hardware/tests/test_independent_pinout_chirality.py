@@ -393,7 +393,7 @@ DATASHEET_MPN_RULES: dict[str, dict] = {
             "1": {"I2C_SCL"},
             "2": _is_nc,      # INT
             "3": {"GND"},
-            "4": {"GND"},
+            "4": _is_nc,      # NC, "do not connect" in the datasheet
             "5": {"+3V3"},    # VDD
             "6": {"I2C_SDA"},
         },

@@ -1,5 +1,5 @@
 Designator,Mid X,Mid Y,Rotation,Layer,Value,Package,Type
-C1,13.650,7.650,90.0,Bottom,100n 50V,C_0805_2012Metric,SMD
+C1,13.650,7.650,-90.0,Bottom,100n 50V,C_0805_2012Metric,SMD
 C2,1.950,5.700,90.0,Bottom,100n 50V,C_0805_2012Metric,SMD
 C3,10.300,3.050,0.0,Bottom,100n 50V,C_0805_2012Metric,SMD
 C4,7.000,12.500,0.0,Bottom,10n 50V,C_0805_2012Metric,SMD

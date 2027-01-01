@@ -55,7 +55,7 @@ frame:
     - { x0: 6.3, y0: 3.8, x1: 19.7, y1: 9.2, layers: [In1.Cu, In2.Cu] }   # no planes under the ferrite rod
     - { x0: 9.4, y0: 3.8, x1: 16.6, y1: 9.2, layers: [F.Cu, B.Cu] }       # no tracks between its end pads
     # MMC5983MA datasheet p. 12: no current-carrying track on the other side of the board from the compass U6
-    - { x0: 25.0, y0: 36.8, x1: 34.0, y1: 44.4, layers: [F.Cu] }
+    - { x0: 25.0, y0: 36.8, x1: 34.0, y1: 45.2, layers: [F.Cu] }
     - { x0: 27.5, y0: 39.4, x1: 31.5, y1: 43.4, layers: [In2.Cu] }
   connector_labels: { J1: "MAIN", J2: "N", J3: "E", J4: "S", J5: "W", J6: "PZ NE", J7: "PZ NW", J8: "PZ SW", J9: "PZ SE", J10: "DOME", J11: "HEAT", J12: "SWD" }
   # North marker in the free triangle at the NE chamfer (J1 ends at x 48.7): big "N" + arrow towards the N notch
@@ -96,6 +96,33 @@ heights:
 placement:   # part height the enclosure leaves room for, mm
   front_max_height: 7.0
   back_max_height: 4.4
+  # Largest gap between pads on the same net, in mm. STM32G431 datasheet (DS12589), power supply scheme:
+  # one capacitor beside each supply / ground pin pair
+  close:
+    - { part: C9, to: U1, max: 3.0 }     # VREF+ / VDDA
+    - { part: C8, to: U1, max: 4.0 }
+    - { part: C3, to: U1, max: 3.0 }
+    - { part: C4, to: U1, max: 5.0 }
+    - { part: C5, to: U1, max: 3.0 }
+    - { part: C6, to: U1, max: 5.0 }
+
+# Locked: the router otherwise reaches these capacitors by detours of 30 to 70 mm
+tracks:
+  - { net: +3V3, layer: B.Cu, width: 0.25, points: [[24.32, 33.75], [23.65, 33.75], [23.65, 38.5]] }   # C6 to U1 pin 16
+  - { net: +3V3A, layer: B.Cu, width: 0.2, points: [[32.25, 35.67], [31.75, 35.67]] }   # U1 VDDA to VREF+
+  - { net: +3V3A, layer: B.Cu, width: 0.25, points: [[31.75, 35.67], [31.75, 37.0], [30.65, 38.1], [30.65, 38.5]] }   # C9 to U1
+  - { net: +3V3A, layer: B.Cu, width: 0.3, points: [[30.65, 38.2], [29.0, 38.2]] }   # C8 to C9, 3 mm from the compass
+  - { net: +3V3A, layer: B.Cu, width: 0.25, points: [[31.75, 35.67], [31.75, 34.45], [32.0, 34.2]] }   # supply under U1, away from the compass
+  - { net: +3V3, layer: B.Cu, width: 0.3, points: [[17.81, 51.09], [19.0, 51.09], [20.39, 49.7]] }   # C23 to U8
+  - { net: +3V3, layer: B.Cu, width: 0.25, points: [[33.75, 35.67], [33.75, 38.0], [34.25, 38.5]] }   # C5 to U1 pin 32
+  - { net: +3V3, layer: B.Cu, width: 0.25, points: [[43.62, 22.9], [42.9, 22.9], [42.53, 22.53], [42.53, 18.2], [43.05, 17.5]] }   # C2 to U10
+  # Lightning antenna to U9: short and without vias
+  - { net: AS_INP, layer: F.Cu, width: 0.2, points: [[5.0, 5.4], [6.3, 5.4], [7.4, 6.5], [8.35, 6.5]] }
+  - { net: AS_INP, layer: F.Cu, width: 0.2, points: [[7.4, 6.5], [6.31, 7.59], [6.31, 11.04], [7.35, 12.08], [8.78, 12.08], [9.33, 12.63]] }
+  - { net: AS_INP, layer: F.Cu, width: 0.12, points: [[9.33, 12.63], [9.68, 12.98], [9.86, 12.98]] }
+  - { net: AS_INP, layer: F.Cu, width: 0.15, points: [[9.86, 12.98], [9.86, 13.17], [10.53, 13.17]] }
+vias:
+  - { net: +3V3A, at: [32.0, 34.2] }
 
 parts:
   # ======================= TOP (F.Cu, faces the crown lid) =======================
@@ -152,11 +179,11 @@ parts:
   # ======================= BOTTOM (B.Cu, faces the crown_base floor) =======================
   # Posts (r = 16 mm, 22.5 deg off the axes) at (44.8, 36.1), (23.9, 44.8), (15.2, 23.9), (36.1, 15.2): keep 2.6 mm clear
   U1:  { x: 30.0, y: 30.0, rot: 0,   side: back, block: crown_mcu, locked: true }
-  C3:  { x: 17.6, y: 18.5, rot: 0,   side: back, block: crown_mcu }   # below Y1, beside C12
+  C3:  { x: 27.2, y: 22.0, rot: 0,   side: back, block: crown_mcu }   # VDD / VSS pins 64 / 63
   C4:  { x: 40.06, y: 26.0, rot: 90,  side: back, block: crown_mcu }
-  C5:  { x: 40.06, y: 34.0, rot: 90,  side: back, block: crown_mcu }
-  C6:  { x: 25.85, y: 38.5, rot: 0,   side: back, block: crown_mcu }
-  C7:  { x: 29.45, y: 38.5, rot: 0,   side: back, block: crown_mcu }
+  C5:  { x: 35.2, y: 38.5, rot: 0,   side: back, block: crown_mcu }   # VDD / VSS pins 32 / 31
+  C6:  { x: 24.6, y: 38.5, rot: 0,   side: back, block: crown_mcu }   # VDD / VSS pins 16 / 15
+  C7:  { x: 40.06, y: 34.0, rot: 90,  side: back, block: crown_mcu }
   R25: { x: 36.26, y: 21.5, rot: 0,   side: back, block: crown_mcu }   # BOOT0 (pin 61 lands on the lower edge when flipped)
   R28: { x: 40.76, y: 22.4, rot: 0,   side: back, block: crown_mcu }   # PA10 bootloader USART1_RX pull-up
   R29: { x: 40.03, y: 37.62, rot: 90,  side: back, block: crown_mcu }   # PB11 (unused) pull-up
@@ -164,8 +191,8 @@ parts:
   Y1:  { x: 20.3, y: 27.0, rot: 90,  side: back, block: crown_mcu, locked: true }   # HC-49S-SMD between the crown_base post at (15.2, 23.9) and U1   # next to PF0 / PF1 (pins 5-6, lower left when flipped)
   C11: { x: 18.55, y: 34.92, rot: 0,   side: back, block: crown_mcu }
   C12: { x: 21.95, y: 19.08, rot: 0,   side: back, block: crown_mcu }
-  C8:  { x: 25.54, y: 21.5, rot: 0,   side: back, block: crown_power }
-  C9:  { x: 29.14, y: 21.5, rot: 0,   side: back, block: crown_power }
+  C8:  { x: 28.05, y: 38.5, rot: 180, side: back, block: crown_power }
+  C9:  { x: 31.6, y: 38.5, rot: 0,   side: back, block: crown_power }   # VREF+ / VDDA pins 28 / 29, VSSA pin 27
   R27: { x: 32.71, y: 21.5, rot: 0,   side: back, block: crown_power }
   J12: { x: 4.0,  y: 43.0, rot: 90,  side: back, block: crown_mcu }   # SWD debug (Tag-Connect TC2030-NL)
 

@@ -69,7 +69,7 @@ def build():
               src(mpn="TSL25911FN", mfr="ams OSRAM", lcsc="C176812",
                   source="UV-rejection dual-diode Visible + Near-IR (700-1100 nm) & 188 uLux night-sky sensor (I2C 0x29)"),
               ref="U2")
-    for pin, net in (("1", scl), ("2", NC), ("3", gnd), ("4", gnd), ("5", v3), ("6", sda)):
+    for pin, net in (("1", scl), ("2", NC), ("3", gnd), ("4", NC), ("5", v3), ("6", sda)):
         u2[pin] += net
     two(cap("100n 50V", "TSL25911FN decoupling", "C1"), v3, gnd)
 

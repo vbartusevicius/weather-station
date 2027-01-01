@@ -9,8 +9,8 @@ portfolio_priority: 1
 stage: P2_EVT_PRE_ORDER
 physical_units_built: 0
 units_sold: 0
-last_pulse_date: "2026-12-29"
-next_action: "Do the owner checks in gate-P2_EVT-2026-12-29.md: pre-order 7x C3659362 (SCD41), check the JLCPCB placement preview, record final quotes, then order"
+last_pulse_date: "2027-01-01"
+next_action: "Do the owner checks in gate-P2_EVT-2027-01-01.md: pre-order 7x C3659362 (SCD41), check the JLCPCB placement preview, record final quotes, then order"
 
 open_blockers:
   - "Vendor checkout quotes missing for panel, rain_ring and enclosure plates"
@@ -28,16 +28,16 @@ current_gate:
   criteria:
     pcb_drc_and_release_current:
       status: PASS
-      evidence: "Commit 345b076, 2026-12-29: J1 turned, compass and accelerometer corrected by orientation, supply tracks at full width; check_project --live PASS for all boards and the panel; 226 copper, board and fit tests passed; 0 DRC errors, 0 unrouted; 199 placements"
+      evidence: "2027-01-01: crown, power and dome laid out again with the capacitors at their pins; check_project --live PASS for all boards and the panel; 217 board tests passed; 0 DRC errors, 0 unrouted; 199 placements"
     cad_fit_and_print_rules:
       status: PASS
-      evidence: "Commit 345b076, 2026-12-29: umbrella rim with an open cable window, higher PM hooks; 29 enclosure tests and 18 print tests passed"
+      evidence: "2027-01-01: 56 case tests passed with the new boards; case unchanged since commit 345b076"
     firmware_builds_and_host_tests:
       status: PASS
       evidence: "2026-12-29: 38 station host tests and the dev_c6 build passed. Crown firmware unchanged since 2026-12-28 (v0.5.1 build and tests passed)"
     independent_gate_review:
       status: PASS
-      evidence: "product/reviews/gate-P2_EVT-2026-12-29.md: electronics and case reviewers GO after the fixes; sealing review not repeated"
+      evidence: "product/reviews/gate-P2_EVT-2027-01-01.md: electronics GO for the new boards; case GO from 2026-12-29; sealing review not repeated"
     live_stock_and_sourcing:
       status: PASS
       evidence: "product/orders/stock-jlc-2026-12-28.csv: every ordered JLCPCB line in stock; SCD41 C3659362 is a pre-order (164). Other shops: stock-2026-12-26.csv"
@@ -111,6 +111,11 @@ reviews:
     variant: v1
     verdict: "Boards and case GO for a first prototype; owner checks before payment"
     file: "product/reviews/gate-P2_EVT-2026-12-29.md"
+  - date: "2027-01-01"
+    stage: P2_EVT_PRE_ORDER
+    variant: v1
+    verdict: "GO for a first prototype with the new crown, power and dome boards; owner checks before payment"
+    file: "product/reviews/gate-P2_EVT-2027-01-01.md"
 orders:
   - date: "2026-12-03"
     qty: 5
