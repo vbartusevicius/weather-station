@@ -37,14 +37,6 @@ substitutes:
     lcsc: C2758646
     mpn: NQ05W8F100KT5E
     note: UNI-ROYAL 1 Ohm 1 % 125 mW 150 V 0805 AEC-Q200 (same rating); stock 4800
-  C96123:   # Samsung CL31A476MPHNNNE 47 uF 10 V X5R 1206 (power bulk): LCSC store stock 0 (2026-12-26)
-    lcsc: C6119971
-    mpn: CGA1206X5R476M100NT
-    note: HRE CGA 47 uF 20 % 10 V X5R 1206 (same rating/temperature class); stock 45270
-  C170101:  # Samsung CL31B225KCHSNNE 2.2 uF 100 V X7R 1206 (power): LCSC store stock 0 (2026-11-11)
-    lcsc: C1021612
-    mpn: FS31X225K101EPG
-    note: PSA 2.2 uF 100 V X7R 1206 (same rating); stock 68850
   C2500:    # Nexperia BAV99,215 (crown T/R isolation, SOT-23 series pair): LCSC store stock 0 (2026-10-29)
     lcsc: C81174
     mpn: PMBD7000,215
